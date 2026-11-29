@@ -1,0 +1,18 @@
+{
+  "name": "Taskora \u2014 Student Workspace",
+  "short_name": "Taskora",
+  "description": "Student to-do list, daily tracker, study planner and calculator.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080c16",
+  "theme_color": "#080c16",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

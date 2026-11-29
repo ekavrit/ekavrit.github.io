@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <meta name="description" content="Taskora — a simple student productivity space for tasks, daily habits, study planning and calculations.">
+  <title>Taskora — Student Workspace</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Taskora home">
+        <span class="brand-mark">T</span>
+        <span><strong>Taskora</strong><small>by HKD</small></span>
+      </a>
+      <div class="top-actions">
+        <button id="themeToggle" class="icon-btn" aria-label="Toggle theme" title="Toggle theme">☀️</button>
+        <button id="installBtn" class="install-btn" hidden>Install app</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="welcome">
+        <div>
+          <p class="eyebrow" id="todayLabel">YOUR STUDY SPACE</p>
+          <h1>Make today <span>count.</span></h1>
+          <p class="subhead">Small steps. Consistent progress.</p>
+        </div>
+        <div class="date-card"><span>Today</span><strong id="todayDate">—</strong></div>
+      </section>
+
+      <nav class="tabs" aria-label="Main sections">
+        <button class="tab active" data-view="dashboard">Overview</button>
+        <button class="tab" data-view="tasks">To-do</button>
+        <button class="tab" data-view="tracker">Daily tracker</button>
+        <button class="tab" data-view="planner">Study planner</button>
+        <button class="tab" data-view="calculator">Calculator</button>
+      </nav>
+
+      <section id="dashboardView" class="view active">
+        <div class="section-heading"><div><p class="eyebrow">YOUR PROGRESS</p><h2>Today at a glance</h2></div></div>
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-icon">☑</span><span class="stat-label">Tasks done</span><strong id="statTasks">0/0</strong></article>
+          <article class="stat-card"><span class="stat-icon">◷</span><span class="stat-label">Daily goals</span><strong id="statGoals">0/9</strong></article>
+          <article class="stat-card"><span class="stat-icon">✎</span><span class="stat-label">Study plans</span><strong id="statPlans">0</strong></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">GET IT DONE</p><h3>Quick tasks</h3></div><button class="text-btn" data-go="tasks">View all →</button></div>
+            <div id="quickTasks" class="quick-list"></div>
+            <button class="wide-outline" data-go="tasks">+ Add a task</button>
+          </article>
+          <article class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">DAILY ROUTINE</p><h3>Goal progress</h3></div><button class="text-btn" data-go="tracker">Open tracker →</button></div>
+            <div class="progress-line"><div id="dashProgressBar"></div></div>
+            <div class="progress-meta"><strong id="dashProgress">0%</strong><span id="dashGoalCount">0 of 9 completed</span></div>
+            <p class="muted small">Your daily checklist refreshes automatically when a new day begins.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="tasksView" class="view">
+        <div class="section-heading"><div><p class="eyebrow">STAY ON TRACK</p><h2>My to-do list</h2><p class="muted">Write it down. Tick it off. Keep moving.</p></div></div>
+        <form id="taskForm" class="add-form"><input id="taskInput" maxlength="120" placeholder="What do you need to do?" required><button class="primary-btn">Add task</button></form>
+        <div class="filter-row"><span id="taskCount" class="muted small">0 tasks</span><button id="clearDone" class="text-btn">Clear completed</button></div>
+        <div id="taskList" class="task-list"></div>
+        <p id="emptyTasks" class="empty-state">No tasks yet. Add your first task above ✨</p>
+      </section>
+
+      <section id="trackerView" class="view">
+        <div class="section-heading"><div><p class="eyebrow">BUILD GOOD HABITS</p><h2>Daily tracker</h2><p class="muted">Tick each goal when you complete it.</p></div><button id="resetTracker" class="text-btn">Reset today</button></div>
+        <article class="panel tracker-panel">
+          <div class="tracker-top"><div><h3>My daily goals</h3><p class="muted small">A balanced day is a productive day.</p></div><strong class="completion-pill" id="trackerCount">0/9 completed</strong></div>
+          <div class="progress-line"><div id="trackerProgressBar"></div></div>
+          <div id="goalList" class="goal-list"></div>
+          <div class="progress-meta"><strong id="trackerPercent">0%</strong><span>daily progress</span></div>
+        </article>
+        <p class="muted small note">Tip: The sleep goal is a reminder to aim for 8 hours, not a timer.</p>
+      </section>
+
+      <section id="plannerView" class="view">
+        <div class="section-heading"><div><p class="eyebrow">PLAN WITH PURPOSE</p><h2>Study planner</h2><p class="muted">Add a subject, lecture or study session.</p></div></div>
+        <form id="planForm" class="add-form planner-form">
+          <input id="planTitle" maxlength="100" placeholder="e.g. Physics — Laws of Motion" required>
+          <input id="planTime" type="time" aria-label="Study time">
+          <button class="primary-btn">Add plan</button>
+        </form>
+        <div id="planList" class="plan-list"></div>
+        <p id="emptyPlans" class="empty-state">Your study schedule is empty. Add a session to get started 📚</p>
+      </section>
+
+      <section id="calculatorView" class="view">
+        <div class="section-heading"><div><p class="eyebrow">QUICK MATHS</p><h2>Calculator</h2><p class="muted">A simple calculator for everyday calculations.</p></div></div>
+        <div class="calculator">
+          <div class="calc-screen"><div id="calcExpression" class="calc-expression"></div><output id="calcDisplay">0</output></div>
+          <div class="calc-keys">
+            <button class="calc-key utility" data-key="AC">AC</button><button class="calc-key utility" data-key="DEL">DEL</button><button class="calc-key utility" data-key="%">%</button><button class="calc-key operator" data-key="÷">÷</button>
+            <button class="calc-key" data-key="7">7</button><button class="calc-key" data-key="8">8</button><button class="calc-key" data-key="9">9</button><button class="calc-key operator" data-key="×">×</button>
+            <button class="calc-key" data-key="4">4</button><button class="calc-key" data-key="5">5</button><button class="calc-key" data-key="6">6</button><button class="calc-key operator" data-key="-">−</button>
+            <button class="calc-key" data-key="1">1</button><button class="calc-key" data-key="2">2</button><button class="calc-key" data-key="3">3</button><button class="calc-key operator" data-key="+">+</button>
+            <button class="calc-key zero" data-key="0">0</button><button class="calc-key" data-key=".">.</button><button class="calc-key equals" data-key="=">=</button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer><strong>Taskora</strong><span>Made for students, one day at a time.</span><small>HKD Taskora</small></footer>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
