@@ -57,8 +57,26 @@ settings.innerHTML = `
     <p class="muted small">To delete your account and cloud data, contact the app owner until the in-app deletion flow is enabled.</p>
   </article>`;
 document.querySelector("main")?.append(settings);
-accountButton.addEventListener("click", () => showSettings());
-function showSettings(){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="settingsView"));accountButton.textContent="Back";accountButton.onclick=()=>{document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="dashboardView"));accountButton.textContent="Account";accountButton.onclick=showSettings;};}
+accountButton.onclick = () => showSettings();
+function showSettings(){
+ document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="settingsView"));
+ let saved={};try{saved=JSON.parse(localStorage.getItem(localKey)||"{}");}catch{}
+ $("themeSelect").value=saved.theme||"light";
+ $("accountName").textContent=currentUser?.displayName||"Local preview";
+ $("accountEmail").textContent=currentUser?.email||"Firebase connection pending";
+ $("logoutButton").disabled=!auth||!currentUser;
+ accountButton.textContent="Back";
+ accountButton.onclick=()=>{document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="dashboardView"));accountButton.textContent="Settings";accountButton.onclick=showSettings;};
+}
+$("themeSelect").addEventListener("change",e=>{
+ if(window.taskoraSetTheme) window.taskoraSetTheme(e.target.value);
+ else {
+   let s={};try{s=JSON.parse(localStorage.getItem(localKey)||"{}");}catch{}
+   s.theme=e.target.value;localStorage.setItem(localKey,JSON.stringify(s));
+   const resolved=e.target.value==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):e.target.value;
+   document.documentElement.dataset.theme=resolved;
+ }
+});
 const error = msg => { $("authError").textContent = msg || ""; };
 let mode = "login", auth = null, db = null, currentUser = null, syncing = false, syncTimer = null;
 
@@ -156,7 +174,7 @@ if(!isFirebaseConfigured){
   $("dismissSetup").addEventListener("click",()=>gate.hidden=true);
   accountButton.hidden=false;
   accountButton.textContent="Settings";
-  accountButton.addEventListener("click",()=>showSettings());
+  accountButton.onclick=()=>showSettings();
 }else{
   document.body.classList.add("auth-locked");
   gate.hidden=false;
