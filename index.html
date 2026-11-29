@@ -39,6 +39,7 @@
         <button class="tab" data-view="tracker">Daily tracker</button>
         <button class="tab" data-view="planner">Study planner</button>
         <button class="tab" data-view="calculator">Calculator</button>
+        <button class="tab" data-view="ai">AI Doubt Solver</button>
       </nav>
 
       <section id="dashboardView" class="view active">
@@ -47,6 +48,14 @@
           <article class="stat-card"><span class="stat-icon">☑</span><span class="stat-label">Tasks done</span><strong id="statTasks">0/0</strong></article>
           <article class="stat-card"><span class="stat-icon">◷</span><span class="stat-label">Daily goals</span><strong id="statGoals">0/9</strong></article>
           <article class="stat-card"><span class="stat-icon">✎</span><span class="stat-label">Study plans</span><strong id="statPlans">0</strong></article>
+        </div>
+        <div class="feature-grid" aria-label="Student tools">
+          <button class="feature-card feature-overview" data-go="dashboard"><span class="feature-icon">🏠</span><span class="feature-copy"><strong>Overview</strong><small>Your daily progress</small></span><span class="feature-arrow">↗</span></button>
+          <button class="feature-card feature-todo" data-go="tasks"><span class="feature-icon">☑️</span><span class="feature-copy"><strong>To-do List</strong><small>Tasks to finish</small></span><span class="feature-arrow">↗</span></button>
+          <button class="feature-card feature-tracker" data-go="tracker"><span class="feature-icon">🌱</span><span class="feature-copy"><strong>Daily Tracker</strong><small>Build good habits</small></span><span class="feature-arrow">↗</span></button>
+          <button class="feature-card feature-planner" data-go="planner"><span class="feature-icon">📚</span><span class="feature-copy"><strong>Study Planner</strong><small>Plan your sessions</small></span><span class="feature-arrow">↗</span></button>
+          <button class="feature-card feature-calculator" data-go="calculator"><span class="feature-icon">🧮</span><span class="feature-copy"><strong>Calculator</strong><small>Quick calculations</small></span><span class="feature-arrow">↗</span></button>
+          <button class="feature-card feature-ai" data-go="ai"><span class="feature-icon">🤖</span><span class="feature-copy"><strong>AI Doubt Solver</strong><small>Ask study questions</small></span><span class="feature-arrow">↗</span></button>
         </div>
         <div class="content-grid">
           <article class="panel">
@@ -91,6 +100,19 @@
         </form>
         <div id="planList" class="plan-list"></div>
         <p id="emptyPlans" class="empty-state">Your study schedule is empty. Add a session to get started 📚</p>
+      </section>
+
+      <section id="aiView" class="view">
+        <div class="section-heading"><div><p class="eyebrow">YOUR STUDY BUDDY</p><h2>AI Doubt Solver 🤖</h2><p class="muted">Ask questions about Maths, Science, English and more.</p></div></div>
+        <article class="panel ai-panel">
+          <div class="ai-heading"><span class="ai-avatar">✦</span><div><strong>Taskora AI Tutor</strong><small><span class="online-dot"></span> Ready to help you learn</small></div><button id="clearAiChat" class="text-btn" type="button">New chat</button></div>
+          <div id="aiMessages" class="ai-messages" aria-live="polite">
+            <div class="chat-bubble assistant"><strong>Hey student! 👋</strong><br>Apna doubt yahan pucho. Main simple steps aur examples ke saath samjhaane ki koshish karunga.</div>
+          </div>
+          <div class="ai-suggestions"><button type="button" class="suggestion" data-prompt="Explain photosynthesis in simple words.">Explain photosynthesis</button><button type="button" class="suggestion" data-prompt="Help me solve a quadratic equation step by step.">Maths doubt</button><button type="button" class="suggestion" data-prompt="Give me a quick revision plan for today.">Revision plan</button></div>
+          <form id="aiForm" class="ai-compose"><textarea id="aiInput" rows="2" maxlength="2000" placeholder="Type your study doubt..." required></textarea><button id="aiSend" class="ai-send" type="submit" aria-label="Send question">➤</button></form>
+          <p class="ai-disclaimer">AI can make mistakes. Verify important answers with your teacher or textbook. Do not share personal information.</p>
+        </article>
       </section>
 
       <section id="calculatorView" class="view">
