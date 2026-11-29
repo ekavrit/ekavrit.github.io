@@ -196,4 +196,4 @@ if(!isFirebaseConfigured){
     });
   }catch(e){error("Firebase initialize nahi hua. firebase-config.js check karo.");console.error(e);}
 }
-setMode("login");
+if(isFirebaseConfigured) setMode("login");
