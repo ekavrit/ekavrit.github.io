@@ -46,3 +46,29 @@ CUSTOMIZE
 
 
 Aesthetic refresh: default theme is soft cream/pink/lavender. Theme toggle switches to a matching plum-dark theme.
+
+
+FIREBASE LOGIN + CLOUD SYNC SETUP (one-time)
+=============================================
+Login/Google sign-in aur Firestore sync ka frontend code cloud-auth.js mein hai.
+Firebase project ke bina authentication activate nahi hoga.
+
+1. https://console.firebase.google.com/ par Google account se project create karo.
+2. Project settings → General → Your apps → Web app add karo. Firebase config copy karo.
+3. Repository ki firebase-config.js file mein YOUR_FIREBASE_API_KEY, YOUR_PROJECT_ID
+   aur YOUR_FIREBASE_APP_ID ko apne project ke actual values se replace karo.
+   Firebase web config browser mein visible hoti hai; service-account private key kabhi mat daalna.
+4. Firebase Console → Authentication → Get started → Sign-in method:
+   Email/Password enable karo aur Google provider enable karo.
+5. Authentication → Settings → Authorized domains mein himanshukd1236.github.io add karo.
+6. Firestore Database → Create database. Production mode choose karo.
+7. Firestore Rules section mein repository ki firestore.rules file ka content publish karo.
+8. GitHub Pages par changes deploy hone ke baad app ko reload karo. Sign up ya Google sign-in karo.
+9. Pehli baar sign-in par app poochega ki is device ka existing data cloud mein copy karna hai ya nahi.
+
+SECURITY NOTES
+- Firestore rules har signed-in user ko sirf users/{their UID}/private ke andar data read/write karne deti hain.
+- Firebase web config secret nahi hoti; Firestore Security Rules aur Authentication access ko protect karte hain.
+- API keys ko API restrictions ke saath configure karna achha practice hai.
+- Abhi account deletion ka self-service flow publish nahi hua hai; Play Store release se pehle ise add karna zaroori hai.
+- Google sign-in ke liye Firebase Console mein Google provider aur authorized domain dono enable hone chahiye.
