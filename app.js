@@ -4,7 +4,7 @@ const DEFAULT_GOALS = ["8 घंटे की नींद","3 PW lectures (ज�
 const todayKey = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
 let state = loadState();
 function loadState(){try{const s=JSON.parse(localStorage.getItem(STORAGE));return s&&typeof s==="object"?s:{tasks:[],plans:[],tracker:{date:todayKey(),done:[]},theme:"light"};}catch{return {tasks:[],plans:[],tracker:{date:todayKey(),done:[]},theme:"light"};}}
-function save(){localStorage.setItem(STORAGE,JSON.stringify(state));render();}
+function save(){localStorage.setItem(STORAGE,JSON.stringify(state));window.dispatchEvent(new CustomEvent("taskora-state-changed"));render();}
 function ensureToday(){if(!state.tracker||state.tracker.date!==todayKey())state.tracker={date:todayKey(),done:[]};}
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),1900);}
@@ -28,7 +28,9 @@ $("resetTracker").addEventListener("click",()=>{if(confirm("Reset today's checkl
 function renderPlans(){const list=$("planList");list.innerHTML="";$("emptyPlans").hidden=(state.plans||[]).length>0;$("statPlans").textContent=state.plans.length;[...state.plans].sort((a,b)=>(a.time||"").localeCompare(b.time||"")).forEach(p=>{const row=document.createElement("div");row.className="plan-item"+(p.done?" done":"");row.innerHTML=`<input class="task-check" type="checkbox" ${p.done?"checked":""} aria-label="Mark session complete"><span class="plan-time">${p.time?escapeHTML(p.time):"Anytime"}</span><span class="plan-title">${escapeHTML(p.title)}</span><button class="delete-btn" aria-label="Delete plan">×</button>`;row.querySelector("input").addEventListener("change",e=>{p.done=e.target.checked;save();});row.querySelector("button").addEventListener("click",()=>{state.plans=state.plans.filter(x=>x.id!==p.id);save();});list.append(row);});}
 $("planForm").addEventListener("submit",e=>{e.preventDefault();const title=$("planTitle").value.trim();if(!title)return;state.plans.push({id:String(Date.now()),title,time:$("planTime").value,done:false});$("planTitle").value="";$("planTime").value="";save();toast("Study session added");});
 function render(){ensureToday();renderTasks();renderTracker();renderPlans();}
-function setTheme(theme){state.theme=theme;document.documentElement.dataset.theme=theme;$("themeToggle").textContent=theme==="dark"?"☀️":"🌙";$("themeToggle").title=theme==="dark"?"Switch to light mode":"Switch to dark mode";localStorage.setItem(STORAGE,JSON.stringify(state));}
+function setTheme(theme){state.theme=theme;const resolved=theme==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):theme;document.documentElement.dataset.theme=resolved;$("themeToggle").textContent=resolved==="dark"?"☀️":"🌙";$("themeToggle").title=resolved==="dark"?"Switch to light mode":"Switch to dark mode";localStorage.setItem(STORAGE,JSON.stringify(state));window.dispatchEvent(new CustomEvent("taskora-state-changed"));}
+window.taskoraSetTheme=setTheme;
+window.addEventListener("taskora-cloud-loaded",()=>{state=loadState();setTheme(state.theme||"light");render();});
 $("themeToggle").addEventListener("click",()=>setTheme(state.theme==="dark"?"light":"dark"));
 let calc="";function updateCalc(){ $("calcDisplay").textContent=calc||"0"; }
 function calculate(){try{let expr=calc.replaceAll("×","*").replaceAll("÷","/").replace(/(\d+(?:\.\d+)?)%/g,"($1/100)");if(!/^[0-9+\-*/().\s]+$/.test(expr))throw Error();const result=Function('"use strict";return ('+expr+')')();if(!Number.isFinite(result))throw Error();$("calcExpression").textContent=calc+" =";calc=String(Number(result.toPrecision(12)));updateCalc();}catch{$("calcExpression").textContent="Invalid calculation";calc="";updateCalc();}}
