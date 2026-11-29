@@ -3,7 +3,7 @@ const STORAGE = "taskora-v1";
 const DEFAULT_GOALS = ["8 घंटे की नींद","3 PW lectures (जहाँ संभव हो)","Lecture 1 की DPP और questions","Lecture 2 की DPP और questions","Lecture 3 की DPP और questions","तीनों lectures के notes revision","Extra question practice","1.5–2 घंटे अपना free time","सभी meals और bath समय पर"];
 const todayKey = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
 let state = loadState();
-function loadState(){try{const s=JSON.parse(localStorage.getItem(STORAGE));return s&&typeof s==="object"?s:{tasks:[],plans:[],tracker:{date:todayKey(),done:[]},theme:"dark"};}catch{return {tasks:[],plans:[],tracker:{date:todayKey(),done:[]},theme:"dark"};}}
+function loadState(){try{const s=JSON.parse(localStorage.getItem(STORAGE));return s&&typeof s==="object"?s:{tasks:[],plans:[],tracker:{date:todayKey(),done:[]},theme:"light"};}catch{return {tasks:[],plans:[],tracker:{date:todayKey(),done:[]},theme:"light"};}}
 function save(){localStorage.setItem(STORAGE,JSON.stringify(state));render();}
 function ensureToday(){if(!state.tracker||state.tracker.date!==todayKey())state.tracker={date:todayKey(),done:[]};}
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}

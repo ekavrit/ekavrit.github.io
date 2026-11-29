@@ -43,3 +43,6 @@ IMPORTANT
 CUSTOMIZE
 - Daily goals badalne ke liye app.js me DEFAULT_GOALS array edit karein.
 - App ka visible brand name "Taskora" hai; footer me "HKD Taskora" credit diya hai.
+
+
+Aesthetic refresh: default theme is soft cream/pink/lavender. Theme toggle switches to a matching plum-dark theme.
