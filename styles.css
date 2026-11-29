@@ -120,3 +120,14 @@ footer{border-top-color:#efdfe6}
 :root[data-theme="dark"] .auth-card h1,:root[data-theme="dark"] .auth-form label{color:#fff4f7}
 :root[data-theme="dark"] .auth-form input,:root[data-theme="dark"] .google-btn{background:#393044;color:#fff4f7;border-color:#514457}
 @media(max-width:480px){.auth-card{padding:22px}.auth-card h1{font-size:24px}}
+
+/* Phone OTP login */
+.phone-entry{display:flex;align-items:center;gap:9px;border:1px solid #eadce4;border-radius:12px;padding:0 11px;background:#fffafd}
+.phone-entry span{white-space:nowrap;font-size:13px;font-weight:700;color:#665768}
+.phone-entry input{border:0!important;background:transparent!important;min-width:0;flex:1}
+#recaptcha-container{min-height:0;overflow-x:auto}
+#otpWrap[hidden],#changePhone[hidden]{display:none}
+#changePhone{margin:0 auto}
+:root[data-theme="dark"] .phone-entry{background:#393044;border-color:#514457}
+:root[data-theme="dark"] .phone-entry span{color:#fff4f7}
+@media(max-width:480px){#recaptcha-container iframe{max-width:100%}}
