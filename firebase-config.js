@@ -1,10 +1,10 @@
 // Firebase web app configuration.
-// Replace every placeholder with the values from Firebase Console → Project settings → Your apps.
-// These values identify your Firebase project; never put service-account private keys here.
+// These public web configuration values identify the Firebase project.
+// Never put service-account private keys or passwords in this file.
 export const firebaseConfig = {
-  apiKey: "YOUR_FIREBASE_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  appId: "YOUR_FIREBASE_APP_ID"
+  apiKey: "AIzaSyDLQknq25ty33DUSyCBay7bVV1s2KHf9qE",
+  authDomain: "hkd-taskora.firebaseapp.com",
+  projectId: "hkd-taskora",
+  appId: "1:343263521477:web:ed6f302f7f242d7d8adeac"
 };
 export const isFirebaseConfigured = !Object.values(firebaseConfig).some(v => String(v).includes("YOUR_"));
