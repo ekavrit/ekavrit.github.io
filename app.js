@@ -33,6 +33,56 @@ $("themeToggle").addEventListener("click",()=>setTheme(state.theme==="dark"?"lig
 let calc="";function updateCalc(){ $("calcDisplay").textContent=calc||"0"; }
 function calculate(){try{let expr=calc.replaceAll("×","*").replaceAll("÷","/").replace(/(\d+(?:\.\d+)?)%/g,"($1/100)");if(!/^[0-9+\-*/().\s]+$/.test(expr))throw Error();const result=Function('"use strict";return ('+expr+')')();if(!Number.isFinite(result))throw Error();$("calcExpression").textContent=calc+" =";calc=String(Number(result.toPrecision(12)));updateCalc();}catch{$("calcExpression").textContent="Invalid calculation";calc="";updateCalc();}}
 document.querySelectorAll(".calc-key").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.key;if(k==="AC"){calc="";$("calcExpression").textContent="";}else if(k==="DEL"){calc=calc.slice(0,-1);}else if(k==="="){calculate();return;}else{if(calc.length>32)return;calc+=k;}updateCalc();}));
+
+/* Built-in AI doubt solver. The public frontend URL is safe to expose; the API key stays in the Cloudflare Worker. */
+const AI_API_URL = "https://YOUR-SUBDOMAIN.workers.dev";
+let aiHistory = [];
+function addChatBubble(role, text) {
+  const bubble=document.createElement("div");
+  bubble.className="chat-bubble "+role;
+  bubble.textContent=text;
+  $("aiMessages").append(bubble);
+  $("aiMessages").scrollTop=$("aiMessages").scrollHeight;
+}
+async function sendAiQuestion(question) {
+  const clean=String(question||"").trim();
+  if(!clean) return;
+  addChatBubble("user",clean);
+  aiHistory.push({role:"user",content:clean});
+  $("aiInput").value="";
+  $("aiSend").disabled=true;
+  $("aiSend").textContent="…";
+  const pending=document.createElement("div");
+  pending.className="chat-bubble assistant typing";
+  pending.textContent="Thinking…";
+  $("aiMessages").append(pending);
+  $("aiMessages").scrollTop=$("aiMessages").scrollHeight;
+  try {
+    if(AI_API_URL.includes("YOUR-SUBDOMAIN")) throw new Error("AI backend abhi deploy nahi hua hai. Cloudflare Worker setup complete karna baaki hai.");
+    const response=await fetch(AI_API_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({messages:aiHistory.slice(-10)})
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(data.error||"AI se response nahi mila. Thodi der baad try karo.");
+    if(typeof data.reply!=="string"||!data.reply.trim()) throw new Error("AI ka response empty tha. Dobara try karo.");
+    aiHistory.push({role:"assistant",content:data.reply});
+    pending.remove();
+    addChatBubble("assistant",data.reply);
+  } catch(error) {
+    pending.remove();
+    addChatBubble("assistant","Sorry! "+(error.message||"Connection error.") );
+  } finally {
+    $("aiSend").disabled=false;
+    $("aiSend").textContent="➤";
+    $("aiInput").focus();
+  }
+}
+$("aiForm").addEventListener("submit",e=>{e.preventDefault();sendAiQuestion($("aiInput").value);});
+document.querySelectorAll("[data-prompt]").forEach(b=>b.addEventListener("click",()=>sendAiQuestion(b.dataset.prompt)));
+$("clearAiChat").addEventListener("click",()=>{aiHistory=[];$("aiMessages").innerHTML="";addChatBubble("assistant","New chat ready! Apna next doubt pucho. 😊");});
+
 setTheme(state.theme||"dark");render();
 let deferredPrompt=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("installBtn").hidden=false;});
