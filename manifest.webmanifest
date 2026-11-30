@@ -1,12 +1,12 @@
 {
   "name": "HKD Taskora — Student Workspace",
   "short_name": "Taskora",
-  "description": "A cozy student to-do list, daily tracker, study planner and calculator.",
+  "description": "A calm student timetable, tasks, notes and study workspace.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#fff9f5",
-  "theme_color": "#fff9f5",
+  "background_color": "#e9ebff",
+  "theme_color": "#e9ebff",
   "icons": [
     {
       "src": "icon.svg",
