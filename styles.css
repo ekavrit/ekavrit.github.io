@@ -131,3 +131,5 @@ footer{border-top-color:#efdfe6}
 :root[data-theme="dark"] .phone-entry{background:#393044;border-color:#514457}
 :root[data-theme="dark"] .phone-entry span{color:#fff4f7}
 @media(max-width:480px){#recaptcha-container iframe{max-width:100%}}
+
+/* Keep pastel palette selectors in enhancements.css */
