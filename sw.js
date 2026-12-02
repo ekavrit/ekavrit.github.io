@@ -1,4 +1,4 @@
-const CACHE="taskora-cache-v21";
+const CACHE="taskora-cache-v22";
 const ASSETS=["./","./index.html","./styles.css","./redesign.css","./redesign.js","./app.js","./cloud-auth.js","./firebase-config.js","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
