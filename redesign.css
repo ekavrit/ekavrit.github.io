@@ -48,3 +48,59 @@
 #moreView .more-grid{gap:15px}
 #moreView .more-grid .surface-card{padding:19px;border-radius:26px}
 @media(max-width:390px){.home-greeting{gap:7px}.mini-chip{min-width:64px;padding:7px 8px}.feature-card{min-height:120px;padding:13px}.feature-card strong{font-size:14px}.feature-card small{font-size:10px}}
+
+
+/* Mobile reference match: lavender student workspace */
+:root{--text:#1e2238;--muted:#4f587b;--accent:#707bd4;--lilac:#e6dcf5;--blue:#d7e3fb;--mint:#d5f0d2;--shadow:0 14px 34px #5966a51b}
+body{background:linear-gradient(155deg,#dfe5fb 0%,#edf0ff 48%,#f5f6ff 100%);color:#1e2238}
+.app-shell{max-width:780px;padding-left:20px;padding-right:20px}
+.topbar{display:none}
+.view{padding-top:28px}
+.section-heading h1,.home-greeting h1{font-size:clamp(30px,6vw,42px);letter-spacing:-1.3px}
+.home-greeting{padding-top:18px}
+.home-greeting .eyebrow{font-size:12px;letter-spacing:0;text-transform:none}
+.subhead{font-size:14px;color:#4f587b}
+.feature-card{min-height:142px;border-radius:27px;padding:19px;box-shadow:0 12px 26px #6872b51a}
+.feature-card strong{font-size:17px}.feature-card small{font-size:13px;color:#4f587b}
+.feature-art{width:49px;height:49px;border-radius:17px}
+.pastel-lilac{background:#e5daf3}.pastel-mint{background:#d4f0d1}.pastel-blue{background:#d6e2fa}.pastel-peach{background:#d4f0d1}.pastel-glass{background:#d6e2fa}
+.upnext-card{border-radius:30px;min-height:220px;background:linear-gradient(125deg,#d4dafa,#e0def8);padding:24px}
+.upnext-card h2{font-size:26px}.upnext-card p{font-size:15px;color:#4f587b}
+.upnext-progress{height:10px}.upnext-actions small{font-size:14px}
+.bottom-nav{width:min(700px,calc(100% - 40px));border-radius:30px;padding:10px 14px;min-height:76px;grid-template-columns:repeat(4,1fr)}
+.nav-item{gap:0;justify-content:center;color:#626b8e}.nav-item span{font-size:29px;line-height:1.35}.nav-item small{display:none}.nav-item.active{background:#eef0ff;color:#1e2238;border-radius:20px}
+/* Calculator */
+#calculatorView .section-heading{margin-bottom:24px}
+#calculatorView .calculator{padding:0}
+#calculatorView .calc-toolbar{padding:0 4px 12px;align-items:center}
+#calculatorView .pill-btn{background:#eef0ff;color:#1e2238;padding:12px 20px;border-radius:22px;font-size:14px}
+#calculatorView .calc-screen{min-height:190px;border-radius:34px;padding:24px 25px;margin:0 0 18px;background:#fff;box-shadow:0 16px 36px #5b66a51a}
+#calculatorView .calc-expression{font-size:18px;color:#4f587b;min-height:32px}
+#calculatorView .calc-screen output{font-size:clamp(42px,10vw,60px);color:#1e2238}
+#calculatorView .scientific-keys{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#calculatorView .calc-key{min-height:clamp(62px,12vw,94px);border-radius:27px;font-size:clamp(17px,3.5vw,25px);background:#fff;color:#1e2238;box-shadow:0 9px 22px #606ca51a}
+#calculatorView .calc-key:nth-child(-n+12){background:#e5daf3}
+#calculatorView .calc-key:nth-child(n+13):nth-child(-n+16),#calculatorView .calc-key:nth-child(20),#calculatorView .calc-key:nth-child(24),#calculatorView .calc-key:nth-child(28){background:#d7e3fb}
+#calculatorView .calc-key.equals{background:#1e2238;color:#fff}
+/* Timetable */
+#timetableView .month-nav{padding:22px 18px;border-radius:28px;background:#ffffffb8}
+#timetableView .day-pill{background:transparent;color:#4f587b;padding:8px 2px}
+#timetableView .day-pill.active{background:transparent;color:#fff}
+#timetableView .day-pill.active strong{background:#1e2238;width:48px;height:48px}
+#timetableView .day-pill strong{width:42px;height:42px;font-size:16px}
+#timetableView .session-card{min-height:94px;border-radius:27px;padding:20px;background:#d7e3fb;grid-template-columns:90px 1fr auto}
+#timetableView .session-card.lilac{background:#e5daf3}
+#timetableView .session-card.mint{background:#d5f0d2}
+#timetableView .session-card h3{font-size:19px}
+#timetableView .session-card p{font-size:14px}
+#timetableView .session-time{font-size:14px}
+/* More cards */
+#moreView .more-grid{grid-template-columns:1fr;gap:16px}
+#moreView .more-grid .surface-card{border:0;border-radius:30px;padding:24px;background:#e5daf3;box-shadow:none}
+#moreView .more-grid .surface-card:nth-child(2){background:#d5f0d2}
+#moreView .more-grid .surface-card:nth-child(3){background:#d7e3fb}
+#moreView .more-grid h2{font-size:23px}
+#moreView .song-row{border:0;margin-top:9px;padding:14px 17px;border-radius:21px;background:#ffffffbd}
+#moreView .song-row strong{font-size:16px}
+@media(max-width:650px){.app-shell{padding-left:20px;padding-right:20px;padding-bottom:120px}.view{padding-top:24px}.feature-grid{gap:14px}.feature-card{min-height:135px}.home-greeting{align-items:flex-start;flex-direction:row;gap:8px}.greeting-chips{align-self:flex-start;margin:0}.mini-chip{min-width:70px}.bottom-nav{width:calc(100% - 40px)}#timetableView .session-card{grid-template-columns:75px 1fr;gap:10px}#timetableView .session-type{display:none}}
+@media(max-width:390px){#calculatorView .scientific-keys{gap:8px}#calculatorView .calc-key{min-height:58px;border-radius:20px}.home-greeting h1{font-size:28px}.mini-chip{min-width:59px;padding:6px 7px}}
