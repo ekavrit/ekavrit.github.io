@@ -126,3 +126,9 @@ body:has(#calculatorView.active) .app-shell{padding:0!important;max-width:none!i
 body:has(#calculatorView.active) main{margin:0!important;padding:0!important}
 #calculatorView.active .calc-screen{flex-basis:25%;height:25%}
 #calculatorView.active #calcKeys .calc-key{width:100%}
+
+
+/* Ensure the native time picker is visible and easy to tap on mobile. */
+.alarm-time-pick #alarmTimePicker{position:static!important;opacity:1!important;width:min(72%,270px)!important;height:76px!important;min-width:0!important;display:block!important;appearance:auto!important;-webkit-appearance:auto!important;visibility:visible!important;border:0!important;border-radius:20px!important;padding:10px 12px!important;background:var(--surface2,#f4f3fb)!important;color:var(--text,#1c2033)!important;font-size:clamp(30px,8vw,42px)!important;font-weight:850!important;letter-spacing:1px!important;text-align:center!important;box-shadow:inset 0 0 0 1px var(--line,#e7e5f0)!important;cursor:pointer}
+.alarm-time-pick #alarmTimePicker::-webkit-calendar-picker-indicator{opacity:.75;cursor:pointer}
+.alarm-time-pick #alarmAmPm{min-width:58px;text-align:center;font-size:15px;font-weight:850;letter-spacing:.4px}
