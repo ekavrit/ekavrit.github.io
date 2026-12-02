@@ -120,3 +120,9 @@
 #calculatorView.active~.bottom-nav{display:none}
 @media(max-width:650px){#calculatorView.active .calculator{padding:8px}#calculatorView.active #calcKeys{gap:5px}#calculatorView.active #calcKeys .calc-key{border-radius:11px}}
 @media(min-width:700px){#moreView .more-grid.feature-more-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:520px}}
+
+body:has(#calculatorView.active) .topbar,body:has(#calculatorView.active) .bottom-nav,body:has(#calculatorView.active) footer{display:none!important}
+body:has(#calculatorView.active) .app-shell{padding:0!important;max-width:none!important}
+body:has(#calculatorView.active) main{margin:0!important;padding:0!important}
+#calculatorView.active .calc-screen{flex-basis:25%;height:25%}
+#calculatorView.active #calcKeys .calc-key{width:100%}
