@@ -40,6 +40,10 @@ jobs:
           cp -v *.html *.js *.css *.webmanifest *.svg www/
       - name: Generate Android project
         run: npx cap add android
+      - name: Ensure web assets are present
+        run: |
+          mkdir -p www
+          cp -v *.html *.js *.css *.webmanifest *.svg www/
       - name: Copy web app into Android project
         run: npx cap sync android
       - name: Build debug APK
