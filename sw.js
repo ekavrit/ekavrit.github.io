@@ -1,5 +1,5 @@
-const CACHE="taskora-cache-v22";
-const ASSETS=["./","./index.html","./styles.css","./redesign.css","./redesign.js","./app.js","./cloud-auth.js","./firebase-config.js","./manifest.webmanifest","./icon.svg"];
+const CACHE="taskora-cache-v23";
+const ASSETS=["./","./index.html","./styles.css","./redesign.css","./redesign.js","./more-upgrades.js","./more-upgrades.css","./app.js","./cloud-auth.js","./firebase-config.js","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
   event.waitUntil(
