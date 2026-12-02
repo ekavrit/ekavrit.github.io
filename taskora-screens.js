@@ -49,5 +49,6 @@ const game=$("gamePanel");if(game){game.classList.add("view");game.hidden=true;g
 const calc=$("calculatorView");if(calc){calc.classList.add("view");const back=calc.querySelector(".sub-back");if(back){back.textContent="← Back";back.onclick=()=>open("dashboardView")}}
 const song=createPanel("songfyPanel","Songfy");if(songCard){song.append(songCard);songCard.classList.add("song-feature-card");const audios=[...songCard.querySelectorAll("audio")];audios.forEach(a=>a.addEventListener("play",()=>audios.forEach(x=>{if(x!==a)x.pause()})))}
 document.querySelectorAll("[data-nav]").forEach(b=>{if(b.dataset.nav==="moreView")b.onclick=()=>open("moreView")});
+const homeNotes=document.querySelector('[data-go="notesView"]');if(homeNotes)homeNotes.onclick=()=>open("notesPanel");
 
 })();
