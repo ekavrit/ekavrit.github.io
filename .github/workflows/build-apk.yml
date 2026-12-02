@@ -34,6 +34,10 @@ jobs:
           java-version: '17'
       - name: Install dependencies
         run: npm install
+      - name: Prepare web assets
+        run: |
+          mkdir -p www
+          cp -v *.html *.js *.css *.webmanifest *.svg www/
       - name: Generate Android project
         run: npx cap add android
       - name: Copy web app into Android project
