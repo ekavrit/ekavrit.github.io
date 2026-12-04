@@ -75,39 +75,16 @@ jobs:
           GITHUB_RUN_NUMBER: ${{ github.run_number }}
         run: |
           python3 - <<'PY'
-          import json, os, re
+          import json, os
           from pathlib import Path
           version = json.loads(Path("package.json").read_text())["version"]
+          code = int(os.environ["GITHUB_RUN_NUMBER"])
           gradle = Path("android/app/build.gradle")
           text = gradle.read_text()
-          code = int(os.environ["GITHUB_RUN_NUMBER"])
-          # Replace existing values if present; otherwise insert into defaultConfig.
-          text, code_count = re.subn(
-              r"(?m)^([ \\t]*)versionCode[ \\t]+\\d+\\s*$",
-              rf"\\g<1>versionCode {code}",
-              text,
-              count=1,
-          )
-          text, name_count = re.subn(
-              r'''(?m)^([ \\t]*)versionName[ \\t]+["'][^"']*["'][ \\t]*$''',
-              rf'\\g<1>versionName "{version}"',
-              text,
-              count=1,
-          )
-          if code_count == 0 or name_count == 0:
-              def add_versions(match):
-                  return match.group(0) + f'\\n        versionCode {code}\\n        versionName "{version}"'
-              text, inserted = re.subn(
-                  r"(?m)^[ \\t]*defaultConfig[ \\t]*\\{",
-                  add_versions,
-                  text,
-                  count=1,
-              )
-              if inserted != 1:
-                  raise SystemExit("Could not locate Android defaultConfig to set app version")
+          # A final android/defaultConfig block overrides generated defaults reliably.
+          text += f'\\n\\nandroid {{\\n    defaultConfig {{\\n        versionCode {code}\\n        versionName "{version}"\\n    }}\\n}}\\n'
           gradle.write_text(text)
           print(f"Android version configured: versionCode={code}, versionName={version}")
-          gradle.write_text(text)
           PY
       - name: Configure native Firebase Google sign-in
         run: |
