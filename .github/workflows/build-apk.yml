@@ -55,11 +55,11 @@ jobs:
           version = json.loads(Path("package.json").read_text())["version"]
           gradle = Path("android/app/build.gradle")
           text = gradle.read_text()
-          if not re.search(r"(?m)^\\s*defaultConfig\\s*\\{", text):
+          if not re.search(r"(?m)^\s*defaultConfig\s*\{", text):
               raise SystemExit("Android defaultConfig block not found")
           text, count = re.subn(
-              r"(?m)^(\\s*defaultConfig\\s*\\{)",
-              lambda m: m.group(1) + f'\\n        versionCode {int(os.environ["GITHUB_RUN_NUMBER"])}\\n        versionName "{version}"',
+              r"(?m)^(\s*defaultConfig\s*\{)",
+              lambda m: m.group(1) + f'\n        versionCode {int(os.environ["GITHUB_RUN_NUMBER"])}\n        versionName "{version}"',
               text,
               count=1,
           )
