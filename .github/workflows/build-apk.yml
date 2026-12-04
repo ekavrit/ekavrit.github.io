@@ -51,7 +51,7 @@ jobs:
           config = json.loads(config_path.read_text())
           config["minimumVersion"] = version
           config["telegramUrl"] = "https://t.me/himueditzkd"
-          config_path.write_text(json.dumps(config, indent=2) + "\\n")
+          config_path.write_text(json.dumps(config, indent=2) + "\n")
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
