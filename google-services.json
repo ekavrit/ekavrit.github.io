@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "343263521477-tvccl9dval34afllpbmk1u8hbcvnvl4h.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.hkd.taskora",
+            "certificate_hash": "fd32f40a280f4f54e7aa5f1eeab30b903b741968"
+          }
+        },
+        {
           "client_id": "343263521477-69805j1e5el9al42attmqva83he7gr55.apps.googleusercontent.com",
           "client_type": 3
         }
