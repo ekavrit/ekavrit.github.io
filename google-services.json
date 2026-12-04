@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "343263521477-r8ti8ifrur1ga348n80rcmldeiruf48k.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.hkd.taskora",
+            "certificate_hash": "a795fde7450c5beae660c9a2e586ebbf927fbf0b"
+          }
+        },
+        {
           "client_id": "343263521477-69805j1e5el9al42attmqva83he7gr55.apps.googleusercontent.com",
           "client_type": 3
         }
