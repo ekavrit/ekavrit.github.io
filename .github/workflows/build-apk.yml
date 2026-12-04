@@ -68,25 +68,60 @@ jobs:
               text += "\napply plugin: 'com.google.gms.google-services'\n"
           app.write_text(text)
           PY
-      - name: Sync Capacitor plugins
-        run: npx cap sync android
-      - name: Build debug APK
+      - name: Configure permanent release signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          test -n "$ANDROID_KEYSTORE_BASE64"
+          test -n "$ANDROID_KEYSTORE_PASSWORD"
+          test -n "$ANDROID_KEY_ALIAS"
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/taskora-release-v2.jks
+          chmod 600 android/app/taskora-release-v2.jks
+          keytool -list -v -keystore android/app/taskora-release-v2.jks -alias "$ANDROID_KEY_ALIAS" -storepass "$ANDROID_KEYSTORE_PASSWORD" | tee android/release-certificate.txt
+          python3 - <<'PY'
+          from pathlib import Path
+          app = Path("android/app/build.gradle")
+          text = app.read_text()
+          signing = """signingConfigs {
+                  release {
+                      storeFile file("taskora-release-v2.jks")
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                  }
+              }
+          """
+          if "signingConfigs {" not in text:
+              text = text.replace("buildTypes {", signing + "buildTypes {", 1)
+          idx = text.find("buildTypes {")
+          if idx < 0:
+              raise SystemExit("Could not find Android buildTypes block")
+          before, after = text[:idx], text[idx:]
+          if "signingConfig signingConfigs.release" not in after:
+              after = after.replace("release {", "release {\n            signingConfig signingConfigs.release", 1)
+          app.write_text(before + after)
+          PY
+      - name: Build signed release APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
           ./gradlew signingReport | tee signing-report.txt
-      - name: Upload APK
+      - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: taskora-android-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: taskora-android-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
-      - name: Upload Android signing fingerprint
+      - name: Upload Android signing fingerprints
         uses: actions/upload-artifact@v4
         with:
           name: taskora-android-signing-report
-          path: android/signing-report.txt
+          path: |
+            android/signing-report.txt
+            android/release-certificate.txt
           if-no-files-found: error
           retention-days: 30
