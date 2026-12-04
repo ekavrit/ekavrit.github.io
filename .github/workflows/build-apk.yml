@@ -7,11 +7,12 @@ on:
       - 'index.html'
       - '*.js'
       - '*.css'
-      - 'manifest.webmanifest'
-      - 'icon.svg'
+      - '*.webmanifest'
+      - '*.svg'
       - 'package.json'
       - 'package-lock.json'
       - 'capacitor.config.json'
+      - 'google-services.json'
       - '.github/workflows/build-apk.yml'
 
 permissions:
@@ -40,23 +41,52 @@ jobs:
         run: |
           mkdir -p www
           cp -v *.html *.js *.css *.webmanifest *.svg www/
+          npx esbuild native-auth.js --bundle --format=esm --outfile=www/native-auth.bundle.js
       - name: Generate Android project
         run: npx cap add android
-      - name: Ensure web assets are present
+      - name: Configure native Firebase Google sign-in
         run: |
-          mkdir -p www
-          cp -v *.html *.js *.css *.webmanifest *.svg www/
-      - name: Copy web app into Android project
+          test -f google-services.json
+          mkdir -p android/app
+          cp google-services.json android/app/google-services.json
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("android")
+          variables = root / "variables.gradle"
+          text = variables.read_text()
+          if "rgcfaIncludeGoogle" not in text:
+              text = text.replace("ext {", "ext {\n    rgcfaIncludeGoogle = true", 1)
+          variables.write_text(text)
+          project = root / "build.gradle"
+          text = project.read_text()
+          if "com.google.gms:google-services" not in text:
+              text = text.replace("dependencies {", "dependencies {\n        classpath 'com.google.gms:google-services:4.4.2'", 1)
+          project.write_text(text)
+          app = root / "app" / "build.gradle"
+          text = app.read_text()
+          if "com.google.gms.google-services" not in text:
+              text += "\napply plugin: 'com.google.gms.google-services'\n"
+          app.write_text(text)
+          PY
+      - name: Sync Capacitor plugins
         run: npx cap sync android
       - name: Build debug APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+          ./gradlew signingReport | tee signing-report.txt
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: taskora-android-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload Android signing fingerprint
+        uses: actions/upload-artifact@v4
+        with:
+          name: taskora-android-signing-report
+          path: android/signing-report.txt
           if-no-files-found: error
           retention-days: 30
