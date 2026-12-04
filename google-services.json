@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "343263521477",
+    "project_id": "hkd-taskora",
+    "storage_bucket": "hkd-taskora.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:343263521477:android:6a841f534e520cc08adeac",
+        "android_client_info": {
+          "package_name": "com.hkd.taskora"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "343263521477-69805j1e5el9al42attmqva83he7gr55.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBvXu81tX4TFC80hKvtRIBV_n3udrD5phQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "343263521477-69805j1e5el9al42attmqva83he7gr55.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
