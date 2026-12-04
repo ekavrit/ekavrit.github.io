@@ -42,6 +42,7 @@ jobs:
           mkdir -p www
           cp -v *.html *.js *.css *.webmanifest *.svg www/
           npx esbuild native-auth.js --bundle --format=esm --outfile=www/native-auth.bundle.js
+          npx esbuild taskora-navigation.js --bundle --format=iife --outfile=www/taskora-navigation.bundle.js
       - name: Generate Android project
         run: npx cap add android
       - name: Configure native Firebase Google sign-in
