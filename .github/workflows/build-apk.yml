@@ -82,7 +82,7 @@ jobs:
           gradle = Path("android/app/build.gradle")
           text = gradle.read_text()
           # A final android/defaultConfig block overrides generated defaults reliably.
-          text += f'\\n\\nandroid {{\\n    defaultConfig {{\\n        versionCode {code}\\n        versionName "{version}"\\n    }}\\n}}\\n'
+          text += f"""\n\nandroid {{\n    defaultConfig {{\n        versionCode {code}\n        versionName "{version}"\n    }}\n}}\n"""
           gradle.write_text(text)
           print(f"Android version configured: versionCode={code}, versionName={version}")
           PY
