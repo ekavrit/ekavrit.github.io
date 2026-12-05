@@ -101,11 +101,26 @@ jobs:
               folder.mkdir(parents=True, exist_ok=True)
               cairosvg.svg2png(url="icon.svg", write_to=str(folder / "ic_launcher.png"), output_width=size, output_height=size)
               cairosvg.svg2png(url="icon.svg", write_to=str(folder / "ic_launcher_round.png"), output_width=size, output_height=size)
-          adaptive = root / "mipmap-anydpi-v26"
-          adaptive.mkdir(parents=True, exist_ok=True)
-          cairosvg.svg2png(url="icon.svg", write_to=str(root / "mipmap-xxxhdpi/ic_launcher_foreground.png"), output_width=432, output_height=432)
-          (adaptive / "ic_launcher.xml").write_text('''<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@android:color/black"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>''')
-          (adaptive / "ic_launcher_round.xml").write_text('''<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@android:color/black"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>''')
+          # Remove generated adaptive resources so Android consistently uses the
+          # explicit Novexa PNG launcher assets at every density.
+          import shutil
+          shutil.rmtree(root / "mipmap-anydpi-v26", ignore_errors=True)
+          for density, size in sizes.items():
+              folder = root / f"mipmap-{density}"
+              cairosvg.svg2png(url="icon.svg", write_to=str(folder / "ic_launcher.png"), output_width=size, output_height=size)
+              cairosvg.svg2png(url="icon.svg", write_to=str(folder / "ic_launcher_round.png"), output_width=size, output_height=size)
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          manifest_text = manifest.read_text()
+          if 'android:icon=' not in manifest_text:
+              manifest_text = manifest_text.replace("<application", '<application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round"', 1)
+          else:
+              import re
+              manifest_text = re.sub(r'android:icon="[^"]+"', 'android:icon="@mipmap/ic_launcher"', manifest_text, count=1)
+              if 'android:roundIcon=' in manifest_text:
+                  manifest_text = re.sub(r'android:roundIcon="[^"]+"', 'android:roundIcon="@mipmap/ic_launcher_round"', manifest_text, count=1)
+              else:
+                  manifest_text = manifest_text.replace("<application", '<application android:roundIcon="@mipmap/ic_launcher_round"', 1)
+          manifest.write_text(manifest_text)
           print("Novexa launcher icons generated for Android densities")
           PY
       - name: Configure alarm permissions and sounds
