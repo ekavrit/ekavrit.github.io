@@ -701,7 +701,29 @@ function go(name, tab) {
   pendingTab = tab ? { screen: name, tab } : null;
   if (location.hash.slice(1) === name) show(name); else location.hash = name;
 }
-window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+window.addEventListener('hashchange', () => {
+  show(location.hash.slice(1));
+  try { window.parent.postMessage({ type: 'taskora-calculator-state', canGoBack: currentScreen !== 'home' }, location.origin); } catch (_) {}
+});
+window.addEventListener('message', event => {
+  if (event.origin !== location.origin || event.source !== window.parent) return;
+  if (event.data?.type === 'taskora-calculator-back' && currentScreen !== 'home') {
+    if (history.length > 1 && location.hash) history.back();
+    else go('home');
+  }
+});
+function addCalculatorBackButtons() {
+  $('.screen:not([data-screen="home"]) .top').forEach(header => {
+    if (header.querySelector('[data-calc-back]')) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'icon-btn'; b.dataset.calcBack = '';
+    b.setAttribute('aria-label', 'Back to calculator menu');
+    b.textContent = '←';
+    b.style.cssText = 'width:42px;height:42px;margin-right:8px;font-size:25px;flex:0 0 42px';
+    header.insertBefore(b, header.firstChild);
+    b.addEventListener('click', () => go('home'));
+  });
+}
 
 /* =========================================================
    PERCENTAGE
@@ -1265,6 +1287,8 @@ $$('[data-soon]').forEach(b => b.addEventListener('click', () => toast(`${b.data
 
 renderRecent();
 show(location.hash.slice(1) || 'home');
+addCalculatorBackButtons();
+try { window.parent.postMessage({ type: 'taskora-calculator-state', canGoBack: currentScreen !== 'home' }, location.origin); } catch (_) {}
 })();
 </script>
 </body>
