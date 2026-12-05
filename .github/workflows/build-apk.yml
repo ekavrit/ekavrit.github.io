@@ -12,6 +12,9 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'capacitor.config.json'
+      - 'alarm-native.js'
+      - 'android-native/**'
+      - 'scripts/**'
       - 'google-services.json'
       - '.github/workflows/build-apk.yml'
 
@@ -68,8 +71,58 @@ jobs:
           cp -v *.html *.js *.css *.webmanifest *.svg www/
           npx esbuild native-auth.js --bundle --format=esm --outfile=www/native-auth.bundle.js
           npx esbuild taskora-navigation.js --bundle --format=iife --outfile=www/taskora-navigation.bundle.js
+          npx esbuild alarm-native.js --bundle --format=iife --outfile=www/alarm-native.bundle.js
       - name: Generate Android project
-        run: npx cap add android
+        run: |
+          npx cap add android
+          npx cap sync android
+      - name: Configure native alarm Android components
+        run: |
+          mkdir -p android/app/src/main/java/com/hkd/taskora
+          cp android-native/*.java android/app/src/main/java/com/hkd/taskora/
+          python3 - <<'PY'
+          from pathlib import Path
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          text = manifest.read_text()
+          permissions = [
+              '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
+              '    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />',
+              '    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />',
+              '    <uses-permission android:name="android.permission.VIBRATE" />'
+          ]
+          for item in permissions:
+              if item not in text:
+                  text = text.replace("<application", item + "\\n    <application", 1)
+          receivers = '''
+              <receiver android:name="com.hkd.taskora.AlarmBootReceiver" android:enabled="true" android:exported="true">
+                  <intent-filter>
+                      <action android:name="android.intent.action.BOOT_COMPLETED" />
+                      <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                      <action android:name="android.intent.action.TIME_SET" />
+                      <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                  </intent-filter>
+              </receiver>
+              <receiver android:name="com.hkd.taskora.AlarmFireReceiver" android:enabled="true" android:exported="false" />
+          '''
+          if "com.hkd.taskora.AlarmBootReceiver" not in text:
+              text = text.replace("</application>", receivers + "\\n</application>", 1)
+          manifest.write_text(text)
+          main = Path("android/app/src/main/java/com/hkd/taskora/MainActivity.java")
+          main.write_text("""package com.hkd.taskora;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(AlarmBridgePlugin.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          """)
+          PY
+          python3 scripts/generate-alarm-sounds.py
       - name: Set Android app version
         env:
           GITHUB_RUN_NUMBER: ${{ github.run_number }}
