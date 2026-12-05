@@ -151,3 +151,27 @@ body:has(#calculatorView.active) main{margin:0!important;padding:0!important}
 #communityView .community-compose textarea{min-height:48px;max-height:110px;resize:vertical}
 #communityView .community-compose button{min-height:48px;flex:none}
 #communityView .community-compose button:disabled{opacity:.6;cursor:wait}
+
+
+/* Refined More screen: compact horizontal pastel feature cards */
+#moreView{background:linear-gradient(145deg,#eef0ff 0%,#f5f6ff 100%);border-radius:28px;padding:30px 18px 110px;margin:0 -10px;min-height:calc(100dvh - 100px);color:#25283b}
+#moreView .section-heading{display:block;margin:12px 4px 22px}
+#moreView .section-heading .eyebrow{font-size:10px;letter-spacing:1.7px;color:#8585a5;font-weight:800;margin:0 0 7px}
+#moreView .section-heading h1{font-size:34px;line-height:1.15;letter-spacing:-1px;color:#24263a;margin:0}
+#moreView .more-tagline{font-size:14px;color:#85879d;margin:8px 0 0}
+#moreView .more-grid.feature-more-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;max-width:760px}
+#moreView .more-tile{aspect-ratio:auto;min-height:116px;border:0;border-radius:28px;padding:15px 13px;display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-rows:auto;align-items:center;justify-content:start;text-align:left;gap:11px;box-shadow:0 9px 24px #62688d12;color:#25283b}
+#moreView .more-tile-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#fff;color:#303246;font-size:0;grid-row:1;grid-column:1}
+#moreView .more-tile-icon svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+#moreView .more-tile-copy{min-width:0;display:grid;gap:4px;grid-column:2;grid-row:1}
+#moreView .more-tile strong{font-size:14px;line-height:1.25;font-weight:800;color:#25283b}
+#moreView .more-tile small{font-size:10px;line-height:1.35;color:#777b91;white-space:normal}
+#moreView .tile-watch{background:#efeaf9}
+#moreView .tile-motivation{background:#dcf5e3}
+#moreView .tile-songfy{background:#e3f0fd}
+#moreView .tile-formula{background:#f0ebf9}
+#moreView .tile-games{background:#d4efc8}
+#moreView .more-tile:active{transform:scale(.985)}
+@media(max-width:360px){#moreView{padding-left:13px;padding-right:13px}#moreView .more-grid.feature-more-grid{gap:9px}#moreView .more-tile{grid-template-columns:40px minmax(0,1fr);gap:8px;min-height:104px;padding:12px 9px;border-radius:23px}#moreView .more-tile-icon{width:40px;height:40px;border-radius:13px}#moreView .more-tile strong{font-size:12px}#moreView .more-tile small{font-size:9px}}
+#moreView.active~.bottom-nav{background:#ffffffed}
+.bottom-nav .nav-item svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
