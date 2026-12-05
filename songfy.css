@@ -17,3 +17,10 @@
 .songfy-error[hidden]{display:none}
 .songfy-credit{margin:16px 2px 0;color:var(--muted);font-size:11px;line-height:1.5;text-align:center}
 @media(prefers-reduced-motion:no-preference){.songfy-play{transition:transform .15s ease,filter .15s ease}.songfy-play:active{transform:scale(.94);filter:brightness(.96)}}
+
+.songfy-seek{appearance:none;background:transparent}
+.songfy-seek::-webkit-slider-runnable-track{height:4px;border-radius:99px;background:var(--line)}
+.songfy-seek::-webkit-slider-thumb{appearance:none;width:14px;height:14px;margin-top:-5px;border:0;border-radius:50%;background:var(--accent)}
+.songfy-seek::-moz-range-track{height:4px;border-radius:99px;background:var(--line)}
+.songfy-seek::-moz-range-progress{height:4px;border-radius:99px;background:var(--accent)}
+.songfy-seek::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--accent)}
