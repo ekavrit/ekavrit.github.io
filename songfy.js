@@ -1,5 +1,6 @@
 (() => {
   "use strict";
+  // Songfy uses bundled local MP3 files only; it never streams music from the web.
 
   const songs = [
     { id: "mind-journey", title: "Mind Journey", artist: "The_Mountain", file: "songs/mind-journey.mp3" },
