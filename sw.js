@@ -1,4 +1,4 @@
-const CACHE="taskora-cache-v28";
+const CACHE="taskora-cache-v29";
 const ASSETS=["./","./index.html","./styles.css","./redesign.css","./redesign.js","./more-upgrades.js","./more-upgrades.css","./taskora-screens.js","./taskora-screens.css","./alarm-native-loader.js","./app.js","./cloud-auth.js","./firebase-config.js","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
@@ -19,7 +19,7 @@ self.addEventListener("activate",event=>{
 
 self.addEventListener("fetch",event=>{
   const request=event.request;
-  if(request.method!=="GET"||new URL(request.url).origin!==self.location.origin)return;
+  if(request.method!=="GET"||new URL(request.url).origin!==self.location.origin||/\\.mp3$/i.test(new URL(request.url).pathname))return;
 
   event.respondWith(
     fetch(request,{cache:"no-store"})
