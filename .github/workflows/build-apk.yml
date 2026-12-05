@@ -80,7 +80,7 @@ jobs:
           ]
           for item in permissions:
               if item not in text:
-                  text = text.replace("<application", item + "\\n    <application", 1)
+                  text = text.replace("<application", item + "\n    <application", 1)
           manifest.write_text(text)
           PY
           python3 scripts/generate-alarm-sounds.py
