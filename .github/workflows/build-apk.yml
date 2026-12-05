@@ -37,31 +37,21 @@ jobs:
           java-version: '17'
       - name: Install dependencies
         run: npm install
-      - name: Prepare forced update metadata
+      - name: Verify forced update metadata
         run: |
           python3 - <<'PY'
           import json, re
           from pathlib import Path
           version = json.loads(Path("package.json").read_text())["version"]
-          script = Path("force-update.js")
-          source = script.read_text()
-          source, count = re.subn(r'const CURRENT_VERSION="[^"]+";', f'const CURRENT_VERSION="{version}";', source, count=1)
-          if count != 1:
-              raise SystemExit("Could not set force-update app version")
-          script.write_text(source)
-          config_path = Path("latest-version.json")
-          config = json.loads(config_path.read_text())
-          config["minimumVersion"] = version
-          config["telegramUrl"] = "https://t.me/himueditzkd"
-          config_path.write_text(json.dumps(config, indent=2) + "\n")
+          source = Path("force-update.js").read_text()
+          match = re.search(r'const CURRENT_VERSION="([^"]+)";', source)
+          config = json.loads(Path("latest-version.json").read_text())
+          if not match or match.group(1) != version:
+              raise SystemExit("force-update.js version must match package.json")
+          if config.get("minimumVersion") != version:
+              raise SystemExit("latest-version.json minimumVersion must match package.json")
+          print("Force-update metadata verified for", version)
           PY
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add force-update.js latest-version.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Update Taskora force-update version metadata"
-            git push
-          fi
       - name: Check JavaScript syntax
         run: for file in *.js; do node --check "$file"; done
       - name: Prepare web assets
