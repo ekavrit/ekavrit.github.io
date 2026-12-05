@@ -19,7 +19,7 @@ self.addEventListener("activate",event=>{
 
 self.addEventListener("fetch",event=>{
   const request=event.request;
-  if(request.method!=="GET"||new URL(request.url).origin!==self.location.origin||/\\.mp3$/i.test(new URL(request.url).pathname))return;
+  if(request.method!=="GET"||new URL(request.url).origin!==self.location.origin||/\.mp3$/i.test(new URL(request.url).pathname))return;
 
   event.respondWith(
     fetch(request,{cache:"no-store"})
