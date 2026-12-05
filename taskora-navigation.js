@@ -44,7 +44,21 @@ import { App } from "@capacitor/app";
     activateView(target);
   });
 
+  let calculatorCanGoBack = false;
+  window.addEventListener("message", event => {
+    const frame = document.querySelector("#calculatorView iframe");
+    if (event.origin !== location.origin || !frame || event.source !== frame.contentWindow) return;
+    if (event.data?.type === "taskora-calculator-state") {
+      calculatorCanGoBack = !!event.data.canGoBack;
+    }
+  });
+
   App.addListener("backButton", () => {
+    if (currentView === "calculatorView" && calculatorCanGoBack) {
+      const frame = document.querySelector("#calculatorView iframe");
+      frame?.contentWindow?.postMessage({ type: "taskora-calculator-back" }, location.origin);
+      return;
+    }
     if (currentView !== "dashboardView" && viewStack.length > 1) {
       history.back();
     } else {
