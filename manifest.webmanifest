@@ -1,12 +1,12 @@
 {
-  "name": "HKD Taskora — Student Workspace",
-  "short_name": "Taskora",
-  "description": "A calm student timetable, tasks, notes and study workspace.",
+  "name": "Novexa — Student Productivity",
+  "short_name": "Novexa",
+  "description": "A student workspace for study planning, tasks, notes, alarms and focus.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#e9ebff",
-  "theme_color": "#e9ebff",
+  "background_color": "#09051b",
+  "theme_color": "#180b35",
   "icons": [
     {
       "src": "icon.svg",
