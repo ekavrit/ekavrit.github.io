@@ -101,8 +101,7 @@ jobs:
           ]
           for item in permissions:
               if item not in text:
-                  text = text.replace("<application", item + "
-    <application", 1)
+                  text = text.replace("<application", item + "\n    <application", 1)
           manifest.write_text(text)
           PY
           python3 -m pip install --disable-pip-version-check numpy
@@ -142,17 +141,14 @@ android {{
           variables = root / "variables.gradle"
           text = variables.read_text()
           if "rgcfaIncludeGoogle" not in text:
-              text = text.replace("ext {", "ext {
-    rgcfaIncludeGoogle = true", 1)
+              text = text.replace("ext {", "ext {\n    rgcfaIncludeGoogle = true", 1)
           if "androidxCredentialsVersion" not in text:
-              text = text.replace("ext {", "ext {
-    androidxCredentialsVersion = '1.3.0'", 1)
+              text = text.replace("ext {", "ext {\n    androidxCredentialsVersion = '1.3.0'", 1)
           variables.write_text(text)
           project = root / "build.gradle"
           text = project.read_text()
           if "com.google.gms:google-services" not in text:
-              text = text.replace("dependencies {", "dependencies {
-        classpath 'com.google.gms:google-services:4.4.2'", 1)
+              text = text.replace("dependencies {", "dependencies {\n        classpath 'com.google.gms:google-services:4.4.2'", 1)
           project.write_text(text)
           app = root / "app" / "build.gradle"
           text = app.read_text()
