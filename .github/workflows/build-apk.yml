@@ -12,6 +12,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'latest-version.json'
+      - 'sw.js'
       - 'capacitor.config.json'
       - 'alarm-native.js'
       - 'scripts/**'
