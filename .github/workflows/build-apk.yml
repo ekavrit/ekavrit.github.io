@@ -37,6 +37,23 @@ jobs:
           java-version: '17'
       - name: Install dependencies
         run: npm install
+      - name: Preserve allowWhileIdle for weekly alarm repeats
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          source = Path("node_modules/@capacitor/local-notifications/android/src/main/java/com/capacitorjs/plugins/localnotifications/TimedNotificationPublisher.java")
+          text = source.read_text()
+          old = "alarmManager.setExact(AlarmManager.RTC, trigger, pendingIntent);"
+          new = """if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                          alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, trigger, pendingIntent);
+                      } else {
+                          alarmManager.setExact(AlarmManager.RTC_WAKEUP, trigger, pendingIntent);
+                      }"""
+          if text.count(old) != 1:
+              raise SystemExit("Could not safely patch LocalNotifications repeat scheduler")
+          source.write_text(text.replace(old, new, 1))
+          print("Weekly repeat triggers now use exact-and-allow-while-idle")
+          PY
       - name: Verify forced update metadata
         run: |
           python3 - <<'PY'
