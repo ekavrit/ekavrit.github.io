@@ -31,6 +31,7 @@ public class AlarmBridgePlugin extends Plugin {
     @PluginMethod
     public void clearBootAlarms(PluginCall call) {
         AlarmScheduler.cancelAll(getContext());
+        getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(ALARM_JSON).apply();
         JSObject result = new JSObject();
         result.put("cleared", true);
         call.resolve(result);
