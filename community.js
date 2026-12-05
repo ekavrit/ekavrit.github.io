@@ -41,7 +41,7 @@ function confirmDelete(){
   yes.onclick=async()=>{if(deleting||!selectedMessageId)return;deleting=true;yes.disabled=true;yes.textContent="Deleting…";try{
     const id=selectedMessageId;await window.taskoraCloud.deleteCommunity(id);
     renderedMessages=renderedMessages.filter(m=>m.id!==id);renderMessages();selectedMessageId=null;finish(true);status("Message deleted.");
-   }catch(error){console.error("Taskora community delete:",error);status(error?.code==="permission-denied"?"You can delete only your own message. Check Firestore delete rules.":error?.message||"Message could not be deleted. Please try again.",true);yes.disabled=false;yes.textContent="Yes, delete";}
+   }catch(error){console.error("Taskora community delete:",error);const detail=error?.code==="permission-denied"?"Firebase permission denied. Firestore delete rules may not be published, or this message belongs to another account.":error?.code==="unavailable"?"Internet connection unavailable. Please try again.":(error?.message||"Unknown error while deleting.");let inline=card.querySelector(".community-delete-error");if(!inline){inline=document.createElement("p");inline.className="community-delete-error";inline.setAttribute("role","alert");card.insertBefore(inline,actions);}inline.textContent="Delete failed: "+detail;yes.disabled=false;yes.textContent="Try again";status("Delete failed. See the message in the confirmation box.",true);}
    finally{deleting=false;}
   };
   dialog.addEventListener("click",e=>{if(e.target===dialog&&!deleting){selectedMessageId=null;finish(false)}});
