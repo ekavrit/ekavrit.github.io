@@ -92,7 +92,7 @@ jobs:
           ]
           for item in permissions:
               if item not in text:
-                  text = text.replace("<application", item + "\\n    <application", 1)
+                  text = text.replace("<application", item + "\n    <application", 1)
           receivers = '''
               <receiver android:name="com.hkd.taskora.AlarmBootReceiver" android:enabled="true" android:exported="true">
                   <intent-filter>
@@ -105,7 +105,7 @@ jobs:
               <receiver android:name="com.hkd.taskora.AlarmFireReceiver" android:enabled="true" android:exported="false" />
           '''
           if "com.hkd.taskora.AlarmBootReceiver" not in text:
-              text = text.replace("</application>", receivers + "\\n</application>", 1)
+              text = text.replace("</application>", receivers + "\n</application>", 1)
           manifest.write_text(text)
           main = Path("android/app/src/main/java/com/hkd/taskora/MainActivity.java")
           main.write_text("""package com.hkd.taskora;
