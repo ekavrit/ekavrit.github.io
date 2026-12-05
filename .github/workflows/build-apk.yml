@@ -11,6 +11,7 @@ on:
       - '*.svg'
       - 'package.json'
       - 'package-lock.json'
+      - 'latest-version.json'
       - 'capacitor.config.json'
       - 'alarm-native.js'
       - 'scripts/**'
