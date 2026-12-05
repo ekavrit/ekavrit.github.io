@@ -83,6 +83,7 @@ jobs:
           npx esbuild native-auth.js --bundle --format=esm --outfile=www/native-auth.bundle.js
           npx esbuild taskora-navigation.js --bundle --format=iife --outfile=www/taskora-navigation.bundle.js
           npx esbuild alarm-native.js --bundle --format=iife --outfile=www/alarm-native.bundle.js
+          npx esbuild app-check.js --bundle --format=esm --outfile=www/app-check.bundle.js
       - name: Generate Android project
         run: |
           npx cap add android
