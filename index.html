@@ -16,7 +16,7 @@ window.addEventListener("taskora-open-login", async function loadTaskoraAuth() {
     console.error("Taskora login module could not load:", error);
     const toast = document.getElementById("toast");
     if (toast) {
-      toast.textContent = "Login module error: " + (error?.message || String(error)) + ". You can keep using Taskora without login.";
+      toast.textContent = "Login module error: " + (error?.stack || error?.message || String(error)) + ". You can keep using Taskora without login.";
       toast.classList.add("show");
     }
   }
