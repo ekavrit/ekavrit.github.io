@@ -294,7 +294,18 @@ import { LocalNotifications } from "@capacitor/local-notifications";
       console.warn("Taskora alarm initialization:", error);
       toast(error.message || "Alarm setup needs permission.");
     }
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) updatePermissionUI().catch(() => {}); });
+    document.addEventListener("visibilitychange", async () => {
+      if (document.hidden) return;
+      try {
+        await updatePermissionUI();
+        const status = await permissionState();
+        if (status.notifications === "granted" && status.exact === "granted") {
+          for (const alarm of alarms) if (alarm.enabled !== false) await scheduleAlarm(alarm);
+          persist();
+          renderList();
+        }
+      } catch (error) { console.warn("Alarm resume scheduling failed:", error); }
+    });
   };
   const save = $("saveAlarm");
   if (save) save.onclick = saveNewAlarm;
