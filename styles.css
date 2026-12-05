@@ -133,3 +133,33 @@ footer{border-top-color:#efdfe6}
 @media(max-width:480px){#recaptcha-container iframe{max-width:100%}}
 
 /* Keep pastel palette selectors in enhancements.css */
+
+
+/* Premium, focused To-do screen */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+#tasksView{min-height:calc(100dvh - 150px);padding:10px 2px calc(112px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#EEF0FF 0%,#F5F6FF 100%);font-family:Inter,system-ui,sans-serif;color:#1E2030}
+#tasksView .section-heading{margin:4px 0 22px}
+#tasksView .eyebrow{color:#8A8EA8;letter-spacing:.19em;font-size:10px;font-weight:700}
+#tasksView .section-heading h1{font-family:Inter,system-ui,sans-serif;color:#1E2030;font-size:34px;font-weight:800;letter-spacing:-1.2px;margin:5px 0}
+.todo-entry-bar{display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px 7px 19px;background:#fff;border:1px solid #ffffff;border-radius:999px;box-shadow:0 12px 34px #6670a01c;min-height:62px}
+.todo-entry-bar input{flex:1;min-width:0;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;padding:10px 0!important;font:500 14px Inter,system-ui,sans-serif!important;color:#1E2030!important}
+.todo-entry-bar input::placeholder{color:#9699ad}
+.todo-add-btn{border:0;border-radius:999px;background:#7479D6;color:#fff;padding:12px 20px;min-height:46px;font:700 13px Inter,system-ui,sans-serif;white-space:nowrap}
+.todo-status-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 3px 12px;color:#5C6078;font:600 12px Inter,system-ui,sans-serif}
+.todo-clear-btn{border:0;background:transparent;color:#7479D6;font:700 12px Inter,system-ui,sans-serif;padding:7px 0}
+.todo-clear-btn:disabled{opacity:.35}
+.todo-progress{height:6px;background:#e5e6fa;border-radius:99px;overflow:hidden;margin:0 3px 18px}
+.todo-progress span{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#aeb2f0,#7479D6);transition:width .35s ease}
+.todo-task-list{display:grid;gap:11px}
+.todo-task-card{display:flex;align-items:center;gap:14px;min-height:72px;padding:16px 15px;background:#fff;border:1px solid #ffffff;border-radius:24px;box-shadow:0 9px 26px #626b9b12}
+.todo-task-check{appearance:none;flex:0 0 23px;width:23px;height:23px;margin:0;border:1.7px solid #b7bad1;border-radius:50%;background:#fff;display:grid;place-items:center}
+.todo-task-check:checked{border-color:#7479D6;background:#7479D6}
+.todo-task-check:checked:after{content:"✓";color:#fff;font:700 14px Inter,system-ui,sans-serif}
+.todo-task-title{flex:1;min-width:0;color:#1E2030;font:600 14px/1.45 Inter,system-ui,sans-serif;overflow-wrap:anywhere}
+.todo-task-card.is-done .todo-task-title{color:#9699ad;text-decoration:line-through}
+.todo-delete-btn{border:0;background:transparent;color:#c3c5d1;font:400 25px/1 Inter,system-ui,sans-serif;width:34px;height:38px;border-radius:50%}
+.todo-delete-btn:active{background:#f1f1fa;color:#7479D6}
+.todo-empty-state{text-align:center;color:#8A8EA8;font:500 13px Inter,system-ui,sans-serif;padding:36px 12px}
+.todo-footer{display:flex;flex-direction:column;gap:5px;margin-top:28px;padding:19px 3px 10px;border-top:1px solid #dfe1f0;color:#1E2030;font:700 12px Inter,system-ui,sans-serif}
+.todo-footer span{color:#8A8EA8;font-size:11px;font-weight:500}
+@media(prefers-reduced-motion:reduce){.todo-progress span{transition:none}}
