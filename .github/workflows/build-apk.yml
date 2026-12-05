@@ -153,9 +153,7 @@ android {{
           app = root / "app" / "build.gradle"
           text = app.read_text()
           if "com.google.gms.google-services" not in text:
-              text += "
-apply plugin: 'com.google.gms.google-services'
-"
+              text += "\napply plugin: 'com.google.gms.google-services'\n"
           app.write_text(text)
           PY
       - name: Configure permanent release signing
@@ -190,8 +188,7 @@ apply plugin: 'com.google.gms.google-services'
               raise SystemExit("Could not find Android buildTypes block")
           before, after = text[:idx], text[idx:]
           if "signingConfig signingConfigs.release" not in after:
-              after = after.replace("release {", "release {
-            signingConfig signingConfigs.release", 1)
+              after = after.replace("release {", "release {\n            signingConfig signingConfigs.release", 1)
           app.write_text(before + after)
           PY
       - name: Build signed release APK
