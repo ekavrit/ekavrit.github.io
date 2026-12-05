@@ -14,7 +14,8 @@ on:
       - 'latest-version.json'
       - 'capacitor.config.json'
       - 'alarm-native.js'
-      - 'scripts/**'\n      - 'songs/**'
+      - 'scripts/**'
+      - 'songs/**'
       - 'google-services.json'
       - '.github/workflows/build-apk.yml'
 
@@ -75,7 +76,9 @@ jobs:
       - name: Prepare web assets
         run: |
           mkdir -p www
-          cp -v *.html *.js *.css *.webmanifest *.svg www/\n          mkdir -p www/songs\n          if [ -d songs ]; then cp -Rv songs/. www/songs/; fi
+          cp -v *.html *.js *.css *.webmanifest *.svg www/
+          mkdir -p www/songs
+          if [ -d songs ]; then cp -Rv songs/. www/songs/; fi
           npx esbuild native-auth.js --bundle --format=esm --outfile=www/native-auth.bundle.js
           npx esbuild taskora-navigation.js --bundle --format=iife --outfile=www/taskora-navigation.bundle.js
           npx esbuild alarm-native.js --bundle --format=iife --outfile=www/alarm-native.bundle.js
@@ -98,7 +101,8 @@ jobs:
           ]
           for item in permissions:
               if item not in text:
-                  text = text.replace("<application", item + "\n    <application", 1)
+                  text = text.replace("<application", item + "
+    <application", 1)
           manifest.write_text(text)
           PY
           python3 -m pip install --disable-pip-version-check numpy
@@ -115,7 +119,15 @@ jobs:
           gradle = Path("android/app/build.gradle")
           text = gradle.read_text()
           # A final android/defaultConfig block overrides generated defaults reliably.
-          text += f"""\n\nandroid {{\n    defaultConfig {{\n        versionCode {code}\n        versionName "{version}"\n    }}\n}}\n"""
+          text += f"""
+
+android {{
+    defaultConfig {{
+        versionCode {code}
+        versionName "{version}"
+    }}
+}}
+"""
           gradle.write_text(text)
           print(f"Android version configured: versionCode={code}, versionName={version}")
           PY
@@ -130,19 +142,24 @@ jobs:
           variables = root / "variables.gradle"
           text = variables.read_text()
           if "rgcfaIncludeGoogle" not in text:
-              text = text.replace("ext {", "ext {\n    rgcfaIncludeGoogle = true", 1)
+              text = text.replace("ext {", "ext {
+    rgcfaIncludeGoogle = true", 1)
           if "androidxCredentialsVersion" not in text:
-              text = text.replace("ext {", "ext {\n    androidxCredentialsVersion = '1.3.0'", 1)
+              text = text.replace("ext {", "ext {
+    androidxCredentialsVersion = '1.3.0'", 1)
           variables.write_text(text)
           project = root / "build.gradle"
           text = project.read_text()
           if "com.google.gms:google-services" not in text:
-              text = text.replace("dependencies {", "dependencies {\n        classpath 'com.google.gms:google-services:4.4.2'", 1)
+              text = text.replace("dependencies {", "dependencies {
+        classpath 'com.google.gms:google-services:4.4.2'", 1)
           project.write_text(text)
           app = root / "app" / "build.gradle"
           text = app.read_text()
           if "com.google.gms.google-services" not in text:
-              text += "\napply plugin: 'com.google.gms.google-services'\n"
+              text += "
+apply plugin: 'com.google.gms.google-services'
+"
           app.write_text(text)
           PY
       - name: Configure permanent release signing
@@ -177,7 +194,8 @@ jobs:
               raise SystemExit("Could not find Android buildTypes block")
           before, after = text[:idx], text[idx:]
           if "signingConfig signingConfigs.release" not in after:
-              after = after.replace("release {", "release {\n            signingConfig signingConfigs.release", 1)
+              after = after.replace("release {", "release {
+            signingConfig signingConfigs.release", 1)
           app.write_text(before + after)
           PY
       - name: Build signed release APK
