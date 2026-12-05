@@ -35,6 +35,11 @@ import { LocalNotifications } from "@capacitor/local-notifications";
     else delete data.alarm;
     localStorage.setItem(KEY, JSON.stringify(data));
   };
+  const persistAndSync = () => {
+    persist();
+    const cloud = window.taskoraCloud;
+    if (cloud?.getUser?.() && cloud.saveAlarms) cloud.saveAlarms(alarms).catch(error => console.warn("Alarm cloud sync failed:", error));
+  };
   const stableBase = id => {
     let hash = 0;
     for (let i = 0; i < String(id).length; i++) hash = (hash * 31 + String(id).charCodeAt(i)) >>> 0;
@@ -210,7 +215,7 @@ import { LocalNotifications } from "@capacitor/local-notifications";
         try {
           if (alarm.enabled) { alarm.nextAt = alarm.days?.length ? null : nextOneTimeDate(alarm.time).getTime(); await scheduleAlarm(alarm); }
           else await cancelAlarm(alarm);
-          persist(); renderList();
+          persistAndSync(); renderList();
         } catch (error) { alarm.enabled = previous; toggle.checked = previous; toast(error.message || "Could not change alarm."); }
       };
       const remove = document.createElement("button"); remove.type = "button"; remove.className = "your-alarm-delete"; remove.textContent = "🗑"; remove.setAttribute("aria-label", "Delete alarm");
@@ -236,12 +241,30 @@ import { LocalNotifications } from "@capacitor/local-notifications";
     };
     try {
       if (native) await scheduleAlarm(alarm);
-      alarms.push(alarm); persist(); renderList();
+      alarms.push(alarm); persistAndSync(); renderList();
       const state = $("savedAlarmState");
       if (state) state.textContent = "Alarm saved · " + alarm.time;
       toast(native ? "Alarm scheduled." : "Alarm saved on this device.");
     } catch (error) { console.error(error); toast(error.message || "Could not save alarm."); }
   };
+  const restoreCloudAlarms = async () => {
+    const cloud = window.taskoraCloud;
+    if (!cloud?.getUser?.() || !cloud.loadAlarms) return;
+    try {
+      const remote = await cloud.loadAlarms();
+      if (remote.length) {
+        for (const old of alarms) { try { await cancelAlarm(old); } catch (_) {} }
+        alarms = remote.filter(item => item && item.id && item.time).slice(0, 100);
+        for (const alarm of alarms) if (alarm.enabled !== false && native) await scheduleAlarm(alarm);
+        persist(); renderList();
+      } else if (alarms.length) {
+        await cloud.saveAlarms(alarms);
+      }
+    } catch (error) { console.warn("Could not restore cloud alarms:", error); }
+  };
+  window.addEventListener("taskora-auth-state", event => {
+    if (event.detail?.signedIn) restoreCloudAlarms();
+  });
   const init = async () => {
     addPermissionPanel(); ensureList(); renderList();
     const save = $("saveAlarm");
