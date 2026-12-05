@@ -221,7 +221,7 @@ import { LocalNotifications } from "@capacitor/local-notifications";
       const remove = document.createElement("button"); remove.type = "button"; remove.className = "your-alarm-delete"; remove.textContent = "🗑"; remove.setAttribute("aria-label", "Delete alarm");
       remove.onclick = async () => {
         if (!(await confirmInPage("Delete this alarm?"))) return;
-        try { await cancelAlarm(alarm); alarms = alarms.filter(a => a.id !== alarm.id); persist(); renderList(); toast("Alarm deleted."); }
+        try { await cancelAlarm(alarm); alarms = alarms.filter(a => a.id !== alarm.id); persistAndSync(); renderList(); toast("Alarm deleted."); }
         catch (error) { toast(error.message || "Could not delete alarm."); }
       };
       item.append(details, toggle, remove); list.append(item);
