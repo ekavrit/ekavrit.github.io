@@ -213,6 +213,10 @@ import { LocalNotifications } from "@capacitor/local-notifications";
       if (saved && !((saved.days || []).length) && saved.nextAt && Number(saved.nextAt) <= Date.now()) {
         writeAlarm(null);
       }
+      let beforePrompt = await permissionState();
+      if (beforePrompt.notifications === "prompt" || beforePrompt.notifications === "prompt-with-rationale") {
+        try { await LocalNotifications.requestPermissions(); } catch (_) {}
+      }
       await updatePermissionUI();
       const status = await permissionState();
       if (status.notifications === "granted" && status.exact === "granted") {
