@@ -109,7 +109,6 @@ import { LocalNotifications } from "@capacitor/local-notifications";
       channelId: tune.id,
       ongoing: false,
       autoCancel: true,
-      smallIcon: "ic_launcher"
     };
     if (Array.isArray(alarm.days) && alarm.days.length) {
       return alarm.days.map(day => ({
