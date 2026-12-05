@@ -52,9 +52,13 @@ import { LocalNotifications } from "@capacitor/local-notifications";
   };
   const permissionState = async () => {
     const notifications = await LocalNotifications.checkPermissions();
-    let exact = { exact_alarm: "granted" };
-    try { exact = await LocalNotifications.checkExactNotificationSetting(); } catch (_) {}
-    return { notifications: notifications.display, exact: exact.exact_alarm || "granted" };
+    let exact = { exact_alarm: "denied" };
+    try {
+      exact = await LocalNotifications.checkExactNotificationSetting();
+    } catch (error) {
+      console.warn("Could not verify exact-alarm permission", error);
+    }
+    return { notifications: notifications.display, exact: exact?.exact_alarm || "denied" };
   };
   const updatePermissionUI = async () => {
     const panel = $("alarmPermissionPanel");
