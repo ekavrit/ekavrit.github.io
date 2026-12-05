@@ -1,8 +1,8 @@
 {
   "name": "taskora-study-app",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "private": true,
-  "description": "Taskora Study App Android wrapper",
+  "description": "Novexa Student Productivity App",
   "scripts": {
     "android:sync": "cap sync android",
     "android:build": "cd android && ./gradlew assembleDebug"
