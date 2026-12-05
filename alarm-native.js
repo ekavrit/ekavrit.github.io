@@ -1,4 +1,4 @@
-import { Capacitor, registerPlugin } from "@capacitor/core";
+import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 
 (() => {
@@ -14,7 +14,6 @@ import { LocalNotifications } from "@capacitor/local-notifications";
     { name: "Morning Birds", id: "taskora_alarm_morning_birds_v1", sound: "morning_birds" },
     { name: "Digital Pulse", id: "taskora_alarm_digital_pulse_v1", sound: "digital_pulse" }
   ];
-  const AlarmBridge = registerPlugin("AlarmBridge");
   const native = Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
   const $ = id => document.getElementById(id);
   const toast = message => {
@@ -90,9 +89,6 @@ import { LocalNotifications } from "@capacitor/local-notifications";
   };
   const cancelSchedules = async () => {
     try { await LocalNotifications.cancel({ notifications: ids().map(id => ({ id })) }); } catch (_) {}
-    if (native) {
-      try { await AlarmBridge.clearBootAlarms(); } catch (error) { console.warn("Could not clear reboot alarms", error); }
-    }
   };
   const nextOneTimeDate = time => {
     const [hour, minute] = time.split(":").map(Number);
@@ -135,8 +131,6 @@ import { LocalNotifications } from "@capacitor/local-notifications";
     await cancelSchedules();
     const notifications = buildNotifications(alarm);
     await LocalNotifications.schedule({ notifications });
-    try { await AlarmBridge.saveAlarm({ alarmJson: JSON.stringify(alarm) }); }
-    catch (error) { console.warn("Reboot backup could not be saved", error); }
   };
   const addPermissionPanel = () => {
     const alarm = $("alarmPanel");
