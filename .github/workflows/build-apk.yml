@@ -100,7 +100,8 @@ jobs:
                   text = text.replace("<application", item + "\n    <application", 1)
           manifest.write_text(text)
           PY
-          python3 scripts/generate-alarm-sounds.py
+          python3 -m pip install --disable-pip-version-check numpy
+          python3 scripts/generate_tunes.py
       - name: Set Android app version
         env:
           GITHUB_RUN_NUMBER: ${{ github.run_number }}
