@@ -14,9 +14,20 @@ window.addEventListener("taskora-open-login", async function loadTaskoraAuth() {
     window.dispatchEvent(new Event("taskora-open-login"));
   } catch (error) {
     console.error("Taskora login module could not load:", error);
+    const tests = [
+      ["Firebase App", "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js"],
+      ["Firebase Auth", "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js"],
+      ["Firebase Firestore", "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js"],
+      ["Firebase config", "./firebase-config.js"]
+    ];
+    let detail = "cloud-auth.js: " + (error?.message || String(error));
+    for (const [name, url] of tests) {
+      try { await import(url); }
+      catch (testError) { detail = name + ": " + (testError?.message || String(testError)); break; }
+    }
     const toast = document.getElementById("toast");
     if (toast) {
-      toast.textContent = "Login module error: " + (error?.stack || error?.message || String(error)) + ". You can keep using Taskora without login.";
+      toast.textContent = "Login diagnostic: " + detail + ". You can keep using Taskora without login.";
       toast.classList.add("show");
     }
   }
