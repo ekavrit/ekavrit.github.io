@@ -275,6 +275,8 @@ import { LocalNotifications } from "@capacitor/local-notifications";
       $("alarmPanel")?.append(note); return;
     }
     try {
+      // Remove notifications created by the previous single-alarm implementation.
+      try { await LocalNotifications.cancel({ notifications: Array.from({ length: 8 }, (_, index) => ({ id: 61000 + index })) }); } catch (_) {}
       const status = await permissionState();
       if (status.notifications === "prompt" || status.notifications === "prompt-with-rationale") {
         await LocalNotifications.requestPermissions();
