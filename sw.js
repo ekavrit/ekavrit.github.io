@@ -1,5 +1,5 @@
-const CACHE="novexa-cache-v41";
-const ASSETS=["./","./index.html","./calculator-tool.html","./styles.css","./redesign.css","./redesign.js","./more-upgrades.js","./more-upgrades.css","./taskora-screens.js","./taskora-screens.css","./alarm-native-loader.js","./app.js","./cloud-auth.js","./firebase-config.js","./manifest.webmanifest","./icon.svg"];
+const CACHE="novexa-cache-v43";
+const ASSETS=["./","./index.html","./calculator-tool.html","./styles.css","./redesign.css","./redesign.js","./more-upgrades.js","./more-upgrades.css","./taskora-screens.js","./taskora-screens.css","./watch-redesign.js","./watch-redesign.css","./alarm-native-loader.js","./app.js","./cloud-auth.js","./firebase-config.js","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
   event.waitUntil(
