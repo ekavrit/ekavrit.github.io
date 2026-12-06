@@ -349,3 +349,41 @@ body:has(#calculatorView.active) main{margin:0!important;padding:0!important}
 :root[data-theme="dusty-rose"] select,
 :root[data-theme="dusty-rose"] textarea{transition:background-color .25s ease,color .25s ease,border-color .25s ease,box-shadow .25s ease}
 :root[data-theme="dusty-rose"] :focus-visible{outline-color:#98546D!important}
+
+/* Dusty Rose coverage for timetable, alarms, community confirmations and sheets */
+:root[data-theme="dusty-rose"] .session-card,
+:root[data-theme="dusty-rose"] .session-card.blue,
+:root[data-theme="dusty-rose"] .session-card.mint,
+:root[data-theme="dusty-rose"] #timetableView .day-pill,
+:root[data-theme="dusty-rose"] .your-alarm-row,
+:root[data-theme="dusty-rose"] .alarm-permission-panel,
+:root[data-theme="dusty-rose"] .sheet-toolbar,
+:root[data-theme="dusty-rose"] .community-confirm-card{
+  background:#fff!important;color:#24161C!important;border-color:rgba(152,84,109,.18)!important;box-shadow:0 10px 26px rgba(110,32,64,.07)!important
+}
+:root[data-theme="dusty-rose"] .session-card h3,
+:root[data-theme="dusty-rose"] .session-card p,
+:root[data-theme="dusty-rose"] .session-time,
+:root[data-theme="dusty-rose"] .your-alarm-time,
+:root[data-theme="dusty-rose"] .community-confirm-card h3{color:#24161C!important}
+:root[data-theme="dusty-rose"] #timetableView .day-pill.active,
+:root[data-theme="dusty-rose"] .alarm-days button.on,
+:root[data-theme="dusty-rose"] .note-filters button.active{background:#6E2040!important;color:#fff!important}
+:root[data-theme="dusty-rose"] .alarm-days button,
+:root[data-theme="dusty-rose"] .note-filters button,
+:root[data-theme="dusty-rose"] .tune-play,
+:root[data-theme="dusty-rose"] .community-delete-btn{background:#F7E4E9!important;color:#6E2040!important}
+:root[data-theme="dusty-rose"] .community-confirm-backdrop{background:rgba(65,25,42,.42)!important}
+:root[data-theme="dusty-rose"] .community-confirm-yes{background:#6E2040!important;color:#fff!important}
+:root[data-theme="dusty-rose"] .community-confirm-cancel{background:#F7E4E9!important;color:#6E2040!important}
+:root[data-theme="dusty-rose"] .alarm-time,
+:root[data-theme="dusty-rose"] .alarm-time-label,
+:root[data-theme="dusty-rose"] .alarm-name{color:#6E2040!important}
+:root[data-theme="dusty-rose"] .profile-card label,
+:root[data-theme="dusty-rose"] .settings-row strong{color:#24161C!important}
+:root[data-theme="dusty-rose"] .profile-card select,
+:root[data-theme="dusty-rose"] .profile-card input,
+:root[data-theme="dusty-rose"] .settings-panel select{background:#F7E4E9!important;color:#24161C!important;border:1px solid rgba(152,84,109,.35)!important}
+:root[data-theme="dusty-rose"] .profile-card>h3{color:#6E2040!important}
+:root[data-theme="dusty-rose"] .save-alarm{background:#6E2040!important;color:#fff!important}
+:root[data-theme="dusty-rose"] .bottom-nav .nav-item.active span{border-radius:14px}
