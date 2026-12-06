@@ -34,6 +34,7 @@ import { LocalNotifications } from "@capacitor/local-notifications";
     if (alarms.length) data.alarm = alarms[0];
     else delete data.alarm;
     localStorage.setItem(KEY, JSON.stringify(data));
+    localStorage.setItem("taskora_alarms", JSON.stringify(alarms));
   };
   const persistAndSync = () => {
     persist();
@@ -142,7 +143,7 @@ import { LocalNotifications } from "@capacitor/local-notifications";
     alarm.scheduleIds = notifications.map(item => item.id);
   };
   const addPermissionPanel = () => {
-    const root = $("alarmPanel");
+    const root = document.querySelector('[data-watch-pane="alarm"]') || $("alarmPanel");
     if (!root || $("alarmPermissionPanel")) return;
     const panel = document.createElement("article");
     panel.id = "alarmPermissionPanel";
@@ -157,7 +158,7 @@ import { LocalNotifications } from "@capacitor/local-notifications";
       <div id="batteryGuide" class="battery-guide" hidden><strong>Oppo / Android battery setting</strong>
         <ol><li>Settings → Apps → Taskora.</li><li>Battery usage → Unrestricted.</li><li>If available, enable Auto launch / Allow auto start.</li><li>Do not Force stop Taskora if alarms are needed.</li></ol>
       </div>`;
-    const card = root.querySelector(".alarm-card");
+    const card = root.querySelector(".next-alarm") || root.querySelector(".alarm-card");
     (card || root.firstElementChild)?.insertAdjacentElement("afterend", panel);
     $("enableAlarmNotifications").onclick = async () => {
       try { await LocalNotifications.requestPermissions(); await updatePermissionUI(); }
@@ -312,6 +313,13 @@ import { LocalNotifications } from "@capacitor/local-notifications";
   const save = $("saveAlarm");
   if (save) save.onclick = saveNewAlarm;
   window.TaskoraAlarm = { isNative: native, schedule: scheduleAlarm, cancel: cancelAlarm };
+  window.addEventListener("taskora-alarms-changed", async event => {
+    const next = Array.isArray(event.detail?.alarms) ? event.detail.alarms.slice(0, 100) : [];
+    for (const old of alarms) { if (!next.some(item => item.id === old.id)) { try { await cancelAlarm(old); } catch (_) {} } }
+    alarms = next;
+    if (native) { for (const alarm of alarms) { if (alarm.enabled !== false) { try { await scheduleAlarm(alarm); } catch (error) { console.warn("Alarm reschedule failed:", error); } } else { try { await cancelAlarm(alarm); } catch (_) {} } } }
+    persist(); renderList();
+  });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
   else init();
 })();
