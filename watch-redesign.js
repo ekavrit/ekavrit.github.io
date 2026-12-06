@@ -38,7 +38,7 @@ const fmt=(ms,centi=true)=>{const t=Math.max(0,ms),h=Math.floor(t/3600000),m=Mat
 const showModal=id=>{$(id).hidden=false},hideModal=id=>{$(id).hidden=true};
 document.querySelectorAll("[data-watch-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-watch-tab]").forEach(x=>{const active=x===b;x.classList.toggle("active",active);x.setAttribute("aria-selected",String(active))});document.querySelectorAll("[data-watch-pane]").forEach(p=>p.classList.toggle("active",p.dataset.watchPane===b.dataset.watchTab));}));
 document.querySelectorAll("[data-close-modal]").forEach(b=>b.onclick=()=>hideModal(b.dataset.closeModal));
-const ticks=$(".chrono-ticks");for(let i=0;i<60;i++){const t=document.createElement("i");t.style.setProperty("--tick-angle",i*6+"deg");t.className=i%5===0?"major":"";ticks.append(t)}
+const ticks=document.querySelector(".chrono-ticks");for(let i=0;i<60;i++){const t=document.createElement("i");t.style.setProperty("--tick-angle",i*6+"deg");t.className=i%5===0?"major":"";ticks.append(t)}
 let swRunning=false,swStart=0,swElapsed=0,swFrame=0,lastLap=0,laps=[];
 const swValue=()=>swElapsed+(swRunning?performance.now()-swStart:0);
 function drawStopwatch(){const value=swValue();$("stopwatchReadout").textContent=fmt(value);$("stopwatchDial").style.setProperty("--sweep",((value%60000)/60000*360)+"deg");if(swRunning)swFrame=requestAnimationFrame(drawStopwatch)}
