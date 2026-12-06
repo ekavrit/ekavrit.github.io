@@ -32,4 +32,6 @@ window.addEventListener("taskora-open-login", async function loadTaskoraAuth() {
     }
   }
 }, { once: true });
+/* Restore an already signed-in account on launch; offline guest use remains available. */
+import("./cloud-auth.js").catch(error => console.info("Novexa cloud restore will retry when login is opened.", error));
 </script></body></html>
