@@ -259,8 +259,30 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.025em;line-height:1.1}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+:root[data-theme="dusty-rose"]{
+ --bg-top:#FCF8F9;--bg-mid:#FAF2F4;--bg-bottom:#F9EFF2;
+ --ink:#24161C;--ink-2:#7D4E60;--ink-3:#7D4E60;
+ --surface:#FFFFFF;--chip:#FFFFFF;--field-pill:#F7E4E9;--nav-active:#F7E4E9;
+ --lavender:#F7E4E9;--mint:#F2DCE3;--sky:#F6E2E8;
+ --primary:#6E2040;--grad-a:#6E2040;--grad-mid:#82445D;--grad-b:#98546D;--track:#F7E4E9;
+ --danger:#9D2947;--danger-bg:#FBEFF2;
+ --shadow-card:0 10px 26px rgba(110,32,64,.07);--shadow-float:0 10px 26px rgba(110,32,64,.12);--shadow-hero:0 18px 36px -8px rgba(110,32,64,.24);
+}
+:root[data-theme="dusty-rose"] body{background:#F9EFF2;color:#24161C}
+:root[data-theme="dusty-rose"] .app{background:linear-gradient(180deg,#FCF8F9 0%,#F9EFF2 100%)}
+:root[data-theme="dusty-rose"] .hero{background:linear-gradient(135deg,#6E2040,#98546D);box-shadow:var(--shadow-hero)}
+:root[data-theme="dusty-rose"] .hero *{color:#fff}
+:root[data-theme="dusty-rose"] .hero .primary-btn,:root[data-theme="dusty-rose"] .hero button{background:#fff;color:#6E2040}
+:root[data-theme="dusty-rose"] .sheet{background:#fff;color:#24161C}
+:root[data-theme="dusty-rose"] .sheet-wrap.open{background:rgba(65,25,42,.35)}
+:root[data-theme="dusty-rose"] .calc-key{background:#F7E4E9;color:#6E2040}
+:root[data-theme="dusty-rose"] .calc-key.operator{background:#F2DCE3;color:#6E2040}
+:root[data-theme="dusty-rose"] .calc-key.equals{background:linear-gradient(110deg,#6E2040,#98546D);color:#fff}
+:root[data-theme="dusty-rose"] input,:root[data-theme="dusty-rose"] select{background:#F7E4E9;color:#24161C;border-color:rgba(152,84,109,.3)}
+:root[data-theme="dusty-rose"] button,:root[data-theme="dusty-rose"] input,:root[data-theme="dusty-rose"] select,:root[data-theme="dusty-rose"] .app{transition:background-color .25s ease,color .25s ease,border-color .25s ease,box-shadow .25s ease}
 </style>
-</head>
+<script>(()=>{const apply=t=>{if(t==="dusty-rose")document.documentElement.setAttribute("data-theme",t);else document.documentElement.removeAttribute("data-theme")};try{apply(localStorage.getItem("taskora_theme")||"pastel")}catch{}addEventListener("message",e=>{if(e.origin===location.origin&&e.data?.type==="taskora-theme-change"&&typeof e.data.theme==="string")apply(e.data.theme)})})();</script></head>
 <body>
 
 <!-- Icon sprite (outline, 1.9px stroke) -->
