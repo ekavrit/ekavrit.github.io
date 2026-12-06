@@ -106,3 +106,5 @@ body{background:linear-gradient(155deg,#dfe5fb 0%,#edf0ff 48%,#f5f6ff 100%);colo
 @media(max-width:390px){#calculatorView .scientific-keys{gap:8px}#calculatorView .calc-key{min-height:58px;border-radius:20px}.home-greeting h1{font-size:28px}.mini-chip{min-width:59px;padding:6px 7px}}
 
 .session-details{min-width:0;flex:1}.session-edit-btn{width:38px;height:38px;flex:0 0 38px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--accent);font-size:19px;font-weight:800;cursor:pointer;display:grid;place-items:center}.session-edit-btn:active{transform:scale(.96)}.session-time{min-width:82px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.45}.session-card .delete-btn{flex:0 0 38px}
+
+.session-card{grid-template-columns:78px minmax(0,1fr) 38px 38px;gap:8px}.session-time{min-width:0}.session-details .session-type{display:inline-block;margin-top:5px}
