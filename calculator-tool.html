@@ -281,6 +281,18 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.025em;line-height:1.1}
 :root[data-theme="dusty-rose"] .calc-key.equals{background:linear-gradient(110deg,#6E2040,#98546D);color:#fff}
 :root[data-theme="dusty-rose"] input,:root[data-theme="dusty-rose"] select{background:#F7E4E9;color:#24161C;border-color:rgba(152,84,109,.3)}
 :root[data-theme="dusty-rose"] button,:root[data-theme="dusty-rose"] input,:root[data-theme="dusty-rose"] select,:root[data-theme="dusty-rose"] .app{transition:background-color .25s ease,color .25s ease,border-color .25s ease,box-shadow .25s ease}
+
+:root[data-theme="dusty-rose"] .tile-icon{background:#fff;color:#6E2040}
+:root[data-theme="dusty-rose"] .tile h3{color:#24161C}
+:root[data-theme="dusty-rose"] .tile p{color:#7D4E60}
+:root[data-theme="dusty-rose"] .chip.active,:root[data-theme="dusty-rose"] .btn-primary,:root[data-theme="dusty-rose"] .swap{background:#6E2040;color:#fff}
+:root[data-theme="dusty-rose"] .nav{background:#fff;border:1px solid rgba(152,84,109,.16);box-shadow:0 10px 26px rgba(110,32,64,.12)}
+:root[data-theme="dusty-rose"] .nav-btn{color:#6E2040}
+:root[data-theme="dusty-rose"] .nav-btn.active{background:#F7E4E9;color:#6E2040}
+:root[data-theme="dusty-rose"] .field{background:#fff;box-shadow:var(--shadow-card)}
+:root[data-theme="dusty-rose"] .field-label,:root[data-theme="dusty-rose"] .section-title{color:#7D4E60}
+:root[data-theme="dusty-rose"] .hero-label{color:rgba(255,255,255,.9)}
+:root[data-theme="dusty-rose"] .hero-value{color:#fff}
 </style>
 <script>(()=>{const apply=t=>{if(t==="dusty-rose")document.documentElement.setAttribute("data-theme",t);else document.documentElement.removeAttribute("data-theme")};try{apply(localStorage.getItem("taskora_theme")||"pastel")}catch{}addEventListener("message",e=>{if(e.origin===location.origin&&e.data?.type==="taskora-theme-change"&&typeof e.data.theme==="string")apply(e.data.theme)})})();</script></head>
 <body>
