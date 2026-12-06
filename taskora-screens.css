@@ -179,3 +179,173 @@ body:has(#calculatorView.active) main{margin:0!important;padding:0!important}
 
 /* Overview task status and today's study focus */
 .study-focus-list{display:grid;gap:10px;margin-top:12px}.study-focus-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface2)}.study-focus-item strong{min-width:0;overflow-wrap:anywhere;font-size:13px}.study-focus-item span{font-size:12px;color:var(--muted);white-space:nowrap}.study-focus-item small{grid-column:1/-1;color:var(--accent);font-size:11px;font-weight:700}.watch-alarm-heading{margin:24px 0 12px;font-size:20px}
+
+
+/* Dusty Rose theme — shared design tokens and screen-wide overrides */
+:root[data-theme="dusty-rose"]{
+  color-scheme:light;
+  --bg:#FCF8F9;
+  --surface:#FFFFFF;
+  --surface2:#F7E4E9;
+  --text:#24161C;
+  --muted:#7D4E60;
+  --line:rgba(152,84,109,.16);
+  --accent:#6E2040;
+  --accent2:#98546D;
+  --good:#6E2040;
+  --mint:#F2DCE3;
+  --blue:#F6E2E8;
+  --lilac:#F7E4E9;
+  --peach:#EFD6DE;
+  --shadow:0 10px 26px rgba(110,32,64,.07);
+}
+:root[data-theme="dusty-rose"] body{
+  color:var(--text)!important;
+  background:linear-gradient(180deg,#FCF8F9 0%,#F9EFF2 100%)!important;
+  background-image:linear-gradient(180deg,#FCF8F9 0%,#F9EFF2 100%)!important;
+  transition:background-color .25s ease,color .25s ease;
+}
+:root[data-theme="dusty-rose"] .app-shell,
+:root[data-theme="dusty-rose"] main,
+:root[data-theme="dusty-rose"] .view,
+:root[data-theme="dusty-rose"] .extra-screen{color:var(--text)}
+:root[data-theme="dusty-rose"] .surface-card,
+:root[data-theme="dusty-rose"] .list-card,
+:root[data-theme="dusty-rose"] .metric-card,
+:root[data-theme="dusty-rose"] .panel,
+:root[data-theme="dusty-rose"] .todo-task-card,
+:root[data-theme="dusty-rose"] .notes-search,
+:root[data-theme="dusty-rose"] .favourites-list,
+:root[data-theme="dusty-rose"] .alarm-card,
+:root[data-theme="dusty-rose"] .tune-row,
+:root[data-theme="dusty-rose"] .community-message{
+  background:#fff!important;
+  color:#24161C!important;
+  border-color:rgba(152,84,109,.16)!important;
+  box-shadow:0 10px 26px rgba(110,32,64,.07)!important;
+}
+:root[data-theme="dusty-rose"] .feature-card,
+:root[data-theme="dusty-rose"] .more-tile,
+:root[data-theme="dusty-rose"] .metric-card,
+:root[data-theme="dusty-rose"] .note-card,
+:root[data-theme="dusty-rose"] .earlier-quotes article{color:#24161C!important;border-color:rgba(152,84,109,.16)!important}
+:root[data-theme="dusty-rose"] .feature-grid .feature-card:nth-child(6n+1),
+:root[data-theme="dusty-rose"] .feature-grid .feature-card:nth-child(6n+4),
+:root[data-theme="dusty-rose"] #moreView .tile-watch,
+:root[data-theme="dusty-rose"] #moreView .tile-formula{background:#F7E4E9!important}
+:root[data-theme="dusty-rose"] .feature-grid .feature-card:nth-child(6n+2),
+:root[data-theme="dusty-rose"] .feature-grid .feature-card:nth-child(6n+5),
+:root[data-theme="dusty-rose"] #moreView .tile-motivation,
+:root[data-theme="dusty-rose"] #moreView .tile-games{background:#FBEFF2!important}
+:root[data-theme="dusty-rose"] .feature-grid .feature-card:nth-child(6n+3),
+:root[data-theme="dusty-rose"] .feature-grid .feature-card:nth-child(6n+6),
+:root[data-theme="dusty-rose"] #moreView .tile-songfy{background:#F2DCE3!important}
+:root[data-theme="dusty-rose"] .pastel-lilac,
+:root[data-theme="dusty-rose"] .pastel-mint,
+:root[data-theme="dusty-rose"] .pastel-blue,
+:root[data-theme="dusty-rose"] .pastel-peach,
+:root[data-theme="dusty-rose"] .pastel-glass{background:#F7E4E9!important}
+:root[data-theme="dusty-rose"] .feature-art,
+:root[data-theme="dusty-rose"] #moreView .more-tile-icon,
+:root[data-theme="dusty-rose"] .icon-btn,
+:root[data-theme="dusty-rose"] .mini-chip,
+:root[data-theme="dusty-rose"] .today-pill{background:#fff!important;color:#6E2040!important;border-color:rgba(152,84,109,.16)!important}
+:root[data-theme="dusty-rose"] .eyebrow,
+:root[data-theme="dusty-rose"] .upnext-top,
+:root[data-theme="dusty-rose"] .subsection-title,
+:root[data-theme="dusty-rose"] .extra-screen .screen-head h1,
+:root[data-theme="dusty-rose"] .section-heading h1,
+:root[data-theme="dusty-rose"] .section-heading h2,
+:root[data-theme="dusty-rose"] .home-greeting h1,
+:root[data-theme="dusty-rose"] .feature-card i{color:#6E2040!important}
+:root[data-theme="dusty-rose"] .muted,
+:root[data-theme="dusty-rose"] .subhead,
+:root[data-theme="dusty-rose"] .feature-card small,
+:root[data-theme="dusty-rose"] .metric-card small,
+:root[data-theme="dusty-rose"] .todo-status-row,
+:root[data-theme="dusty-rose"] .todo-empty-state,
+:root[data-theme="dusty-rose"] .todo-footer span,
+:root[data-theme="dusty-rose"] .notes-grid small,
+:root[data-theme="dusty-rose"] .note-card small{color:#7D4E60!important}
+:root[data-theme="dusty-rose"] .upnext-card,
+:root[data-theme="dusty-rose"] .daily-quote{background:#F7E4E9!important;color:#6E2040!important;border:1px solid rgba(152,84,109,.16)!important;box-shadow:0 10px 26px rgba(110,32,64,.07)!important}
+:root[data-theme="dusty-rose"] .upnext-card h2,
+:root[data-theme="dusty-rose"] .daily-quote blockquote,
+:root[data-theme="dusty-rose"] .daily-quote strong{color:#6E2040!important}
+:root[data-theme="dusty-rose"] .upnext-card p,
+:root[data-theme="dusty-rose"] .upnext-note{color:#98546D!important}
+:root[data-theme="dusty-rose"] .upnext-progress,
+:root[data-theme="dusty-rose"] .progress-track,
+:root[data-theme="dusty-rose"] .todo-progress{background:#F7E4E9!important}
+:root[data-theme="dusty-rose"] .upnext-progress span,
+:root[data-theme="dusty-rose"] .progress-track span,
+:root[data-theme="dusty-rose"] .todo-progress span{background:linear-gradient(90deg,#6E2040,#98546D)!important}
+:root[data-theme="dusty-rose"] .pill-btn{background:#fff!important;color:#6E2040!important;border:1px solid rgba(152,84,109,.2)!important}
+:root[data-theme="dusty-rose"] .primary-btn,
+:root[data-theme="dusty-rose"] .todo-add-btn,
+:root[data-theme="dusty-rose"] .save-alarm,
+:root[data-theme="dusty-rose"] .note-add,
+:root[data-theme="dusty-rose"] .community-compose button,
+:root[data-theme="dusty-rose"] .auth-submit,
+:root[data-theme="dusty-rose"] .auth-card .primary-btn{
+  background:#6E2040!important;background-image:none!important;color:#fff!important;border-color:#6E2040!important;box-shadow:0 6px 16px rgba(110,32,64,.16)!important
+}
+:root[data-theme="dusty-rose"] .todo-clear-btn,
+:root[data-theme="dusty-rose"] .text-btn,
+:root[data-theme="dusty-rose"] .auth-link,
+:root[data-theme="dusty-rose"] .save-quote{color:#98546D!important}
+:root[data-theme="dusty-rose"] .todo-entry-bar,
+:root[data-theme="dusty-rose"] #tasksView .todo-entry-bar,
+:root[data-theme="dusty-rose"] input,
+:root[data-theme="dusty-rose"] textarea,
+:root[data-theme="dusty-rose"] select,
+:root[data-theme="dusty-rose"] .notes-search,
+:root[data-theme="dusty-rose"] .community-compose textarea{
+  background:#F7E4E9!important;color:#24161C!important;border-color:rgba(152,84,109,.35)!important
+}
+:root[data-theme="dusty-rose"] input::placeholder,
+:root[data-theme="dusty-rose"] textarea::placeholder{color:#7D4E60!important;opacity:.8}
+:root[data-theme="dusty-rose"] .todo-entry-bar input{background:transparent!important}
+:root[data-theme="dusty-rose"] .todo-task-check:checked,
+:root[data-theme="dusty-rose"] .task-check:checked,
+:root[data-theme="dusty-rose"] .goal-check:checked{background:#6E2040!important;border-color:#6E2040!important}
+:root[data-theme="dusty-rose"] .todo-task-check{border-color:#98546D!important}
+:root[data-theme="dusty-rose"] .todo-task-title,
+:root[data-theme="dusty-rose"] .note-card h3,
+:root[data-theme="dusty-rose"] .note-card p,
+:root[data-theme="dusty-rose"] .tune-row strong{color:#24161C!important}
+:root[data-theme="dusty-rose"] .bottom-nav{
+  background:#fff!important;border:1px solid rgba(152,84,109,.16)!important;
+  box-shadow:0 10px 26px rgba(110,32,64,.12)!important
+}
+:root[data-theme="dusty-rose"] .bottom-nav .nav-item{color:#6E2040!important}
+:root[data-theme="dusty-rose"] .bottom-nav .nav-item.active,
+:root[data-theme="dusty-rose"] .bottom-nav .nav-item.active span{background:#F7E4E9!important;color:#6E2040!important}
+:root[data-theme="dusty-rose"] .bottom-nav .nav-item svg{stroke:#6E2040!important}
+:root[data-theme="dusty-rose"] .profile-card,
+:root[data-theme="dusty-rose"] .settings-panel{background:#fff!important;border-color:rgba(152,84,109,.16)!important}
+:root[data-theme="dusty-rose"] .profile-avatar,
+:root[data-theme="dusty-rose"] .account-avatar{background:#F7E4E9!important;color:#6E2040!important}
+:root[data-theme="dusty-rose"] #profileLogin{background:#6E2040!important;color:#fff!important}
+:root[data-theme="dusty-rose"] #saveProfileName{background:#98546D!important;color:#fff!important}
+:root[data-theme="dusty-rose"] .settings-row{border-color:rgba(152,84,109,.16)!important}
+:root[data-theme="dusty-rose"] .community-messages,
+:root[data-theme="dusty-rose"] .community-compose{background:transparent!important}
+:root[data-theme="dusty-rose"] .auth-gate{background:linear-gradient(180deg,#FCF8F9,#F9EFF2)!important}
+:root[data-theme="dusty-rose"] .auth-card{background:#fff!important;border-color:rgba(152,84,109,.2)!important;color:#24161C!important}
+:root[data-theme="dusty-rose"] .auth-card h1,
+:root[data-theme="dusty-rose"] .auth-form label{color:#6E2040!important}
+:root[data-theme="dusty-rose"] .google-btn{background:#F7E4E9!important;color:#24161C!important;border-color:rgba(152,84,109,.2)!important}
+:root[data-theme="dusty-rose"] .modal,
+:root[data-theme="dusty-rose"] .modal-content,
+:root[data-theme="dusty-rose"] .sheet,
+:root[data-theme="dusty-rose"] .alarm-modal{background:#fff!important;color:#24161C!important;border-color:rgba(152,84,109,.16)!important}
+:root[data-theme="dusty-rose"] footer{border-color:rgba(152,84,109,.16)!important;color:#7D4E60!important}
+:root[data-theme="dusty-rose"] .feature-card,
+:root[data-theme="dusty-rose"] .surface-card,
+:root[data-theme="dusty-rose"] .bottom-nav,
+:root[data-theme="dusty-rose"] button,
+:root[data-theme="dusty-rose"] input,
+:root[data-theme="dusty-rose"] select,
+:root[data-theme="dusty-rose"] textarea{transition:background-color .25s ease,color .25s ease,border-color .25s ease,box-shadow .25s ease}
+:root[data-theme="dusty-rose"] :focus-visible{outline-color:#98546D!important}
