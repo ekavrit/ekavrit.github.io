@@ -1,9 +1,11 @@
 (()=>{"use strict";
 const CURRENT_VERSION="1.5.0";
 const CONFIG_URL="https://raw.githubusercontent.com/himanshukd1236/taskora/main/latest-version.json";
+const CACHE_KEY="novexa_minimum_required_version";
 function versionParts(value){return String(value||"0").split(".").map(x=>parseInt(x,10)||0)}
 function isOlder(current,minimum){const a=versionParts(current),b=versionParts(minimum);for(let i=0;i<Math.max(a.length,b.length);i++){if((a[i]||0)<(b[i]||0))return true;if((a[i]||0)>(b[i]||0))return false}return false}
 function showUpdate(config){
+ if(document.getElementById("taskoraForceUpdate"))return;
  document.documentElement.style.overflow="hidden";
  const overlay=document.createElement("div");overlay.id="taskoraForceUpdate";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");
  overlay.style.cssText="position:fixed;inset:0;z-index:2147483647;background:rgba(12,16,35,.96);display:flex;align-items:center;justify-content:center;padding:24px;font-family:Manrope,system-ui,sans-serif;color:#fff;text-align:center";
@@ -14,6 +16,19 @@ function showUpdate(config){
  const note=document.createElement("small");note.textContent="After installing the update, open Novexa again.";note.style.cssText="display:block;margin-top:18px;color:#b9c1dd";
  card.append(title,message,link,note);overlay.append(card);document.body.append(overlay);
 }
-async function check(){try{const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),8000);const response=await fetch(CONFIG_URL+"?v="+Date.now(),{cache:"no-store",signal:controller.signal});clearTimeout(timer);if(!response.ok)return;const config=await response.json();if(config&&config.minimumVersion&&isOlder(CURRENT_VERSION,config.minimumVersion))showUpdate(config)}catch(error){console.info("Novexa version check skipped (offline or unavailable).",error)}}
+function enforce(config){if(config&&/^\\d+\\.\\d+\\.\\d+$/.test(String(config.minimumVersion||""))&&isOlder(CURRENT_VERSION,config.minimumVersion))showUpdate(config)}
+async function check(){
+ let cached=null;try{cached=localStorage.getItem(CACHE_KEY)}catch{}
+ if(cached)enforce({minimumVersion:cached});
+ try{
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+  const response=await fetch(CONFIG_URL+"?v="+Date.now(),{cache:"no-store",signal:controller.signal});
+  clearTimeout(timer);if(!response.ok)throw Error("Version service unavailable");
+  const config=await response.json();
+  if(!config||!/^\\d+\\.\\d+\\.\\d+$/.test(String(config.minimumVersion||"")))throw Error("Invalid version configuration");
+  try{localStorage.setItem(CACHE_KEY,config.minimumVersion)}catch{}
+  enforce(config);
+ }catch(error){console.info("Novexa version check used cached policy when available.",error)}
+}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",check,{once:true});else check();
 })();
