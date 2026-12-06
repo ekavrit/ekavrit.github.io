@@ -1,4 +1,4 @@
-const CACHE="novexa-cache-v40";
+const CACHE="novexa-cache-v41";
 const ASSETS=["./","./index.html","./calculator-tool.html","./styles.css","./redesign.css","./redesign.js","./more-upgrades.js","./more-upgrades.css","./taskora-screens.js","./taskora-screens.css","./alarm-native-loader.js","./app.js","./cloud-auth.js","./firebase-config.js","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
@@ -12,7 +12,7 @@ self.addEventListener("install",event=>{
 self.addEventListener("activate",event=>{
   event.waitUntil(
     caches.keys()
-      .then(keys=>Promise.all(keys.filter(key=>key.startsWith("taskora-cache-")&&key!==CACHE).map(key=>caches.delete(key))))
+      .then(keys=>Promise.all(keys.filter(key=>key.startsWith("novexa-cache-")&&key!==CACHE).map(key=>caches.delete(key))))
       .then(()=>self.clients.claim())
   );
 });
