@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CBSE Class 10 Mathematics — Premium Slide Deck</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap');
+
+  :root {
+    --navy-950: #060d1f;
+    --navy-900: #0b1630;
+    --navy-800: #112247;
+    --navy-700: #1a3366;
+    --slate-50: #f8fafc;
+    --slate-100: #f1f5f9;
+    --slate-200: #e2e8f0;
+    --slate-600: #475569;
+    --slate-800: #1e293b;
+    --gold: #f59e0b;
+    --gold-bg: #fffbeb;
+    --gold-border: #fde68a;
+    --blue-accent: #2563eb;
+    --blue-bg: #eff6ff;
+    --blue-border: #bfdbfe;
+    --emerald: #059669;
+    --emerald-bg: #ecfdf5;
+    --emerald-border: #a7f3d0;
+    --rose: #e11d48;
+    --rose-bg: #fff1f2;
+    --rose-border: #fecdd3;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --purple-border: #ddd6fe;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #091124;
+    color: var(--slate-800);
+    line-height: 1.45;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Floating Action Bar (Hidden in Print/PDF) */
+  .toolbar {
+    position: fixed;
+    top: 16px;
+    right: 24px;
+    z-index: 1000;
+    display: flex;
+    gap: 10px;
+    background: rgba(11, 22, 48, 0.92);
+    backdrop-filter: blur(10px);
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  }
+
+  .btn-print {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .btn-print:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.5);
+  }
+
+  .toolbar-hint {
+    color: #cbd5e1;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Deck Container */
+  .deck {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    padding: 36px 20px 60px;
+  }
+
+  /* Individual Slide (16:9 Landscape Aspect) */
+  .slide {
+    width: 1122px;
+    height: 794px;
+    background: var(--slate-50);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    position: relative;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  /* Cover Slide */
+  .slide-cover {
+    background: radial-gradient(circle at 85% 20%, #1e3a8a 0%, var(--navy-900) 48%, var(--navy-950) 100%);
+    color: #fff;
+    padding: 64px 72px;
+    justify-content: space-between;
+  }
+
+  .cover-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fbbf24;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    width: fit-content;
+  }
+
+  .cover-title {
+    font-size: 54px;
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -1px;
+    margin-top: 24px;
+  }
+
+  .cover-title span {
+    background: linear-gradient(90deg, #60a5fa, #fbbf24);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .cover-subtitle {
+    font-size: 19px;
+    color: #cbd5e1;
+    max-width: 720px;
+    margin-top: 18px;
+    font-weight: 400;
+  }
+
+  .cover-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-top: 36px;
+  }
+
+  .cover-stat {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 20px;
+  }
+
+  .cover-stat-num {
+    font-size: 28px;
+    font-weight: 800;
+    color: #fbbf24;
+  }
+
+  .cover-stat-label {
+    font-size: 13px;
+    color: #94a3b8;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  /* Slide Header (Navy Blue Top Bar) */
+  .slide-header {
+    background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%);
+    color: #fff;
+    padding: 18px 34px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid var(--gold);
+    flex-shrink: 0;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .chapter-pill {
+    background: var(--gold);
+    color: var(--navy-950);
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 1.2px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    text-transform: uppercase;
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+  }
+
+  .chapter-title {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .slide-tag {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #e2e8f0;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+  }
+
+  .weightage-tag {
+    background: rgba(16, 185, 129, 0.2);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    color: #6ee7b7;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+
+  /* Slide Body */
+  .slide-body {
+    flex: 1;
+    padding: 20px 34px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow: hidden;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    flex: 1;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+  }
+
+  .col-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* UI Cards */
+  .card {
+    background: #ffffff;
+    border: 1px solid var(--slate-200);
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .card-formula {
+    border-top: 4px solid var(--blue-accent);
+    background: linear-gradient(180deg, #f8fbff 0%, #ffffff 35%);
+  }
+
+  .card-notes {
+    border-top: 4px solid var(--purple);
+    background: linear-gradient(180deg, #faf8ff 0%, #ffffff 35%);
+  }
+
+  .card-example {
+    border-top: 4px solid var(--emerald);
+    background: linear-gradient(180deg, #f4fdf9 0%, #ffffff 35%);
+  }
+
+  .card-alert {
+    border-top: 4px solid var(--rose);
+    background: linear-gradient(180deg, #fff6f7 0%, #ffffff 35%);
+  }
+
+  /* UI Labels inside Cards */
+  .ui-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 6px;
+    width: fit-content;
+  }
+
+  .badge-formula {
+    background: var(--blue-bg);
+    color: var(--blue-accent);
+    border: 1px solid var(--blue-border);
+  }
+
+  .badge-notes {
+    background: var(--purple-bg);
+    color: var(--purple);
+    border: 1px solid var(--purple-border);
+  }
+
+  .badge-example {
+    background: var(--emerald-bg);
+    color: var(--emerald);
+    border: 1px solid var(--emerald-border);
+  }
+
+  .badge-alert {
+    background: var(--rose-bg);
+    color: var(--rose);
+    border: 1px solid var(--rose-border);
+  }
+
+  /* Typography & Math Styling */
+  .math {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    background: var(--slate-100);
+    color: var(--navy-900);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  .formula-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--slate-200);
+    font-size: 13px;
+  }
+
+  .formula-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .formula-label {
+    font-weight: 700;
+    color: var(--navy-900);
+    flex-shrink: 0;
+  }
+
+  .formula-val {
+    text-align: right;
+    color: #1e3a8a;
+    font-weight: 600;
+    font-size: 13px;
+  }
+
+  ul.clean-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 13px;
+  }
+
+  ul.clean-list li {
+    position: relative;
+    padding-left: 16px;
+  }
+
+  ul.clean-list li::before {
+    content: "▸";
+    position: absolute;
+    left: 0;
+    color: var(--purple);
+    font-weight: 800;
+  }
+
+  ul.alert-list li::before {
+    content: "✕";
+    color: var(--rose);
+    font-size: 11px;
+    top: 1px;
+  }
+
+  ul.tip-list li::before {
+    content: "✓";
+    color: var(--emerald);
+    font-weight: 800;
+  }
+
+  /* Example Box */
+  .ex-item {
+    background: var(--slate-50);
+    border: 1px solid var(--slate-200);
+    border-left: 3px solid var(--emerald);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 12.5px;
+  }
+
+  .ex-q {
+    font-weight: 700;
+    color: var(--navy-900);
+    margin-bottom: 4px;
+  }
+
+  .ex-s {
+    color: var(--slate-600);
+    line-height: 1.4;
+  }
+
+  .ex-ans {
+    display: inline-block;
+    margin-top: 4px;
+    font-weight: 700;
+    color: var(--emerald);
+    background: var(--emerald-bg);
+    padding: 1px 7px;
+    border-radius: 4px;
+  }
+
+  /* Compact Tables */
+  table.mini-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  table.mini-table th {
+    background: var(--navy-800);
+    color: #fff;
+    text-align: left;
+    padding: 6px 10px;
+    font-weight: 700;
+  }
+
+  table.mini-table td {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--slate-200);
+  }
+
+  table.mini-table tr:nth-child(even) td {
+    background: var(--slate-50);
+  }
+
+  /* Slide Footer */
+  .slide-footer {
+    padding: 10px 34px;
+    background: var(--slate-100);
+    border-top: 1px solid var(--slate-200);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--slate-600);
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  /* Print Media Rules for Crisp Landscape PDF Export */
+  @media print {
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+    body {
+      background: #fff;
+    }
+    .toolbar {
+      display: none !important;
+    }
+    .deck {
+      padding: 0;
+      gap: 0;
+    }
+    .slide {
+      width: 297mm;
+      height: 210mm;
+      border-radius: 0;
+      box-shadow: none;
+      margin: 0;
+      page-break-after: always;
+      break-after: page;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <span class="toolbar-hint">Tip: Select <b>Landscape</b> & enable <b>Background Graphics</b></span>
+  <button class="btn-print" onclick="window.print()">
+    <span>⬇ Save / Export as PDF</span>
+  </button>
+</div>
+
+<div class="deck">
+
+  <!-- ==================== SLIDE 1: COVER SLIDE ==================== -->
+  <section class="slide slide-cover">
+    <div>
+      <div class="cover-badge">CBSE Board Exam • Rationalised NCERT Syllabus</div>
+      <h1 class="cover-title">Class 10 <span>Mathematics</span><br>Master Revision Slide Deck</h1>
+      <p class="cover-subtitle">Structured chapter-wise visual notes featuring Formula Banks, Important Concepts, Solved Examples, Exam Alerts, and Official Weightage Blueprint.</p>
+    </div>
+
+    <div class="cover-grid">
+      <div class="cover-stat">
+        <div class="cover-stat-num">14</div>
+        <div class="cover-stat-label">Complete NCERT Chapters</div>
+      </div>
+      <div class="cover-stat">
+        <div class="cover-stat-num">100%</div>
+        <div class="cover-stat-label">Zero Chapter Mixing</div>
+      </div>
+      <div class="cover-stat">
+        <div class="cover-stat-num">80 + 20</div>
+        <div class="cover-stat-label">Theory & Internal Marks</div>
+      </div>
+      <div class="cover-stat">
+        <div class="cover-stat-num">Last-Min</div>
+        <div class="cover-stat-label">Exam Blueprint Included</div>
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; color:#94a3b8; font-size:13px; border-top:1px solid rgba(255,255,255,0.12); padding-top:18px;">
+      <span>UI-Structured Study Deck • Navy &amp; Gold Edition</span>
+      <span>Slide 01 • Cover</span>
+    </div>
+  </section>
+
+  <!-- ==================== CHAPTER 01: SLIDE 1 ==================== -->
+  <section class="slide">
+    <header class="slide-header">
+      <div class="header-left">
+        <span class="chapter-pill">Chapter 01</span>
+        <h2 class="chapter-title">Real Numbers</h2>
+      </div>
+      <div class="header-right">
+        <span class="weightage-tag">Weightage: ~6 Marks (High)</span>
+        <span class="slide-tag">Slide 1 of 2 • Core Concepts</span>
+      </div>
+    </header>
+    <div class="slide-body grid-2">
+      <div class="col-stack">
+        <div class="card card-formula">
+          <span class="ui-badge badge-formula">Formula Bank</span>
+          <div class="formula-row"><span class="formula-label">Euclid's Lemma</span><span class="formula-val"><span class="math">a = bq + r</span>, where <span class="math">0 ≤ r &lt; b</span></span></div>
+          <div class="formula-row"><span class="formula-label">HCF–LCM Relation</span><span class="formula-val"><span class="math">HCF(a,b) × LCM(a,b) = a × b</span> (only for 2 numbers)</span></div>
+          <div class="formula-row"><span class="formula-label">Prime Factorisation</span><span class="formula-val">HCF = smallest power of common primes; LCM = greatest power of all primes</span></div>
+          <div class="formula-row"><span class="formula-label">Co-prime Numbers</span><span class="formula-val"><span class="math">HCF = 1</span> and <span class="math">LCM = a × b</span></span></div>
+          <div class="formula-row"><span class="formula-label">Terminating Decimal</span><span class="formula-val"><span class="math">p/q</span> (lowest form) terminates iff <span class="math">q = 2<sup>m</sup> × 5<sup>n</sup></span>; places = <span class="math">max(m, n)</span></span></div>
+        </div>
+
+        <div class="card card-notes" style="flex:1;">
+          <span class="ui-badge badge-notes">Important Notes</span>
+          <ul class="clean-list">
+            <li><b>Fundamental Theorem of Arithmetic:</b> Every composite number can be expressed uniquely as a product of primes (apart from order).</li>
+            <li><b>Key Theorem:</b> If a prime <span class="math">p</span> divides <span class="math">a²</span>, then <span class="math">p</span> divides <span class="math">a</span> (for positive integer <span class="math">a</span>).</li>
+            <li>A number ending in digit <span class="math">0</span> must contain both <span class="math">2</span> and <span class="math">5</span> as prime factors. Hence <span class="math">6<sup>n</sup></span> or <span class="math">4<sup>n</sup></span> never ends in 0.</li>
+            <li><b>Irrational Algebra:</b> Rational ± Irrational = Irrational; Non-zero Rational × Irrational = Irrational.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-stack">
+        <div class="card card-notes">
+          <span class="ui-badge badge-notes">HCF vs LCM Word-Problem Decoder</span>
+          <table class="mini-table">
+            <thead>
+              <tr><th>Question Keywords</th><th>Use</th><th>Formula / Approach</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Largest/maximum size, equal stacks, tiles</td><td><b>HCF</b></td><td><span class="math">HCF(a, b, c)</span></td></tr>
+              <tr><td>Smallest number, bells ring/meet together</td><td><b>LCM</b></td><td><span class="math">LCM(a, b, c)</span></td></tr>
+              <tr><td>Largest divisor leaving remainders <span class="math">r₁, r₂</span></td><td><b>HCF</b></td><td><span class="math">HCF(a − r₁, b − r₂)</span></td></tr>
+              <tr><td>Smallest number leaving same remainder <span class="math">r</span></td><td><b>LCM</b></td><td><span class="math">LCM(a, b, c) + r</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card card-example" style="flex:1;">
+          <span class="ui-badge badge-example">Standard Board Proof • Irrationality of √2</span>
+          <div class="ex-item" style="flex:1;">
+            <div class="ex-q">Prove that √2 is an irrational number (3-Mark Board Favourite).</div>
+            <div class="ex-s">
+              1. Assume <span class="math">√2 = p/q</span> where <span class="math">p, q</span> are co-prime integers (<span class="math">HCF = 1</span>) and <span class="math">q ≠ 0</span>.<br>
+              2. Squaring: <span class="math">2 = p²/q² ⇒ p² = 2q²</span>. Thus <span class="math">2</span> divides <span class="math">p²</span>, so <span class="math">2</span> divides <span class="math">p</span>. Let <span class="math">p = 2m</span>.<br>
+              3. Substitute: <span class="math">(2m)² = 2q² ⇒ 4m² = 2q² ⇒ q² = 2m²</span>. Thus <span class="math">2</span> divides <span class="math">q²</span>, so <span class="math">2</span> divides <span class="math">q</span>.<br>
+              4. Therefore <span class="math">2</span> is a common factor of <span class="math">p</span> and <span class="math">q</span>, contradicting that <span class="math">p, q</span> are co-prime.
+            </div>
+            <span class="ex-ans">Hence, √2 is irrational.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>CBSE Class 10 Mathematics • Chapter 01: Real Numbers</span>
+      <span>Slide 02</span>
+    </footer>
+  </section>
+
+  <!-- ==================== CHAPTER 01: SLIDE 2 ==================== -->
+  <section class="slide">
+    <header class="slide-header">
+      <div class="header-left">
+        <span class="chapter-pill">Chapter 01</span>
+        <h2 class="chapter-title">Real Numbers</h2>
+      </div>
+      <div class="header-right">
+        <span class="weightage-tag">Weightage: ~6 Marks (High)</span>
+        <span class="slide-tag">Slide 2 of 2 • Examples &amp; Alerts</span>
+      </div>
+    </header>
+    <div class="slide-body grid-2">
+      <div class="card card-example">
+        <span class="ui-badge badge-example">Solved Examples</span>
+        <div class="ex-item">
+          <div class="ex-q">Ex 1. Find HCF and LCM of 96 and 404 by prime factorisation and verify.</div>
+          <div class="ex-s"><span class="math">96 = 2⁵ × 3</span> and <span class="math">404 = 2² × 101</span>. <span class="math">HCF = 2² = 4</span>; <span class="math">LCM = 2⁵ × 3 × 101 = 9696</span>. Check: <span class="math">4 × 9696 = 38784 = 96 × 404</span>.</div>
+          <span class="ex-ans">Ans: HCF = 4, LCM = 9696</span>
+        </div>
+        <div class="ex-item">
+          <div class="ex-q">Ex 2. Three bells ring every 9, 12, and 15 mins. If they ring at 8:00 AM, when next?</div>
+          <div class="ex-s"><span class="math">9 = 3²</span>, <span class="math">12 = 2² × 3</span>, <span class="math">15 = 3 × 5</span>. <span class="math">LCM = 2² × 3² × 5 = 180 mins = 3 hours</span>.</div>
+          <span class="ex-ans">Ans: 11:00 AM</span>
+        </div>
+        <div class="ex-item">
+          <div class="ex-q">Ex 3. A sweet seller has 420 kaju and 130 badam barfis. Find max barfis per stack &amp; min stacks.</div>
+          <div class="ex-s">Stack size = <span class="math">HCF(420, 130) = 10</span>. Number of stacks = <span class="math">420/10 + 130/10 = 42 + 13</span>.</div>
+          <span class="ex-ans">Ans: 10 barfis/stack, 55 stacks</span>
+        </div>
+      </div>
+
+      <div class="col-stack">
+        <div class="card card-alert" style="flex:1;">
+          <span class="ui-badge badge-alert">Exam Alert • Common Mistakes</span>
+          <ul class="clean-list alert-list">
+            <li><b>3-Number Trap:</b> Applying <span class="math">HCF × LCM = a × b × c</span> for three numbers — this formula is valid <b>only for two numbers</b>.</li>
+            <li><b>Incomplete Proof:</b> Forgetting to mention <i>"p and q are co-prime"</i> at the start of an irrationality proof.</li>
+            <li><b>Unreduced Fraction:</b> Checking <span class="math">6/15</span> without reducing first (<span class="math">6/15 = 2/5</span> terminates!).</li>
+            <li><b>Rational vs Irrational:</b> Calling <span class="math">22/7</span> or <span class="math">3.14</span> irrational (both are rational; only <span class="math">π</span> is irrational).</li>
+          </ul>
+        </div>
+        <div class="card card-notes">
+          <span class="ui-badge badge-notes">Pro Exam Tips</span>
+          <ul class="clean-list tip-list">
+            <li>Write prime factorisations in exponential form (<span class="math">2<sup>a</sup> × 3<sup>b</sup></span>) in a vertical column before picking powers.</li>
+            <li>For <span class="math">3 + 2√5</span> proofs, isolate <span class="math">√5 = (a − 3b)/2b</span> and equate rational RHS to irrational LHS.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>CBSE Class 10 Mathematics • Chapter 01: Real Numbers</span>
+      <span>Slide 03</span>
+    </footer>
+  </section>
+
+  <!-- ==================== CHAPTER 02: POLYNOMIALS ==================== -->
+  <section class="slide">
+    <header class="slide-header">
+      <div class="header-left">
+        <span class="chapter-pill">Chapter 02</span>
+        <h2 class="chapter-title">Polynomials</h2>
+      </div>
+      <div class="header-right">
+        <span class="weightage-tag">Weightage: 3–4 Marks (Medium-High)</span>
+        <span class="slide-tag">Complete Chapter Capsule</span>
+      </div>
+    </header>
+    <div class="slide-body grid-2">
+      <div class="col-stack">
+        <div class="card card-formula">
+          <span class="ui-badge badge-formula">Formula Bank • Quadratic P(x) = ax² + bx + c</span>
+          <div class="formula-row"><span class="formula-label">Sum of Zeroes</span><span class="formula-val"><span class="math">α + β = −b/a</span></span></div>
+          <div class="formula-row"><span class="formula-label">Product of Zeroes</span><span class="formula-val"><span class="math">αβ = c/a</span></span></div>
+          <div class="formula-row"><span class="formula-label">Form Polynomial</span><span class="formula-val"><span class="math">P(x) = k[x² − (α + β)x + αβ]</span>, <span class="math">k ≠ 0</span></span></div>
+          <div class="formula-row"><span class="formula-label">Sum of Squares</span><span class="formula-val"><span class="math">α² + β² = (α + β)² − 2αβ</span></span></div>
+          <div class="formula-row"><span class="formula-label">Reciprocal Sum</span><span class="formula-val"><span class="math">1/α + 1/β = (α + β) / αβ</span></span></div>
+          <div class="formula-row"><span class="formula-label">Difference &amp; Cubes</span><span class="formula-val"><span class="math">(α − β)² = (α + β)² − 4αβ</span> | <span class="math">α³ + β³ = (α + β)³ − 3αβ(α + β)</span></span></div>
+        </div>
+
+        <div class="card card-notes" style="flex:1;">
+          <span class="ui-badge badge-notes">Important Notes &amp; Conditions</span>
+          <ul class="clean-list">
+            <li><b>Graph Rule:</b> Number of zeroes = number of times <span class="math">y = P(x)</span> intersects or touches the <b>x-axis</b> (ignore y-axis).</li>
+            <li><b>Parabola Shape:</b> For <span class="math">ax² + bx + c</span>, <span class="math">a &gt; 0</span> opens upward (∪); <span class="math">a &lt; 0</span> opens downward (∩).</li>
+            <li><b>Zeroes Equal &amp; Opposite:</b> <span class="math">α + β = 0 ⇒ b = 0</span>.</li>
+            <li><b>Zeroes Reciprocal:</b> <span class="math">αβ = 1 ⇒ c = a</span>. One zero is 0 <span class="math">⇒ c = 0</span>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-stack">
+        <div class="card card-example">
+          <span class="ui-badge badge-example">Solved Examples</span>
+          <div class="ex-item">
+            <div class="ex-q">Ex 1. If α, β are zeroes of 2x² − 7x + 3, find α² + β² and 1/α + 1/β.</div>
+            <div class="ex-s"><span class="math">α + β = 7/2</span>, <span class="math">αβ = 3/2</span>. <span class="math">α² + β² = (7/2)² − 2(3/2) = 49/4 − 3 = 37/4</span>. <span class="math">1/α + 1/β = (7/2)/(3/2) = 7/3</span>.</div>
+            <span class="ex-ans">Ans: 37/4 and 7/3</span>
+          </div>
+          <div class="ex-item">
+            <div class="ex-q">Ex 2. Find a quadratic polynomial with sum √2 and product 1/3.</div>
+            <div class="ex-s"><span class="math">P(x) = k[x² − √2x + 1/3]</span>. Set <span class="math">k = 3</span> to clear fractions.</div>
+            <span class="ex-ans">Ans: 3x² − 3√2x + 1</span>
+          </div>
+          <div class="ex-item">
+            <div class="ex-q">Ex 3. Find k if sum of zeroes of kx² + 2x + 3k equals their product.</div>
+            <div class="ex-s"><span class="math">−2/k = 3k/k ⇒ −2/k = 3 ⇒ k = −2/3</span>.</div>
+            <span class="ex-ans">Ans: k = −2/3</span>
+          </div>
+        </div>
+
+        <div class="card card-alert" style="flex:1;">
+          <span class="ui-badge badge-alert">Exam Alert • Common Mistakes</span>
+          <ul class="clean-list alert-list">
+            <li>Writing sum of zeroes as <span class="math">b/a</span> instead of <span class="math">−b/a</span> (missing minus sign).</li>
+            <li>Forgetting to write the non-zero constant <span class="math">k</span> while forming a polynomial.</li>
+            <li>Counting y-axis intersections while reading zeroes from a graph.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>CBSE Class 10 Mathematics • Chapter 02: Polynomials</span>
+      <span>Slide 04</span>
+    </footer>
+  </section>
+
+  <!-- ==================== CHAPTER 03: LINEAR EQUATIONS ==================== -->
+  <section class="slide">
+    <header class="slide-header">
+      <div class="header-left">
+        <span class="chapter-pill">Chapter 03</span>
+        <h2 class="chapter-title">Pair of Linear Equations in Two Variables</h2>
+      </div>
+      <div class="header-right">
+        <span class="weightage-tag">Weightage: 4–6 Marks (High)</span>
+        <span class="slide-tag">Complete Chapter Capsule</span>
+      </div>
+    </header>
+    <div class="slide-body grid-2">
+      <div class="col-stack">
+        <div class="card card-formula">
+          <span class="ui-badge badge-formula">Formula Bank • Consistency Conditions</span>
+          <table class="mini-table">
+            <thead>
+              <tr><th>Ratio Condition</th><th>Lines</th><th>Solutions</th><th>System</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="math">a₁/a₂ ≠ b₁/b₂</span></td><td>Intersecting</td><td>Unique (1)</td><td>Consistent</td></tr>
+              <tr><td><span class="math">a₁/a₂ = b₁/b₂ = c₁/c₂</span></td><td>Coincident</td><td>Infinite</td><td>Consistent</td></tr>
+              <tr><td><span class="math">a₁/a₂ = b₁/b₂ ≠ c₁/c₂</span></td><td>Parallel</td><td>No Solution</td><td>Inconsistent</td></tr>
+            </tbody>
+          </table>
+          <div class="formula-row"><span class="formula-label">Two-Digit Number</span><span class="formula-val"><span class="math">10x + y</span> (Reversed: <span class="math">10y + x</span>)</span></div>
+          <div class="formula-row"><span class="formula-label">Boat &amp; Stream</span><span class="formula-val">Upstream = <span class="math">x − y</span> | Downstream = <span class="math">x + y</span></span></div>
+        </div>
+
+        <div class="card card-notes" style="flex:1;">
+          <span class="ui-badge badge-notes">Important Notes</span>
+          <ul class="clean-list">
+            <li><b>Elimination Method:</b> Multiply equations to equalize coefficients of one variable, then add/subtract. Fastest for board problems.</li>
+            <li><b>Graphical Method:</b> Plot at least 3 points per line; label lines and clearly state intersection coordinates.</li>
+            <li><b>Cyclic Quadrilateral:</b> Opposite angles sum to <span class="math">180°</span> (<span class="math">∠A + ∠C = 180°</span>).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-stack">
+        <div class="card card-example">
+          <span class="ui-badge badge-example">Solved Examples</span>
+          <div class="ex-item">
+            <div class="ex-q">Ex 1. Find k for which 2x + 3y = 7 and (k − 1)x + (k + 2)y = 3k have infinite solutions.</div>
+            <div class="ex-s"><span class="math">2/(k−1) = 3/(k+2) = 7/(3k)</span>. Cross-multiplying first two: <span class="math">2k + 4 = 3k − 3 ⇒ k = 7</span> (satisfies <span class="math">7/21 = 1/3</span>).</div>
+            <span class="ex-ans">Ans: k = 7</span>
+          </div>
+          <div class="ex-item">
+            <div class="ex-q">Ex 2. Sum of digits of a 2-digit number is 9. Interchanging digits exceeds original by 27.</div>
+            <div class="ex-s"><span class="math">x + y = 9</span> and <span class="math">(10y + x) − (10x + y) = 27 ⇒ y − x = 3</span>. Solving gives <span class="math">x = 3, y = 6</span>.</div>
+            <span class="ex-ans">Ans: Number is 36</span>
+          </div>
+        </div>
+
+        <div class="card card-alert" style="flex:1;">
+          <span class="ui-badge badge-alert">Exam Alert • Common Mistakes</span>
+          <ul class="clean-list alert-list">
+            <li>Writing a two-digit number as <span class="math">xy</span> instead of <span class="math">10x + y</span>.</li>
+            <li>Confusing the ratio for <b>no solution</b> (<span class="math">≠ c₁/c₂</span>) with <b>infinite solutions</b> (<span class="math">= c₁/c₂</span>).</li>
+            <li>Sign flip errors while subtracting equations in elimination method.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>CBSE Class 10 Mathematics • Chapter 03: Pair of Linear Equations</span>
+      <span>Slide 05</span>
+    </footer>
+  </section>
+
+  <!-- ==================== CHAPTER 04: QUADRATIC EQUATIONS ==================== -->
+  <section class="slide">
+    <header class="slide-header">
+      <div class="header-left">
+        <span class="chapter-pill">Chapter 04</span>
+        <h2 class="chapter-title">Quadratic Equations</h2>
+      </div>
+      <div class="header-right">
+        <span class="weightage-tag">Weightage: 5–6 Marks (Very High)</span>
+        <span class="slide-tag">Complete Chapter Capsule</span>
+      </div>
+    </header>
+    <div class="slide-body grid-2">
+      <div class="col-stack">
+        <div class="card card-formula">
+          <span class="ui-badge badge-formula">Formula Bank • ax² + bx + c = 0 (a ≠ 0)</span>
+          <div class="formula-row"><span class="formula-label">Discriminant (D)</span><span class="formula-val"><span class="math">D = b² − 4ac</span></span></div>
+          <div class="formula-row"><span class="formula-label">Quadratic Formula</span><span class="formula-val"><span class="math">x = [−b ± √(b² − 4ac)] / 2a</span></span></div>
+          <div class="formula-row"><span class="formula-label">D &gt; 0</span><span class="formula-val">Two <b>distinct real</b> roots</span></div>
+          <div class="formula-row"><span class="formula-label">D = 0</span><span class="formula-val">Two <b>equal real</b> roots (each <span class="math">= −b/2a</span>)</span></div>
+          <div class="formula-row"><span class="formula-label">D &lt; 0</span><span class="formula-val"><b>No real</b> roots</span></div>
+          <div class="formula-row"><span class="formula-label">Speed-Time Template</span><span class="formula-val"><span class="math">d/x − d/(x + a) = t</span></span></div>
+          <div class="formula-row"><span class="formula-label">Two Taps Template</span><span class="formula-val"><span class="math">1/x + 1/(x + a) = 1/T</span></span></div>
+        </div>
+
+        <div class="card card-notes" style="flex:1;">
+          <span class="ui-badge badge-notes">Important Notes</span>
+          <ul class="clean-list">
+            <li><b>Real Roots Condition:</b> Whenever a question states <i>"has real roots"</i>, always use <span class="math">D ≥ 0</span>.</li>
+            <li><b>Speed-Time Trick:</b> Slower speed takes more time: <span class="math">(Longer Time) − (Shorter Time) = Time Difference</span>.</li>
+            <li>Always reject negative values for length, speed, age, or time with a clear one-line statement.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-stack">
+        <div class="card card-example">
+          <span class="ui-badge badge-example">Solved Examples</span>
+          <div class="ex-item">
+            <div class="ex-q">Ex 1. Find k for which kx(x − 2) + 6 = 0 has two equal roots.</div>
+            <div class="ex-s"><span class="math">kx² − 2kx + 6 = 0</span>. <span class="math">D = (−2k)² − 4(k)(6) = 4k² − 24k = 0 ⇒ 4k(k − 6) = 0</span>. Reject <span class="math">k = 0</span> (<span class="math">a ≠ 0</span>).</div>
+            <span class="ex-ans">Ans: k = 6</span>
+          </div>
+          <div class="ex-item">
+            <div class="ex-q">Ex 2. A train travels 360 km. If speed were 5 km/h more, it takes 1 hr less. Find speed.</div>
+            <div class="ex-s"><span class="math">360/x − 360/(x + 5) = 1 ⇒ x² + 5x − 1800 = 0 ⇒ (x + 45)(x − 40) = 0</span>. Reject <span class="math">−45</span>.</div>
+            <span class="ex-ans">Ans: 40 km/h</span>
+          </div>
+          <div class="ex-item">
+            <div class="ex-q">Ex 3. Two taps together fill a tank in 9⅜ hrs (75/8 h). Larger tap takes 10 h less.</div>
+            <div class="ex-s"><span class="math">1/x + 1/(x + 10) = 8/75 ⇒ 4x² − 35x − 375 = 0 ⇒ x = 15</span> (reject negative).</div>
+            <span class="ex-ans">Ans: 15 hrs and 25 hrs</span>
+          </div>
+        </div>
+
+        <div class="card card-alert" style="flex:1;">
+          <span class="ui-badge badge-alert">Exam Alert • Common Mistakes</span>
+          <ul class="clean-list alert-list">
+            <li>Accepting <span class="math">k = 0</span> when <span class="math">k</span> is the coefficient of <span class="math">x²</span> (makes equation linear!).</li>
+            <li>Dividing both sides by <span class="math">x</span> (loses the root <span class="math">x = 0</span>) instead of factorising.</li>
+            <li>Writing <i>"no roots"</i> instead of <i>"no real roots"</i> when <span class="math">D &lt; 0</span>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>CBSE Class 10 Mathematics • Chapter 04: Quadratic Equations</span>
+      <span>Slide 06</span>
+    </footer>
+  </section>
+
+  <!-- ==================== CHAPTER 05: ARITHMETIC PROGRESSIONS ==================== -->
+  <section class="slide">
+    <header class="slide-header">
+      <div class="header-left">
+        <span class="chapter-pill">Chapter 05</span>
+        <h2 class="chapter-title">Arithmetic Progressions (AP)</h2>
+      </div>
+      <div class="header-right">
+        <span class="weightage-tag">Weightage: 5–6 Marks (Case Study Fav)</span>
+        <span class="slide-tag">Complete Chapter Capsule</span>
+      </div>
+    </header>
+    <div class="slide-body grid-2">
+      <div class="col-stack">
+        <div class="card card-formula">
+          <span class="ui-badge badge-formula">Formula Bank • General AP: a, a+d, a+2d...</span>
+          <div class="formula-row"><span class="formula-label">Common Difference</span><span class="formula-val"><span class="math">d = a₂ − a₁ = aₙ − aₙ₋₁</span></span></div>
+          <div class="formula-row"><span class="formula-label">n<sup>th</sup> Term</span><span class="formula-val"><span class="math">aₙ = a + (n − 1)d</span></span></div>
+          <div class="formula-row"><span class="formula-label">n<sup>th</sup> Term from End</span><span class="formula-val"><span class="math">l − (n − 1)d</span></span></div>
+          <div class="formula-row"><span class="formula-label">Sum of n Terms</span><span class="formula-val"><span class="math">Sₙ = (n/2)[2a + (n − 1)d]</span> or <span class="math">(n/2)(a + l)</span></span></div>
+          <div class="formula-row"><span class="formula-label">Relation aₙ &amp; Sₙ</span><span class="formula-val"><span class="math">aₙ = Sₙ − Sₙ₋₁</span> and <span class="math">a₁ = S₁</span></span></div>
+          <div class="formula-row"><span class="formula-label">3 Terms in AP</span><span class="formula-val"><span class="math">2b = a + c</span> | Smart choice: <span class="math">a − d, a, a + d</span></span></div>
+          <div class="formula-row"><span class="formula-label">First n Natural Nos.</span><span class="formula-val"><span class="math">1 + 2 + ... + n = n(n + 1)/2</span></span></div>
+        </div>
+
+        <div class="card card-notes" style="flex:1;">
+          <span class="ui-badge badge-notes">Important Notes</span>
+          <ul class="clean-list">
+            <li><span class="math">n</span> must always be a <b>positive integer</b> (<span class="math">1, 2, 3...</span>). If <span class="math">n</span> is negative or fractional, the given number is not a term of the AP.</li>
+            <li><b>Case-Study Clues:</b> Fixed monthly savings increment, stadium/theatre seat rows, stacked logs, ladder rungs, taxi fare per km.</li>
+            <li><b>Shortcut:</b> If <span class="math">aₚ = q</span> and <span class="math">a_q = p</span>, then <span class="math">d = −1</span> and <span class="math">a_{p+q} = 0</span>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-stack">
+        <div class="card card-example">
+          <span class="ui-badge badge-example">Solved Examples</span>
+          <div class="ex-item">
+            <div class="ex-q">Ex 1. Which term of the AP 3, 8, 13, 18, ... is 78?</div>
+            <div class="ex-s"><span class="math">a = 3, d = 5</span>. <span class="math">3 + (n − 1)5 = 78 ⇒ (n − 1)5 = 75 ⇒ n = 16</span>.</div>
+            <span class="ex-ans">Ans: 16th term</span>
+          </div>
+          <div class="ex-item">
+            <div class="ex-q">Ex 2. Sum of 3 consecutive terms of an AP is 27 and product is 405. Find terms.</div>
+            <div class="ex-s">Let terms be <span class="math">a−d, a, a+d</span>. Sum: <span class="math">3a = 27 ⇒ a = 9</span>. Product: <span class="math">(9−d)(9)(9+d) = 405 ⇒ 81−d² = 45 ⇒ d = ±6</span>.</div>
+            <span class="ex-ans">Ans: 3, 9, 15 (or 15, 9, 3)</span>
+          </div>
+          <div class="ex-item">
+            <div class="ex-q">Ex 3. If Sₙ = 3n² + 5n, find the AP and its 10th term.</div>
+            <div class="ex-s"><span class="math">a₁ = S₁ = 8</span>; <span class="math">S₂ = 22 ⇒ a₂ = 22 − 8 = 14 ⇒ d = 6</span>. <span class="math">a₁₀ = 8 + 9(6) = 62</span>.</div>
+            <span class="ex-ans">Ans: AP: 8, 14, 20...; a₁₀ = 62</span>
+          </div>
+        </div>
+
+        <div class="card card-alert" style="flex:1;">
+          <span class="ui-badge badge-alert">Exam Alert • Common Mistakes</span>
+          <ul class="clean-list alert-list">
+            <li>Forgetting the negative sign of <span class="math">d</span> in a decreasing AP while substituting in <span class="math">Sₙ</span>.</li>
+            <li>Confusing <span class="math">aₙ</span> (single term) with <span class="math">Sₙ</span> (sum of <span class="math">n</span> terms).</li>
+            <li>Writing <span class="math">aₙ = a + nd</span> instead of <span class="math">a + (n − 1)d</span>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>CBSE Class 10 Mathematics • Chapter 05: Arithmetic Progressions</span>
+      <span>Slide 07</span>
+    </footer>
+  </section>
+
+  <!-- ==================== CHAPTER 06: TRIANGLES ==================== -->
+  <section class="slide">
+    <header class="slide-header">
+      <div class="header-left">
+        <span class="chapter-pill">Chapter 06</span>
+        <h2 class="chapter-title">Triangles</h2>
+      </div>
+      <div class="header-right">
+        <span class="weightage-tag">Weightage: 7–8 Marks (Very High)</span>
+        <span class="slide-tag">Complete Chapter Capsule</span>
+      </div>
+    </header>
+    <div class="slide-body grid-2">
+      <div class="col-stack">
+        <div class="card card-formula">
+          <span class="ui-badge badge-formula">Formula Bank • BPT &amp; Similarity</span>
+          <div class="formula-row"><span class="formula-label">BPT (Thales Theorem)</span><span class="formula-val">If <span class="math">DE ∥ BC</span>, then <span class="math">AD/DB = AE/EC</span></span></div>
+          <div class="formula-row"><span class="formula-label">BPT Corollaries</span><span class="formula-val"><span class="math">AD/AB = AE/AC</span> and <span class="math">DB/AB = EC/AC</span></span></div>
+          <div class="formula-row"><span class="formula-label">Converse of BPT</span><span class="formula-val">If <span class="math">AD/DB = AE/EC</span>, then <span class="math">DE ∥ BC</span></span></div>
+          <div class="formula-row"><span class="formula-label">Similarity Criteria</span><span class="formula-val"><b>AA / AAA</b>, <b>SSS</b>, and <b>SAS</b></span></div>
+          <div class="formula-row"><span class="formula-label">Area Ratio Result</span><span class="formula-val"><span class="math">ar(ΔABC)/ar(ΔDEF) = (AB/DE)² = (BC/EF)²</span></span></div>
+          <div class="formula-row"><span class="formula-label">Altitude on Hypotenuse</span><span class="formula-val">In right ΔABC (<span class="math">BD ⊥ AC</span>): <span class="math">BD² = AD × DC</span></span></div>
+        </div>
+
+        <div class="card card-example" style="flex:1;">
+          <span class="ui-badge badge-example">5-Mark Guaranteed Proof • BPT (Thales Theorem)</span>
+          <div class="ex-item" style="flex:1;">
+            <div class="ex-q">Prove: If a line is drawn parallel to one side of a Δ, it divides the other two sides in the same ratio.</div>
+            <div class="ex-s">
+              <b>Given:</b> ΔABC with <span class="math">DE ∥ BC</span>. <b>Const:</b> Join BE, CD; draw <span class="math">EF ⊥ AB</span>, <span class="math">DM ⊥ AC</span>.<br>
+              1. <span class="math">ar(ΔADE)/ar(ΔBDE) = (½·AD·EF)/(½·DB·EF) = AD/DB</span> ... (i)<br>
+              2. <span class="math">ar(ΔADE)/ar(ΔCDE) = (½·AE·DM)/(½·EC·DM) = AE/EC</span> ... (ii)<br>
+              3. ΔBDE and ΔCDE are on the same base DE and between same parallels DE &amp; BC <span class="math">⇒ ar(ΔBDE) = ar(ΔCDE)</span>. From (i) &amp; (ii): <span class="math">AD/DB = AE/EC</span>.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-stack">
+        <div class="card card-example">
+          <span class="ui-badge badge-example">Solved Examples</span>
+          <div class="ex-item">
+            <div class="ex-q">Ex 1. In ΔABC, DE ∥ BC. If AD = 4 cm, DB = 6 cm, AE = 3 cm, find EC.</div>
+            <div class="ex-s">By BPT: <span class="math">4/6 = 3/EC ⇒ EC = 18/4 = 4.5 cm</span>.</div>
+            <span class="ex-ans">Ans: EC = 4.5 cm</span>
+          </div>
+          <div class="ex-item">
+            <div class="ex-q">Ex 2. A 6 m pole casts a 4 m shadow; a tower casts a 28 m shadow. Find tower height.</div>
+            <div class="ex-s">Similar Δs (same sun elevation): <span class="math">6/4 = h/28 ⇒ h = (6 × 28)/4 = 42 m</span>.</div>
+            <span class="ex-ans">Ans: 42 m</span>
+          </div>
+        </div>
+
+        <div class="card card-notes">
+          <span class="ui-badge badge-notes">Important Notes</span>
+          <ul class="clean-list">
+            <li>All congruent figures are similar, but similar figures need not be congruent. All circles, squares &amp; equilateral Δs are similar.</li>
+            <li>Ratio of perimeters, medians, and altitudes of two similar Δs equals the ratio of their corresponding sides.</li>
+          </ul>
+        </div>
+
+        <div class="card card-alert" style="flex:1;">
+          <span class="ui-badge badge-alert">Exam Alert • Common Mistakes</span>
+          <ul class="clean-list alert-list">
+            <li>Writing <span class="math">AD/AB = AE/EC</span> (mixing part with whole). Always match part-to-part or whole-to-whole.</li>
+            <li>Wrong vertex correspondence in <span class="math">ΔABC ~ ΔPQR</span> — CBSE deducts marks specifically for incorrect vertex order.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>CBSE Class 10 Mathematics • Chapter 06: Triangles</span>
+      <span>Slide 08</span>
+    </footer>
+  </section>
+
+  <!-- ==================== CHAPTER 07: COORDINATE GEOMETRY ==================== -->
+  <section class="slide">
+    <header class="slide-header">
+      <div class="header-left">
+        <span class="chapter-pill">Chapter 07</span>
+        <h2 class="chapter-title">Coordinate Geometry</h2>
+      </div>
+      <div class="header-right">
+        <span class="weightage-tag">Weightage: ~6 Marks (High Scoring)</span>
+        <span class="slide-tag">Complete Chapter Capsule</span>
+      </div>
+    </header>
+    <div class="slide-body grid-2">
+      <div class="col-stack">
+        <div class="card card-formula">
+          <span class="ui-badge badge-formula">Formula Bank • A(x₁, y₁) &amp; B(x₂, y₂)</span>
+          <div class="formula-row"><span class="formula-label">Distance Formula</span><span class="formula-val"><span class="math">AB = √[(x₂ − x₁)² + (y₂ − y₁)²]</span></span></div>
+          <div class="formula-row"><span class="formula-label">From Origin O(0,0)</span><span class="formula-val"><span class="math">OP = √(x² + y²)</span></span></div>
+          <div class="formula-row"><span class="formula-label">Section Formula</span><span class="formula-val"><span class="math">x = (m₁x₂ + m₂x₁)/(m₁+m₂)</span>, <span class="math">y = (m₁y₂ + m₂y₁)/(m₁+m₂)</span></span></div>
+          <div class="formula-row"><span class="formula-label">Mid-Point (1:1)</span><span class="formula-val"><span class="math">M = ((x₁ + x₂)/2, (y₁ + y₂)/2)</span></span></div>
+          <div class="formula-row"><span class="formula-label">Centroid of Δ</span><span class="formula-val"><span class="math">G = ((x₁ + x₂ + x₃)/3, (y₁ + y₂ + y₃)/3)</span></span></div>
+          <div class="formula-row"><span class="formula-label">Axis Ratio Shortcuts</span><span class="formula-val">x-axis divides in <span class="math">k = −y₁/y₂</span> | y-axis in <span class="math">k = −x₁/x₂</span></span></div>
+        </div>
+
+        <div class="card card-notes" style="flex:1;">
+          <span class="ui-badge badge-notes">Quadrilateral Identification Matrix</span>
+          <table class="mini-table">
+            <thead>
+              <tr><th>Shape</th><th>Sides Condition</th><th>Diagonals Condition</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>Parallelogram</b></td><td>Opposite sides equal</td><td>Bisect each other (<span class="math">A + C = B + D</span>)</td></tr>
+              <tr><td><b>Rectangle</b></td><td>Opposite sides equal</td><td>Diagonals are <b>equal</b></td></tr>
+              <tr><td><b>Rhombus</b></td><td>All 4 sides equal</td><td>Diagonals are <b>unequal</b></td></tr>
+              <tr><td><b>Square</b></td><td>All 4 sides equal</td><td>Diagonals are <b>equal</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="col-stack">
+        <div class="card card-example">
+          <span class="ui-badge badge-example">Solved Examples</span>
+          <div class="ex-item">
+            <div class="ex-q">Ex 1. Find a point on x-axis equidistant from (2, −5) and (−2, 9).</div>
+            <div class="ex-s">Let point be <span class="math">P(x, 0)</span>. <span class="math">PA² = PB² ⇒ (x−2)² + 25 = (x+2)² + 81 ⇒ −8x = 56 ⇒ x = −7</span>.</div>
+            <span class="ex-ans">Ans: (−7, 0)</span>
+          </div>
+          <div class="ex-item">
+            <div class="ex-q">Ex 2. In what ratio does x-axis divide join of A(2, −3) and B(5, 6)?</div>
+            <div class="ex-s">Let ratio be <span class="math">k : 1</span>. <span class="math">y = (6k − 3)/(k + 1) = 0 ⇒ k = 1/2</span>.</div>
+            <span class="ex-ans">Ans: Ratio 1 : 2</span>
+          </div>
+          <div class="ex-item">
+            <div class="ex-q">Ex 3. Three vertices of parallelogram ABCD are A(1,2), B(4,3), C(6,6). Find D.</div>
+            <div class="ex-s">Diagonals bisect each other: <span class="math">D = A + C − B = (1+6−4, 2+6−3)</span>.</div>
+            <span class="ex-ans">Ans: D = (3, 5)</span>
+          </div>
+        </div>
+
+        <div class="card card-alert" style="flex:1;">
+          <span class="ui-badge badge-alert">Exam Alert • Common Mistakes</span>
+          <ul class="clean-list alert-list">
+            <li><b>Section Formula Cross-Slip:</b> Multiplying <span class="math">m₁</span> with <span class="math">x₁</span> instead of <span class="math">x₂</span>. Remember <span class="math">m₁</span> multiplies the far point!</li>
+            <li>Proving only 4 sides equal and declaring a square — you <b>must also show diagonals are equal</b> (else it could be a rhombus).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>CBSE Class 10 Mathematics • Chapter 07: Coordinate Geometry</span>
+      <span>Slide 09</span>
+    </footer>
+  </section>
+
+  <!-- ==================== CHAPTER 08: TRIGONOMETRY ==================== -->
+  <section class="slide">
+    <header class="slide-header">
+      <div class="header-left">
+        <span class="chapter-pill">Chapter 08</span>
+        <h2 class="chapter-title">Introduction to Trigonometry</h2>
+      </div>
+      <div class="header-right">
+        <span class="weightage-tag">Weightage: 6–7 Marks (Very High)</span>
+        <span class="slide-tag">Complete Chapter Capsule</span>
+      </div>
+    </header>
+    <div class="slide-body grid-2">
+      <div class="col-stack">
+        <div class="card card-formula">
+          <span class="ui-badge badge-formula">Formula Bank • Ratios &amp; Golden Identities</span>
+          <div class="formula-row"><span class="formula-label">Primary Ratios</span><span class="formula-val"><span class="math">sin θ = P/H</span> | <span class="math">cos θ = B/H</span> | <span class="math">tan θ = P/B = sin θ/cos θ</span></span></div>
+          <div class="formula-row"><span class="formula-label">Reciprocal Ratios</span><span class="formula-val"><span class="math">cosec θ = 1/sin θ</span> | <span class="math">sec θ = 1/cos θ</span> | <span class="math">cot θ = 1/tan θ</span></span></div>
+          <div class="formula-row"><span class="formula-label">Identity 1</span><span class="formula-val"><span class="math">sin²θ + cos²θ = 1</span> <span class="math">⇒ 1 − sin²θ = cos²θ</span></span></div>
+          <div class="formula-row"><span class="formula-label">Identity 2</span><span class="formula-val"><span class="math">1 + tan²θ = sec²θ</span> <span class="math">⇒ sec²θ − tan²θ = 1</span></span></div>
+          <div class="formula-row"><span class="formula-label">Identity 3</span><span class="formula-val"><span class="math">1 + cot²θ = cosec²θ</span> <span class="math">⇒ cosec²θ − cot²θ = 1</span></span></div>
+        </div>
+
+        <div class="card card-notes" style="flex:1;">
+          <span class="ui-badge badge-notes">Standard Trigonometric Values Table</span>
+          <table class="mini-table">
+            <thead>
+              <tr><th>Ratio</th><th>0°</th><th>30°</th><th>45°</th><th>60°</th><th>90°</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>sin θ</b></td><td><span class="math">0</span></td><td><span class="math">1/2</span></td><td><span class="math">1/√2</span></td><td><span class="math">√3/2</span></td><td><span class="math">1</span></td></tr>
+              <tr><td><b>cos θ</b></td><td><span class="math">1</span></td><td><span class="math">√3/2</span></td><td><span class="math">1/√2</span></td><td><span class="math">1/2</span></td><td><span class="math">0</span></td></tr>
+              <tr><td><b>tan θ</b></td><td><span class="math">0</span></td><td><span class="math">1/√3</span></td><td><span class="math">1</span></td><td><span class="math">√3</span></td><td>Not Def.</td></tr>
+              <tr><td><b>cosec θ</b></td><td>Not Def.</td><td><span class="math">2</span></td><td><span class="math">√2</span></td><td><span class="math">2/√3</span></td><td><span class="math">1</span></td></tr>
+              <tr><td><b>sec θ</b></td><td><span class="math">1</span></td><td><span class="math">2/√3</span></td><td><span class="math">√2</span></td><td><span class="math">2</span></td><td>Not Def.</td></tr>
+              <tr><td><b>cot θ</b></td><td>Not Def.</td><td><span class="math">√3</span></td><td><span class="math">1</span></td><td><span class="math">1/√3</span></td><td><span class="math">0</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="col-stack">
+        <div class="card card-example">
+          <span class="ui-badge badge-example">Solved Examples</span>
+          <div class="ex-item">
+            <div class="ex-q">Ex 1. If 15 cot A = 8, find sin A and sec A.</div>
+            <div class="ex-s"><span class="math">cot A = B/P = 8/15</span>. By Pythagoras: <span class="math">H = √(8² + 15²) = 17</span>.</div>
+            <span class="ex-ans">Ans: sin A = 15/17, sec A = 17/8</span>
+          </div>
+          <div class="ex-item">
+            <div class="ex-q">Ex 2. Prove: sin θ/(1 + cos θ) + (1 + cos θ)/sin θ = 2 cosec θ.</div>
+            <div class="ex-s"><span class="math">LHS = [sin²θ + (1 + cos θ)²] / [sin θ(1 + cos θ)] = [sin²θ + 1 + 2cos θ + cos²θ] / [sin θ(1 + cos θ)] = 2(1 + cos θ) / [sin θ(1 + cos θ)]</span>.</div>
+            <span class="ex-ans">Ans: = 2/sin θ = 2 cosec θ = RHS</span>
+          </div>
+          <div class="ex-item">
+            <div class="ex-q">Ex 3. Prove: (cosec θ − cot θ)² = (1 − cos θ)/(1 + cos θ).</div>
+            <div class="ex-s"><span class="math">LHS = (1/sin θ − cos θ/sin θ)² = (1 − cos θ)² / sin²θ = (1 − cos θ)² / [(1 − cos θ)(1 + cos θ)]</span>.</div>
+            <span class="ex-ans">Ans: = (1 − cos θ)/(1 + cos θ) = RHS</span>
+          </div>
+        </div>
+
+        <div class="card card-alert" style="flex:1;">
+          <span class="ui-badge badge-alert">Exam Alert • Common Mistakes</span>
+          <ul class="clean-list alert-list">
+            <li>Writing <span class="math">(1 + cos θ)² = 1 + cos²θ</span> instead of <span class="math">1 + 2cos θ + cos²θ</span>.</li>
+            <li>Cancelling terms across addition: <span class="math">(sin θ + cos θ)/cos θ ≠ sin θ</span>.</li>
+            <li><b>Golden Rule for Proofs:</b> When stuck, convert everything into <span class="math">sin θ</span> and <span class="math">cos θ</span>!</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>CBSE Class 10 Mathematics • Chapter 08: Introduction to Trigonometry</span>
+      <span>Slide 10</span>
+    </footer>
+  </section>
+
+  <!-- ==================== CHAPTER 09: APPLICATIONS OF TRIGONOMETRY ==================== -->
+  <section class="slide">
+    <header class="slide-header">
+      <div class="header-left">
+        <span class="chapter-pill">Chapter 09</span>
+        <h2 class="chapter-title">Some Applications of Trigonometry</h2>
+      </div>
+      <div class="header-right">
+        <span class="weightage-tag">Weightage: 5–6 Marks (Long Qs)</span>
+        <span class="slide-tag">Complete Chapter Capsule</span>
+      </div>
+    </header>
+    <div class="slide-body grid-2">
+      <div class="col-stack">
+        <div class="card card-formula">
+          <span class="ui-badge badge-formula">Formula Bank • Heights &amp; Distances</span>
+          <div class="formula-row"><span class="formula-label">tan θ</span><span class="formula-val"><span class="math">Height / Base</span> (used in 80% problems)</span></div>
+          <div class="formula-row"><span class="formula-label">sin θ</span><span class="formula-val"><span class="math">Height / Hypotenuse</span> (kite string, ladder, ramp)</span></div>
+          <div class="formula-row"><span class="formula-label">Angle of Depression</span><span class="formula-val">Equals Angle of Elevation (alternate interior angles)</span></div>
+          <div class="formula-row"><span class="formula-label">Two Observations (d)</span><span class="formula-val"><span class="math">h = d / (cot α − cot β)</span> (moving toward base)</span></div>
+          <div class="formula-row"><span class="formula-label">30° → 60° Shortcut</span><span class="formula-val"><span class="math">h = (√3/2)d</span> | Near dist = <span class="math">d/2</span>, Far dist = <span class="math">3d/2</span></span></div>
+          <div class="formula-row"><span class="formula-label">Key Constants</span><span class="formula-val"><span class="math">√2 ≈ 1.414</span> | <span class="math">√3 ≈ 1.732</span></span></div>
+        </div>
+
+        <div class="card card-notes" style="flex:1;">
+          <span class="ui-badge badge-notes">Important Notes &amp; MCQ Shortcuts</span>
+          <ul class="clean-list">
+            <li><b>Diagram Carries Marks:</b> Always draw a neat, labelled right-triangle diagram with horizontal reference lines.</li>
+            <li><b>Shadow = Height</b> <span class="math">⇒ θ = 45°</span>. Shadow = <span class="math">√3 × Height ⇒ θ = 30°</span>. Height = <span class="math">√3 × Shadow ⇒ θ = 60°</span>.</li>
+            <li>In double-triangle problems, equate the <b>common side</b> (common height or common horizontal distance).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-stack">
+        <div class="card card-example">
+          <span class="ui-badge badge-example">Solved Examples</span>
+          <div class="ex-item">
+            <div class="ex-q">Ex 1. From top of a 75 m lighthouse, angles of depression of two ships are 30° and 45°. Find distance between them.</div>
+            <div class="ex-s">Near ship: <span class="math">75 cot 45° = 75 m</span>. Far ship: <span class="math">75 cot 30° = 75√3 m</span>. Distance = <span class="math">75(√3 − 1)</span>.</div>
+            <span class="ex-ans">Ans: 75(√3 − 1) m ≈ 54.9 m</span>
+          </div>
+          <div class="ex-item">
+            <div class="ex-q">Ex 2. From top of a 7 m building, angle of elevation of cable tower top is 60° and depression of foot is 45°.</div>
+            <div class="ex-s">Base = <span class="math">7 cot 45° = 7 m</span>. Extra tower height = <span class="math">7 tan 60° = 7√3 m</span>. Total = <span class="math">7 + 7√3</span>.</div>
+            <span class="ex-ans">Ans: 7(√3 + 1) m ≈ 19.12 m</span>
+          </div>
+          <div class="ex-item">
+            <div class="ex-q">Ex 3. A 1.5 m boy stands 30 m from a building; angle of elevation is 30°. Find building height.</div>
+            <div class="ex-s">Height above eyes = <span class="math">30 tan 30° = 30/√3 = 10√3 ≈ 17.32 m</span>. Add boy's height: <span class="math">17.32 + 1.5</span>.</div>
+            <span class="ex-ans">Ans: 18.82 m</span>
+          </div>
+        </div>
+
+        <div class="card card-alert" style="flex:1;">
+          <span class="ui-badge badge-alert">Exam Alert • Common Mistakes</span>
+          <ul class="clean-list alert-list">
+            <li>Measuring angle of depression from the <b>vertical wall</b> instead of the <b>horizontal line of sight</b>.</li>
+            <li>Forgetting to add the observer's eye height (e.g., 1.5 m boy) at the final step.</li>
+            <li>Substituting <span class="math">√3 = 1.732</span> when the question does not ask for decimal value (leave in surd form unless asked).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>CBSE Class 10 Mathematics • Chapter 09: Some Applications of Trigonometry</span>
+      <span>Slide 11</span>
+    </footer>
+  </section>
+
+  <!-- ==================== CHAPTER 10: CIRCLES ==================== -->
+  <section class="slide">
+    <header class="slide-header">
+      <div class="header-left">
+        <span class="chapter-pill">Chapter 10</span>
+        <h2 class="chapter-title">Circles</h2>
+      </div>
+      <div class="header-right">
+        <span class="weightage-tag">Weightage: 7–8 Marks (High)</span>
+        <span class="slide-tag">Complete Chapter Capsule</span>
+      </div>
+    </header>
+    <div class="slide-body grid-2">
+      <div class="col-stack">
+        <div class="card card-formula">
+          <span class="ui-badge badge-formula">Formula Bank • Theorems &amp; Tangent Results</span>
+          <div class="formula-row"><span class="formula-label">Theorem 10.1</span><span class="formula-val">Tangent at any point is <span class="math">⊥</span> to radius (<span class="math">∠OPT = 90°</span>)</span></div>
+          <div class="formula-row"><span class="formula-label">Theorem 10.2</span><span class="formula-val">Tangents from external point P are equal (<span class="math">PA = PB</span>)</span></div>
+          <div class="formula-row"><span class="formula-label">Tangent Length</span><span class="formula-val"><span class="math">PA = √(OP² − r²)</span></span></div>
+          <div class="formula-row"><span class="formula-label">Angle Property</span><span class="formula-val"><span class="math">∠APB + ∠AOB = 180°</span> and <span class="math">∠APB = 2∠OAB</span></span></div>
+          <div class="formula-row"><span class="formula-label">Circumscribed Quad</span><span class="formula-val"><span class="math">AB + CD = BC + AD</span> (Parallelogram ⇒ Rhombus)</span></div>
+          <div class="formula-row"><span class="formula-label">Incircle of Right Δ</span><span class="formula-val"><span class="math">r = (AB + BC − AC)/2</span> (right angle at B)</span></div>
+          <div class="formula-row"><span class="formula-label">Concentric Circles</span><span class="formula-val">Chord touching inner circle = <span class="math">2√(R² − r²)</span></span></div>
+        </div>
+
+        <div class="card card-example" style="flex:1;">
+          <span class="ui-badge badge-example">Board Proof • Theorem 10.2 (Equal Tangents)</span>
+          <div class="ex-item" style="flex:1;">
+            <div class="ex-q">Prove that lengths of tangents drawn from an external point P to a circle are equal.</div>
+            <div class="ex-s">
+              <b>Given:</b> Tangents PA, PB from P to circle (O). <b>Const:</b> Join OA, OB, OP.<br>
+              1. <span class="math">OA ⊥ PA</span> and <span class="math">OB ⊥ PB</span> (Theorem 10.1) <span class="math">⇒ ∠OAP = ∠OBP = 90°</span>.<br>
+              2. In right ΔOAP and ΔOBP: <span class="math">OA = OB</span> (radii), <span class="math">OP = OP</span> (common), <span class="math">∠OAP = ∠OBP = 90°</span>.<br>
+              3. <span class="math">ΔOAP ≅ ΔOBP</span> (RHS congruence) <span class="math">⇒ PA = PB</span> (CPCT).
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-stack">
+        <div class="card card-example">
+          <span class="ui-badge badge-example">Solved Examples</span>
+          <div class="ex-item">
+            <div class="ex-q">Ex 1. Tangents PA &amp; PB from P incline at ∠APB = 80°. Find ∠POA.</div>
+            <div class="ex-s"><span class="math">∠AOB = 180° − 80° = 100°</span>. Since OP bisects <span class="math">∠AOB</span>, <span class="math">∠POA = 100°/2</span>.</div>
+            <span class="ex-ans">Ans: ∠POA = 50°</span>
+          </div>
+          <div class="ex-item">
+            <div class="ex-q">Ex 2. Quad ABCD circumscribes a circle. If AB = 6, BC = 7, CD = 4 cm, find AD.</div>
+            <div class="ex-s"><span class="math">AB + CD = BC + AD ⇒ 6 + 4 = 7 + AD ⇒ AD = 3 cm</span>.</div>
+            <span class="ex-ans">Ans: AD = 3 cm</span>
+          </div>
+          <div class="ex-item">
+            <div class="ex-q">Ex 3. Concentric circles have radii 5 cm and 3 cm. Find chord of larger touching smaller.</div>
+            <div class="ex-s"><span class="math">Chord = 2√(5² − 3²) = 2√16 = 2 × 4</span>.</div>
+            <span class="ex-ans">Ans: 8 cm</span>
+          </div>
+        </div>
+
+        <div class="card card-alert" style="flex:1;">
+          <span class="ui-badge badge-alert">Exam Alert • Common Mistakes</span>
+          <ul class="clean-list alert-list">
+            <li>Using <span class="math">90°</span> without explicitly writing the reason: <i>"Tangent ⊥ radius at point of contact (Thm 10.1)"</i>.</li>
+            <li>Applying <span class="math">AB + CD = BC + AD</span> to a cyclic (inscribed) quadrilateral instead of a circumscribed one.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>CBSE Class 10 Mathematics • Chapter 10: Circles</span>
+      <span>Slide 12</span>
+    </footer>
+  </section>
+
+  <!-- ==================== CHAPTER 11: AREAS RELATED TO CIRCLES ==================== -->
+  <section class="slide">
+    <header class="slide-header">
+      <div class="header-left">
+        <span class="chapter-pill">Chapter 11</span>
+        <h2 class="chapter-title">Areas Related to Circles</h2>
+      </div>
+      <div class="header-right">
+        <span class="weightage-tag">Weightage: 4–5 Marks (Mensuration)</span>
+        <span class="slide-tag">Complete Chapter Capsule</span>
+      </div>
+    </header>
+    <div class="slide-body grid-2">
+      <div class="col-stack">
+        <div class="card card-formula">
+          <span class="ui-badge badge-formula">Formula Bank • Sectors, Segments &amp; Clocks</span>
+          <div class="formula-row"><span class="formula-label">Length of Arc (l)</span><span class="formula-val"><span class="math">l = (θ/360°) × 2πr</span></span></div>
+          <div class="formula-row"><span class="formula-label">Area of Minor Sector</span><span class="formula-val"><span class="math">(θ/360°) × πr²</span> or <span class="math">½ × l × r</span></span></div>
+          <div class="formula-row"><span class="formula-label">Perimeter of Sector</span><span class="formula-val"><span class="math">l + 2r</span> (arc + two radii)</span></div>
+          <div class="formula-row"><span class="formula-label">Area of Minor Segment</span><span class="formula-val"><span class="math">Area of Sector − Area of ΔOAB</span></span></div>
+          <div class="formula-row"><span class="formula-label">ΔOAB Area Shortcuts</span><span class="formula-val"><span class="math">90° ⇒ ½r²</span> | <span class="math">60° or 120° ⇒ (√3/4)r²</span></span></div>
+          <div class="formula-row"><span class="formula-label">Ring / Annulus Area</span><span class="formula-val"><span class="math">π(R² − r²) = π(R + r)(R − r)</span></span></div>
+          <div class="formula-row"><span class="formula-label">Clock Hand Angles</span><span class="formula-val">Minute hand: <span class="math">6°/min</span> | Hour hand: <span class="math">0.5°/min</span></span></div>
+        </div>
+
+        <div class="card card-notes" style="flex:1;">
+          <span class="ui-badge badge-notes">Important Notes</span>
+          <ul class="clean-list">
+            <li><b>Wheel Rotations:</b> Number of revolutions = <span class="math">Total Distance / (2πr)</span>.</li>
+            <li><b>Horse Tied at Corner:</b> Grazing area inside a rectangular field is a quadrant (<span class="math">¼πr²</span>).</li>
+            <li>Use <span class="math">π = 3.14</span> ONLY if explicitly given; otherwise always use <span class="math">π = 22/7</span>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-stack">
+        <div class="card card-example">
+          <span class="ui-badge badge-example">Solved Examples</span>
+          <div class="ex-item">
+            <div class="ex-q">Ex 1. Chord of circle (r = 10 cm) subtends 90° at centre. Find minor &amp; major segment (π = 3.14).</div>
+            <div class="ex-s">Sector = <span class="math">(90/360)×3.14×100 = 78.5 cm²</span>. <span class="math">ΔOAB = ½×10×10 = 50 cm²</span>. Minor = <span class="math">28.5 cm²</span>; Major = <span class="math">314 − 28.5</span>.</div>
+            <span class="ex-ans">Ans: Minor = 28.5 cm², Major = 285.5 cm²</span>
+          </div>
+          <div class="ex-item">
+            <div class="ex-q">Ex 2. Minute hand of a clock is 14 cm long. Find area swept in 5 minutes.</div>
+            <div class="ex-s">Angle in 5 min = <span class="math">5 × 6° = 30°</span>. Area = <span class="math">(30/360) × (22/7) × 14 × 14 = 154/3 cm²</span>.</div>
+            <span class="ex-ans">Ans: 51.33 cm²</span>
+          </div>
+          <div class="ex-item">
+            <div class="ex-q">Ex 3. From a square of side 14 cm, 4 corner quadrants of radius 7 cm are cut. Find shaded area.</div>
+            <div class="ex-s">4 quadrants = 1 full circle (<span class="math">r = 7</span>) = <span class="math">(22/7)×49 = 154 cm²</span>. Square = <span class="math">196 cm²</span>. Shaded = <span class="math">196 − 154</span>.</div>
+            <span class="ex-ans">Ans: 42 cm²</span>
+          </div>
+        </div>
+
+        <div class="card card-alert" style="flex:1;">
+          <span class="ui-badge badge-alert">Exam Alert • Common Mistakes</span>
+          <ul class="clean-list alert-list">
+            <li>Forgetting <span class="math">+ 2r</span> when finding the <b>perimeter</b> of a sector or quadrant.</li>
+            <li>Using diameter directly as radius without dividing by 2.</li>
+            <li>Confusing <b>sector</b> (pizza slice) with <b>segment</b> (sector minus triangle).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>CBSE Class 10 Mathematics • Chapter 11: Areas Related to Circles</span>
+      <span>Slide 13</span>
+    </footer>
+  </section>
+
+  <!-- ==================== CHAPTER 12: SURFACE AREAS & VOLUMES ==================== -->
+  <section class="slide">
+    <header class="slide-header">
+      <div class="header-left">
+        <span class="chapter-pill">Chapter 12</span>
+        <h2 class="chapter-title">Surface Areas and Volumes</h2>
+      </div>
+      <div class="header-right">
+        <span class="weightage-tag">Weightage: 5–6 Marks (High)</span>
+        <span class="slide-tag">Complete Chapter Capsule</span>
+      </div>
+    </header>
+    <div class="slide-body grid-2">
+      <div class="col-stack">
+        <div class="card card-formula">
+          <span class="ui-badge badge-formula">Formula Bank • Basic &amp; Combined Solids</span>
+          <table class="mini-table">
+            <thead>
+              <tr><th>Solid</th><th>CSA / LSA</th><th>TSA</th><th>Volume</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>Cuboid</b></td><td><span class="math">2h(l + b)</span></td><td><span class="math">2(lb + bh + hl)</span></td><td><span class="math">l × b × h</span></td></tr>
+              <tr><td><b>Cube</b></td><td><span class="math">4a²</span></td><td><span class="math">6a²</span></td><td><span class="math">a³</span></td></tr>
+              <tr><td><b>Cylinder</b></td><td><span class="math">2πrh</span></td><td><span class="math">2πr(r + h)</span></td><td><span class="math">πr²h</span></td></tr>
+              <tr><td><b>Cone</b> (<span class="math">l=√(r²+h²)</span>)</td><td><span class="math">πrl</span></td><td><span class="math">πr(l + r)</span></td><td><span class="math">⅓πr²h</span></td></tr>
+              <tr><td><b>Sphere</b></td><td><span class="math">4πr²</span></td><td><span class="math">4πr²</span></td><td><span class="math">⁴⁄₃πr³</span></td></tr>
+              <tr><td><b>Hemisphere</b></td><td><span class="math">2πr²</span></td><td><span class="math">3πr²</span></td><td><span class="math">⅔πr³</span></td></tr>
+            </tbody>
+          </table>
+          <div class="formula-row"><span class="formula-label">Capsule TSA</span><span class="formula-val"><span class="math">2πrh + 4πr²</span> (Cylinder + 2 Hemispheres)</span></div>
+          <div class="formula-row"><span class="formula-label">Toy (Cone + Hemi)</span><span class="formula-val">TSA = <span class="math">πrl + 2πr²</span> | Vol = <span class="math">⅓πr²h + ⅔πr³</span></span></div>
+        </div>
+
+        <div class="card card-notes" style="flex:1;">
+          <span class="ui-badge badge-notes">Important Notes</span>
+          <ul class="clean-list">
+            <li><b>Surface Area Golden Rule:</b> Add ONLY exposed visible surfaces. Joined bases are hidden — never add them!</li>
+            <li><b>Cavity Trap:</b> When a hemisphere/cone is hollowed out, <b>subtract its volume</b>, but <b>ADD its inner curved surface area</b> to TSA.</li>
+            <li><b>Unit Conversions:</b> <span class="math">1 m³ = 1000 Litres</span>; <span class="math">1 Litre = 1000 cm³</span>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-stack">
+        <div class="card card-example">
+          <span class="ui-badge badge-example">Solved Examples</span>
+          <div class="ex-item">
+            <div class="ex-q">Ex 1. Toy = cone on hemisphere (r = 3.5 cm), total height 15.5 cm. Find TSA.</div>
+            <div class="ex-s">Cone height <span class="math">h = 15.5 − 3.5 = 12 cm</span>; <span class="math">l = √(3.5² + 12²) = 12.5 cm</span>. <span class="math">TSA = πrl + 2πr² = (22/7)(3.5)(12.5 + 7)</span>.</div>
+            <span class="ex-ans">Ans: 214.5 cm²</span>
+          </div>
+          <div class="ex-item">
+            <div class="ex-q">Ex 2. From cylinder (r = 7, h = 10 cm), hemispherical cavity of same r is drilled. Find TSA.</div>
+            <div class="ex-s"><span class="math">TSA = CSA(cyl) + Base + CSA(hemi) = 2πrh + πr² + 2πr² = 440 + 154 + 308</span>.</div>
+            <span class="ex-ans">Ans: 902 cm²</span>
+          </div>
+          <div class="ex-item">
+            <div class="ex-q">Ex 3. Water flows at 10 m/min through 7 cm dia pipe into tank (r = 35 cm). Time to rise 2.5 m?</div>
+            <div class="ex-s">Flow/min = <span class="math">π(3.5)²(1000)</span>. Needed = <span class="math">π(35)²(250)</span>. Time = <span class="math">(35² × 250)/(3.5² × 1000)</span>.</div>
+            <span class="ex-ans">Ans: 25 minutes</span>
+          </div>
+        </div>
+
+        <div class="card card-alert" style="flex:1;">
+          <span class="ui-badge badge-alert">Exam Alert • Common Mistakes</span>
+          <ul class="clean-list alert-list">
+            <li>Using vertical height <span class="math">h</span> instead of slant height <span class="math">l</span> in cone CSA (<span class="math">πrl</span>).</li>
+            <li>Forgetting to subtract hemisphere radius from total height of a toy to get cone's height.</li>
+            <li>Putting <span class="math">π = 22/7</span> too early — factor out <span class="math">πr</span> first to simplify calculations!</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>CBSE Class 10 Mathematics • Chapter 12: Surface Areas and Volumes</span>
+      <span>Slide 14</span>
+    </footer>
+  </section>
+
+  <!-- ==================== CHAPTER 13: STATISTICS ==================== -->
+  <section class="slide">
+    <header class="slide-header">
+      <div class="header-left">
+        <span class="chapter-pill">Chapter 13</span>
+        <h2 class="chapter-title">Statistics</h2>
+      </div>
+      <div class="header-right">
+        <span class="weightage-tag">Weightage: 6–7 Marks (Very High)</span>
+        <span class="slide-tag">Complete Chapter Capsule</span>
+      </div>
+    </header>
+    <div class="slide-body grid-2">
+      <div class="col-stack">
+        <div class="card card-formula">
+          <span class="ui-badge badge-formula">Formula Bank • Grouped Data</span>
+          <div class="formula-row"><span class="formula-label">Class Mark (xᵢ)</span><span class="formula-val"><span class="math">(Upper Limit + Lower Limit) / 2</span></span></div>
+          <div class="formula-row"><span class="formula-label">Mean (Direct)</span><span class="formula-val"><span class="math">x̄ = Σfᵢxᵢ / Σfᵢ</span></span></div>
+          <div class="formula-row"><span class="formula-label">Mean (Assumed)</span><span class="formula-val"><span class="math">x̄ = a + (Σfᵢdᵢ / Σfᵢ)</span>, where <span class="math">dᵢ = xᵢ − a</span></span></div>
+          <div class="formula-row"><span class="formula-label">Mean (Step-Deviation)</span><span class="formula-val"><span class="math">x̄ = a + (Σfᵢuᵢ / Σfᵢ) × h</span>, where <span class="math">uᵢ = (xᵢ − a)/h</span></span></div>
+          <div class="formula-row"><span class="formula-label">Mode</span><span class="formula-val"><span class="math">l + [(f₁ − f₀) / (2f₁ − f₀ − f₂)] × h</span></span></div>
+          <div class="formula-row"><span class="formula-label">Median</span><span class="formula-val"><span class="math">l + [(n/2 − cf) / f] × h</span></span></div>
+          <div class="formula-row"><span class="formula-label">Empirical Formula</span><span class="formula-val"><span class="math">3 Median = Mode + 2 Mean</span> (MCQ Favourite)</span></div>
+        </div>
+
+        <div class="card card-notes" style="flex:1;">
+          <span class="ui-badge badge-notes">Important Notes</span>
+          <ul class="clean-list">
+            <li><b>Continuous Classes First:</b> For inclusive intervals like <span class="math">10–19, 20–29</span>, subtract <span class="math">0.5</span> from lower limits and add <span class="math">0.5</span> to upper limits (<span class="math">9.5–19.5</span>) before Median/Mode.</li>
+            <li><b>"Less than" / "More than" tables</b> give cumulative frequency (<span class="math">cf</span>) — convert to normal frequencies (<span class="math">f</span>) first.</li>
+            <li><b>Modal Class:</b> Class with the <b>highest frequency</b> (<span class="math">f₁</span>).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-stack">
+        <div class="card card-example">
+          <span class="ui-badge badge-example">Solved Examples</span>
+          <div class="ex-item">
+            <div class="ex-q">Ex 1. Median of data (n = 60) is 28.5. Classes 0-10 to 50-60 have f: 5, x, 20, 15, y, 5. Find x, y.</div>
+            <div class="ex-s"><span class="math">45 + x + y = 60 ⇒ x + y = 15</span>. Median 28.5 lies in 20–30 (<span class="math">l=20, f=20, cf=5+x, h=10</span>). <span class="math">28.5 = 20 + [(30 − 5 − x)/20]×10 ⇒ 8.5 = (25 − x)/2 ⇒ x = 8, y = 7</span>.</div>
+            <span class="ex-ans">Ans: x = 8, y = 7</span>
+          </div>
+          <div class="ex-item">
+            <div class="ex-q">Ex 2. If Mean = 24 and Median = 26, find Mode using empirical relation.</div>
+            <div class="ex-s"><span class="math">Mode = 3(26) − 2(24) = 78 − 48</span>.</div>
+            <span class="ex-ans">Ans: Mode = 30</span>
+          </div>
+        </div>
+
+        <div class="card card-alert" style="flex:1;">
+          <span class="ui-badge badge-alert">Exam Alert • Common Mistakes</span>
+          <ul class="clean-list alert-list">
+            <li>In Median formula, taking <span class="math">cf</span> of the <b>median class</b> instead of the <b>preceding class</b>.</li>
+            <li>Using <span class="math">n</span> instead of <span class="math">n/2</span> to locate the median class.</li>
+            <li>Using class limits instead of class marks (<span class="math">xᵢ</span>) in the Mean formula.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>CBSE Class 10 Mathematics • Chapter 13: Statistics</span>
+      <span>Slide 15</span>
+    </footer>
+  </section>
+
+  <!-- ==================== CHAPTER 14: PROBABILITY ==================== -->
+  <section class="slide">
+    <header class="slide-header">
+      <div class="header-left">
+        <span class="chapter-pill">Chapter 14</span>
+        <h2 class="chapter-title">Probability</h2>
+      </div>
+      <div class="header-right">
+        <span class="weightage-tag">Weightage: 4–5 Marks (Easiest Marks)</span>
+        <span class="slide-tag">Complete Chapter Capsule</span>
+      </div>
+    </header>
+    <div class="slide-body grid-2">
+      <div class="col-stack">
+        <div class="card card-formula">
+          <span class="ui-badge badge-formula">Formula Bank • Sample Spaces</span>
+          <div class="formula-row"><span class="formula-label">Theoretical Probability</span><span class="formula-val"><span class="math">P(E) = Favourable Outcomes / Total Outcomes</span></span></div>
+          <div class="formula-row"><span class="formula-label">Range &amp; Complement</span><span class="formula-val"><span class="math">0 ≤ P(E) ≤ 1</span> | <span class="math">P(not E) = 1 − P(E)</span></span></div>
+          <div class="formula-row"><span class="formula-label">Coins (2ⁿ)</span><span class="formula-val">1 coin: <span class="math">2</span> | 2 coins: <span class="math">4</span> | 3 coins: <span class="math">8</span></span></div>
+          <div class="formula-row"><span class="formula-label">Dice (6ⁿ)</span><span class="formula-val">1 die: <span class="math">6</span> | 2 dice: <span class="math">36</span> (6 doublets, 18 even sums)</span></div>
+          <div class="formula-row"><span class="formula-label">52 Playing Cards</span><span class="formula-val">26 Red, 26 Black | <b>12 Face Cards</b> (J, Q, K) | 4 Aces</span></div>
+          <div class="formula-row"><span class="formula-label">53 Sundays Problem</span><span class="formula-val">Non-leap year: <span class="math">1/7</span> | Leap year: <span class="math">2/7</span></span></div>
+        </div>
+
+        <div class="card card-notes" style="flex:1;">
+          <span class="ui-badge badge-notes">Two Dice Sum Shortcut (Total = 36)</span>
+          <table class="mini-table">
+            <thead>
+              <tr><th>Sum</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>Ways</b></td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td><b>6</b></td><td>5</td><td>4</td><td>3</td><td>2</td><td>1</td></tr>
+            </tbody>
+          </table>
+          <ul class="clean-list" style="margin-top:4px;">
+            <li><b>1 is neither prime nor composite.</b> Primes up to 25 = 9 numbers (<span class="math">2,3,5,7,11,13,17,19,23</span>).</li>
+            <li>Always reduce final probability fraction to its simplest lowest form.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-stack">
+        <div class="card card-example">
+          <span class="ui-badge badge-example">Solved Examples</span>
+          <div class="ex-item">
+            <div class="ex-q">Ex 1. Two dice thrown together. Find P(sum is 9) and P(sum is prime).</div>
+            <div class="ex-s">Sum 9: (3,6),(4,5),(5,4),(6,3) <span class="math">⇒ 4/36 = 1/9</span>. Prime sums (2,3,5,7,11): <span class="math">1+2+4+6+2 = 15/36</span>.</div>
+            <span class="ex-ans">Ans: (i) 1/9, (ii) 5/12</span>
+          </div>
+          <div class="ex-item">
+            <div class="ex-q">Ex 2. A box has 12 balls (x black). If 6 more black balls are added, P(black) doubles. Find x.</div>
+            <div class="ex-s"><span class="math">(x + 6)/18 = 2(x/12) ⇒ (x + 6)/18 = x/6 ⇒ x + 6 = 3x ⇒ 2x = 6</span>.</div>
+            <span class="ex-ans">Ans: x = 3</span>
+          </div>
+          <div class="ex-item">
+            <div class="ex-q">Ex 3. One card drawn from 52 cards. Find P(neither an ace nor a king).</div>
+            <div class="ex-s">Aces (4) + Kings (4) = 8 cards. Remaining = <span class="math">52 − 8 = 44 ⇒ 44/52</span>.</div>
+            <span class="ex-ans">Ans: 11/13</span>
+          </div>
+        </div>
+
+        <div class="card card-alert" style="flex:1;">
+          <span class="ui-badge badge-alert">Exam Alert • Common Mistakes</span>
+          <ul class="clean-list alert-list">
+            <li>Counting an <b>Ace</b> as a face card — only J, Q, K are face cards (12 total, NOT 16).</li>
+            <li>Treating <span class="math">(1, 2)</span> and <span class="math">(2, 1)</span> as the same outcome on two dice.</li>
+            <li>Forgetting to update total outcomes when cards/balls are removed or added.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>CBSE Class 10 Mathematics • Chapter 14: Probability</span>
+      <span>Slide 16</span>
+    </footer>
+  </section>
+
+  <!-- ==================== FINAL SLIDE 1: EXAM PATTERN & UNIT WEIGHTAGE ==================== -->
+  <section class="slide">
+    <header class="slide-header">
+      <div class="header-left">
+        <span class="chapter-pill">Exam Strategy</span>
+        <h2 class="chapter-title">CBSE Board Exam Pattern &amp; Unit Weightage</h2>
+      </div>
+      <div class="header-right">
+        <span class="weightage-tag">Theory: 80 Marks • Time: 3 Hours</span>
+        <span class="slide-tag">Blueprint Slide 1 of 2</span>
+      </div>
+    </header>
+    <div class="slide-body grid-2">
+      <div class="col-stack">
+        <div class="card card-formula" style="flex:1;">
+          <span class="ui-badge badge-formula">Unit-Wise Marks Distribution (80 Marks)</span>
+          <table class="mini-table">
+            <thead>
+              <tr><th>Unit</th><th>Unit Name</th><th>Chapters</th><th>Marks</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>I</b></td><td>Number Systems</td><td>Ch. 1</td><td><b>06</b></td></tr>
+              <tr><td><b>II</b></td><td>Algebra</td><td>Ch. 2, 3, 4, 5</td><td><b>20</b></td></tr>
+              <tr><td><b>III</b></td><td>Coordinate Geometry</td><td>Ch. 7</td><td><b>06</b></td></tr>
+              <tr><td><b>IV</b></td><td>Geometry</td><td>Ch. 6, 10</td><td><b>15</b></td></tr>
+              <tr><td><b>V</b></td><td>Trigonometry</td><td>Ch. 8, 9</td><td><b>12</b></td></tr>
+              <tr><td><b>VI</b></td><td>Mensuration</td><td>Ch. 11, 12</td><td><b>10</b></td></tr>
+              <tr><td><b>VII</b></td><td>Statistics &amp; Probability</td><td>Ch. 13, 14</td><td><b>11</b></td></tr>
+              <tr style="background:#dbeafe;"><td colspan="3"><b>Total Theory Marks (+ 20 Internal Assessment = 100)</b></td><td><b>80</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="col-stack">
+        <div class="card card-notes">
+          <span class="ui-badge badge-notes">Question Paper Structure (38 Questions)</span>
+          <table class="mini-table">
+            <thead>
+              <tr><th>Sec</th><th>Question Type</th><th>Qs</th><th>Marks/Q</th><th>Total</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>A</b></td><td>MCQs (18) + Assertion-Reason (2)</td><td>20</td><td>1</td><td><b>20</b></td></tr>
+              <tr><td><b>B</b></td><td>Very Short Answer (VSA)</td><td>5</td><td>2</td><td><b>10</b></td></tr>
+              <tr><td><b>C</b></td><td>Short Answer (SA)</td><td>6</td><td>3</td><td><b>18</b></td></tr>
+              <tr><td><b>D</b></td><td>Long Answer (LA)</td><td>4</td><td>5</td><td><b>20</b></td></tr>
+              <tr><td><b>E</b></td><td>Case-Based (3 sub-parts each)</td><td>3</td><td>4</td><td><b>12</b></td></tr>
+              <tr style="background:#f3e8ff;"><td colspan="2"><b>Grand Total</b></td><td><b>38</b></td><td>—</td><td><b>80</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card card-example" style="flex:1;">
+          <span class="ui-badge badge-example">3-Step Board Answer Writing Protocol</span>
+          <ul class="clean-list tip-list">
+            <li><b>Step-Marking Rule:</b> CBSE awards marks for (1) Writing the correct formula, (2) Neat diagram &amp; substitution, and (3) Final answer with proper units (<span class="math">cm, cm², cm³</span>).</li>
+            <li><b>Guaranteed 5-Mark Proofs:</b> Revise BPT (Ch. 6) and Theorem 10.2 (Ch. 10) thoroughly — one proof almost always appears in Section D.</li>
+            <li><b>Case-Study Focus:</b> Chapters 5 (AP), 7 (Coordinate), 9 (Heights &amp; Distances), and 12/13 are top sources for Section E.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>CBSE Class 10 Mathematics • Official Blueprint &amp; Paper Pattern</span>
+      <span>Slide 17</span>
+    </footer>
+  </section>
+
+  <!-- ==================== FINAL SLIDE 2: CHAPTER WEIGHTAGE AT A GLANCE ==================== -->
+  <section class="slide">
+    <header class="slide-header">
+      <div class="header-left">
+        <span class="chapter-pill">Exam Strategy</span>
+        <h2 class="chapter-title">Chapter-Wise Weightage &amp; Most Expected Topics</h2>
+      </div>
+      <div class="header-right">
+        <span class="weightage-tag">High-Yield Priority Matrix</span>
+        <span class="slide-tag">Blueprint Slide 2 of 2</span>
+      </div>
+    </header>
+    <div class="slide-body grid-2">
+      <div class="card card-formula">
+        <span class="ui-badge badge-formula">Chapters 01 to 07 • Weightage &amp; Focus</span>
+        <table class="mini-table">
+          <thead>
+            <tr><th>Chapter</th><th>Marks</th><th>Priority</th><th>Most Expected Topics</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><b>01. Real Numbers</b></td><td>~6</td><td>High</td><td>√2, √3, 3+2√5 proofs; HCF-LCM word problems</td></tr>
+            <tr><td><b>02. Polynomials</b></td><td>3–4</td><td>Med-High</td><td>α, β relations; form quadratic; find k</td></tr>
+            <tr><td><b>03. Linear Equations</b></td><td>4–6</td><td>High</td><td>Consistency ratios (find k); age/digit/boat problems</td></tr>
+            <tr><td><b>04. Quadratic Eqns</b></td><td>5–6</td><td><b>Very High</b></td><td>Nature of roots (D); train speed &amp; tap word problems</td></tr>
+            <tr><td><b>05. Arithmetic Prog.</b></td><td>5–6</td><td>High</td><td>aₙ, Sₙ formulas; real-life case studies</td></tr>
+            <tr><td><b>06. Triangles</b></td><td>7–8</td><td><b>Very High</b></td><td>BPT proof; AA/SAS similarity riders; shadow</td></tr>
+            <tr><td><b>07. Coordinate Geom.</b></td><td>~6</td><td>Med-High</td><td>Section formula (k:1); prove square/rhombus</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card card-notes">
+        <span class="ui-badge badge-notes">Chapters 08 to 14 • Weightage &amp; Focus</span>
+        <table class="mini-table">
+          <thead>
+            <tr><th>Chapter</th><th>Marks</th><th>Priority</th><th>Most Expected Topics</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><b>08. Intro to Trig.</b></td><td>6–7</td><td><b>Very High</b></td><td>"Prove that" identities; standard angle evaluation</td></tr>
+            <tr><td><b>09. App. of Trig.</b></td><td>5–6</td><td>High</td><td>Double right-triangle tower/lighthouse problems</td></tr>
+            <tr><td><b>10. Circles</b></td><td>7–8</td><td>High</td><td>Theorem 10.2 proof; tangent length; incircle</td></tr>
+            <tr><td><b>11. Areas of Circles</b></td><td>4–5</td><td>Med-High</td><td>Sector, minor/major segment, clock hands</td></tr>
+            <tr><td><b>12. Surface Areas/Vol</b></td><td>5–6</td><td>High</td><td>Toy/capsule/cavity combinations; water flow</td></tr>
+            <tr><td><b>13. Statistics</b></td><td>6–7</td><td><b>Very High</b></td><td>Mean/Median/Mode; missing x, y; empirical rule</td></tr>
+            <tr><td><b>14. Probability</b></td><td>4–5</td><td>Med-High</td><td>2 dice, 3 coins, 52 cards, leap year Sundays</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>CBSE Class 10 Mathematics • Best of Luck for Your Board Exams!</span>
+      <span>Slide 18</span>
+    </footer>
+  </section>
+
+</div>
+
+</body>
+</html>
