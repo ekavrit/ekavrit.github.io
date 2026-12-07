@@ -1,4 +1,4 @@
-const CACHE="novexa-cache-v45";
+const CACHE="novexa-cache-v46";
 const ASSETS=["./","./index.html","./calculator-tool.html","./styles.css","./redesign.css","./redesign.js","./more-upgrades.js","./more-upgrades.css","./taskora-screens.js","./taskora-screens.css","./watch-redesign.js","./watch-redesign.css","./theme-system.js","./theme-system.css","./alarm-native-loader.js","./app.js","./cloud-auth.js","./firebase-config.js","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
