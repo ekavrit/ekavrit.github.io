@@ -39,7 +39,7 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Install dependencies
-        run: npm ci
+        run: npm install
       - name: Preserve allowWhileIdle for weekly alarm repeats
         run: |
           python3 - <<'PY'
