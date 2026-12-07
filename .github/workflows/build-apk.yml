@@ -21,7 +21,7 @@ on:
       - '.github/workflows/build-apk.yml'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -39,7 +39,7 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Install dependencies
-        run: npm install
+        run: npm ci
       - name: Preserve allowWhileIdle for weekly alarm repeats
         run: |
           python3 - <<'PY'
