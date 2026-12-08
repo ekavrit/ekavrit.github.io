@@ -1,4 +1,4 @@
-const CACHE="novexa-cache-v49";
+const CACHE="novexa-cache-v50";
 const ASSETS=["./","./index.html","./calculator-tool.html","./styles.css","./redesign.css","./redesign.js","./more-upgrades.js","./more-upgrades.css","./taskora-screens.js","./taskora-screens.css","./watch-redesign.js","./watch-redesign.css","./theme-system.js","./theme-system.css","./alarm-native-loader.js","./app.js","./cloud-auth.js","./firebase-config.js","./manifest.webmanifest","./icon.svg","./assets/notes/class10-maths-slides.json","./assets/notes/class10-maths-premium-slide-deck.html"];
 
 self.addEventListener("install",event=>{
