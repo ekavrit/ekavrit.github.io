@@ -98,6 +98,7 @@ export default {
     } catch (error) {
       return jsonResponse({ error: "Please send a valid chat message." }, 400, origin);
     }
+    if (!payload || typeof payload !== "object") return jsonResponse({ error: "Please send a valid chat message." }, 400, origin);
     const messages = Array.isArray(payload.messages) ? payload.messages.slice(-10) : [];
     const last = messages[messages.length - 1];
     if (!last || last.role !== "user" || typeof last.text !== "string" || !last.text.trim()) {
