@@ -9,10 +9,10 @@
   "theme_color": "#08245f",
   "icons": [
     {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "New Project [5DCD463].png",
+      "sizes": "720x720",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
