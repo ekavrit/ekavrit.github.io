@@ -89,6 +89,9 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
+      - name: Install Pillow for Android icon generation
+        run: python3 -m pip install Pillow
+
       - name: Apply official EKAVRIT Android launcher icon
         run: |
           python3 - <<'PY'
