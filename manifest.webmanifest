@@ -1,7 +1,7 @@
 {
-  "name": "Novexa — Student Productivity",
-  "short_name": "Novexa",
-  "description": "A student workspace for study planning, tasks, notes, alarms and focus.",
+  "name": "EKAVRIT — Student Productivity",
+  "short_name": "EKAVRIT",
+  "description": "Everything. In One Flow. A workspace for planning, notes, and focus.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
