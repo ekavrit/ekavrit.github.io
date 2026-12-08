@@ -214,7 +214,15 @@
       setGate(false);
       return;
     }
-    if (!currentChatId) await loadLatestChat();
+    if (!currentChatId) {
+      try {
+        await loadLatestChat();
+      } catch (error) {
+        console.error("Ananya chat could not prepare history:", error);
+        showToast("Chat is not ready. Check your internet and try again.");
+        return;
+      }
+    }
     if (clean.length > 1000) {
       showToast("Please keep each question under 1,000 characters.");
       return;
@@ -224,7 +232,9 @@
       return;
     }
     if (!AI_WORKER_URL || AI_WORKER_URL.includes("YOUR-WORKER-NAME")) {
-      showToast("Eka is not connected yet. Finish the Cloudflare setup first.");
+      showTyping(false);
+      showToast("AI is not connected yet. Add your Cloudflare Worker URL to enable sending.");
+      addBubble("assistant", "I am ready to help! My AI connection is not set up yet. Please connect the Cloudflare Worker URL first.");
       return;
     }
 
