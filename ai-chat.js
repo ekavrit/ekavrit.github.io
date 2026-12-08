@@ -118,7 +118,7 @@
       currentUser = window.taskoraCloud && window.taskoraCloud.getUser();
       if (!currentChatId) loadLatestChat().catch(error => {
         console.error("Eka chat history could not load:", error);
-        showToast("Chat history could not load. Please check your connection.");
+        showToast("Previous chats could not load. You can still start a new chat.");
       });
       showPrivacyIfNeeded();
       setupMicrophone();
@@ -215,13 +215,9 @@
       return;
     }
     if (!currentChatId) {
-      try {
-        await loadLatestChat();
-      } catch (error) {
-        console.error("Ananya chat could not prepare history:", error);
-        showToast("Chat is not ready. Check your internet and try again.");
-        return;
-      }
+      currentChatId = createChatId();
+      currentMessages = [];
+      renderMessages();
     }
     if (clean.length > 1000) {
       showToast("Please keep each question under 1,000 characters.");
