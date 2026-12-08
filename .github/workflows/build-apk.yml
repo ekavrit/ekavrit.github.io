@@ -82,6 +82,7 @@ jobs:
           mkdir -p www/songs
           if [ -d songs ]; then cp -Rv songs/. www/songs/; fi
           npx esbuild native-auth.js --bundle --format=esm --outfile=www/native-auth.bundle.js
+          npx esbuild ai-speech.js --bundle --format=esm --outfile=www/ai-speech.bundle.js
           npx esbuild taskora-navigation.js --bundle --format=iife --outfile=www/taskora-navigation.bundle.js
           npx esbuild alarm-native.js --bundle --format=iife --outfile=www/alarm-native.bundle.js
           npx esbuild app-check.js --bundle --format=esm --outfile=www/app-check.bundle.js
