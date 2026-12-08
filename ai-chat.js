@@ -214,6 +214,7 @@
       setGate(false);
       return;
     }
+    if (!currentChatId) await loadLatestChat();
     if (clean.length > 1000) {
       showToast("Please keep each question under 1,000 characters.");
       return;
