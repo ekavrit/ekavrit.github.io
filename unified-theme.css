@@ -172,3 +172,17 @@ input::placeholder,textarea::placeholder{color:var(--text-muted)!important;opaci
 .community-confirm-cancel{background:var(--tint-soft)!important;color:var(--accent-primary)!important}
 .feature-card[aria-disabled="true"]{cursor:default;opacity:.82}
 .feature-card[aria-disabled="true"]:active{transform:none}
+
+/* Remaining shared shell, auth, social and status elements */
+.auth-gate{background:linear-gradient(145deg,var(--bg-page),var(--bg-page-end))!important;color:var(--text-primary)!important}
+.auth-card,.auth-form input,.google-btn{background:var(--surface)!important;color:var(--text-primary)!important;border-color:var(--border-subtle)!important}
+.auth-card h1,.auth-form label{color:var(--text-primary)!important}
+.google-btn{background:var(--tint-soft)!important}
+.install-btn:not([hidden]){background:var(--accent-primary)!important;color:var(--accent-contrast-text)!important;border-color:var(--accent-primary)!important}
+.upnext-card{background:linear-gradient(135deg,var(--tile-1),var(--tile-3))!important;color:var(--text-primary)!important;border:1px solid var(--border-subtle)}
+.upnext-card h2,.upnext-card p,.upnext-card small{color:var(--text-primary)!important}
+.social-instagram svg [stroke]:not([stroke="none"]),
+.social-instagram svg [fill]:not([fill="none"]){stroke:var(--accent-primary)!important;fill:var(--accent-primary)!important}
+.social-telegram svg circle{fill:var(--accent-primary)!important}
+.social-telegram svg path{fill:var(--accent-contrast-text)!important}
+.community-compose button:disabled{opacity:.55}
