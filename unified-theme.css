@@ -129,3 +129,46 @@ input::placeholder,textarea::placeholder{color:var(--text-muted)!important;opaci
 @media(prefers-reduced-motion:no-preference){
   button,input,textarea,select,.feature-card,.more-tile,.bottom-nav,.surface-card{transition:background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease}
 }
+
+/* Secondary screens, generated panels, and detailed controls */
+.subject-card,.formula-chapter,.formula-line,.formula-viewer,.formula-viewer-head,
+.game-wrap,.game-status,.game-cell,.game-board button,.song-row,
+.alarm-permission-panel,.your-alarms,.your-alarm-row,.watch-alarm-card,
+.watch-modal,.completion-modal,.ringing-modal,.alarm-editor-modal,
+.alarm-modal-header,.alarm-modal-body,.alarm-modal-footer,
+.watch-modal-actions,.watch-repeat-days,.alarm-tune-row,
+.watch-alarm-menu,.alarm-tune-list,.watch-alarm-main,.watch-empty,
+.lap-card,.next-alarm,.timer-progress,.watch-modal-backdrop{
+  background:var(--surface)!important;color:var(--text-primary)!important;
+  border-color:var(--border-subtle)!important
+}
+.formula-line,.formula-chapter,.subject-card,.game-cell,.song-row,
+.alarm-tune-row,.watch-alarm-card,.your-alarm-row{box-shadow:var(--shadow-card)!important}
+.formula-chapter,.subject-card,.formula-line,.game-status,.watch-empty,
+.your-alarm-details,.your-alarm-time,.watch-alarm-time,.watch-alarm-label,
+.alarm-form-label,.alarm-repeat-label,.community-username,
+.community-message-text,.community-status,.songfy-title,.songfy-artist,
+.formula-viewer-head{color:var(--text-primary)!important}
+.game-board button,.game-cell{background:var(--tint-soft)!important;color:var(--accent-primary)!important}
+.game-board button:disabled{opacity:.75}
+.song-row,.songfy-row{background:var(--surface)!important;color:var(--text-primary)!important}
+.songfy-play,.song-toggle,.alarm-tune-preview,.alarm-fab{
+  background:var(--accent-primary)!important;color:var(--accent-contrast-text)!important
+}
+.notes-toolbar,.note-card,.note-new-card,.note-editor,.notes-search{
+  background:var(--surface)!important;color:var(--text-primary)!important;border-color:var(--border-subtle)!important
+}
+.note-card-top,.note-actions{color:var(--text-secondary)!important}
+.note-actions button,.notes-toolbar button{background:var(--tint-soft)!important;color:var(--accent-primary)!important}
+.watch-modal-backdrop{background:var(--overlay)!important}
+.watch-modal-close,.formula-viewer-close{color:var(--text-primary)!important}
+.timer-progress,.songfy-progress,.songfy-seek,.watch-progress{background:var(--tint-soft)!important}
+.timer-progress>span,.songfy-progress>span,.watch-progress>span{background:var(--accent-primary)!important}
+.community-message-head,.community-status{color:var(--text-secondary)!important}
+.community-delete-btn{background:var(--danger-soft)!important;color:var(--danger)!important}
+.community-confirm-backdrop{background:var(--overlay)!important}
+.community-confirm-card{background:var(--surface)!important;color:var(--text-primary)!important}
+.community-confirm-yes{background:var(--accent-primary)!important;color:var(--accent-contrast-text)!important}
+.community-confirm-cancel{background:var(--tint-soft)!important;color:var(--accent-primary)!important}
+.feature-card[aria-disabled="true"]{cursor:default;opacity:.82}
+.feature-card[aria-disabled="true"]:active{transform:none}
