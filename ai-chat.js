@@ -1,0 +1,426 @@
+(() => {
+  "use strict";
+
+  const AI_WORKER_URL = "https://YOUR-WORKER-NAME.YOUR-SUBDOMAIN.workers.dev";
+  const PRIVACY_KEY = "ekavrit-ai-privacy-v1";
+  const $ = id => document.getElementById(id);
+  const view = $("aiAgentView");
+  const tile = document.querySelector('[data-ai-agent-tile]');
+  if (!view) return;
+
+  const gate = $("aiLoginGate");
+  const chat = $("aiChatArea");
+  const messagesBox = $("aiMessages");
+  const form = $("aiComposer");
+  const input = $("aiInput");
+  const sendButton = $("aiSend");
+  const micButton = $("aiMic");
+  const typing = $("aiTyping");
+  const privacy = $("aiPrivacyNotice");
+  const historySelect = $("aiHistorySelect");
+
+  let currentChatId = "";
+  let currentMessages = [];
+  let currentUser = null;
+  let nativeSpeech = null;
+  let sending = false;
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, character => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[character]);
+  }
+
+  function inlineFormat(value) {
+    let text = escapeHtml(value);
+    text = text.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    text = text.replace(/\$(.+?)\$/g, '<code class="ai-math">$1</code>');
+    text = text.replace(/\\\((.+?)\\\)/g, '<code class="ai-math">$1</code>');
+    return text;
+  }
+
+  function formatReply(value) {
+    const lines = String(value || "").split(/\r?\n/);
+    const output = [];
+    let inList = false;
+    lines.forEach(line => {
+      const trimmed = line.trim();
+      const match = trimmed.match(/^[-*]\s+(.+)$/);
+      if (match) {
+        if (!inList) {
+          output.push("<ul>");
+          inList = true;
+        }
+        output.push("<li>" + inlineFormat(match[1]) + "</li>");
+      } else {
+        if (inList) {
+          output.push("</ul>");
+          inList = false;
+        }
+        if (trimmed) output.push("<p>" + inlineFormat(trimmed) + "</p>");
+      }
+    });
+    if (inList) output.push("</ul>");
+    return output.join("");
+  }
+
+  function showToast(message) {
+    const toast = $("toast");
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add("show");
+    window.setTimeout(() => toast.classList.remove("show"), 2600);
+  }
+
+  function userName() {
+    const user = window.taskoraCloud && window.taskoraCloud.getUser();
+    return (user && (user.displayName || (user.email || "").split("@")[0])) || "there";
+  }
+
+  function greeting() {
+    return "Hi " + userName() + "! What would you like to learn today?";
+  }
+
+  function appLanguage() {
+    const selected = $("profileLanguage") && $("profileLanguage").value;
+    return selected || localStorage.getItem("taskora-language") || "hi";
+  }
+
+  function voiceLanguage() {
+    const language = appLanguage();
+    return language === "ur" ? "ur-PK" : language === "en" ? "en-IN" : "hi-IN";
+  }
+
+  function addBubble(role, text) {
+    const bubble = document.createElement("article");
+    bubble.className = "ai-message ai-message-" + role;
+    const label = document.createElement("span");
+    label.className = "ai-message-label";
+    label.textContent = role === "user" ? "You" : "Eka";
+    const body = document.createElement("div");
+    body.className = "ai-message-body";
+    body.innerHTML = formatReply(text);
+    bubble.append(label, body);
+    messagesBox.append(bubble);
+    messagesBox.scrollTop = messagesBox.scrollHeight;
+  }
+
+  function renderMessages() {
+    messagesBox.innerHTML = "";
+    addBubble("assistant", greeting());
+    currentMessages.forEach(message => addBubble(message.role === "user" ? "user" : "assistant", message.text));
+  }
+
+  function setGate(signedIn) {
+    gate.hidden = !!signedIn;
+    chat.hidden = !signedIn;
+    if (signedIn) {
+      currentUser = window.taskoraCloud && window.taskoraCloud.getUser();
+      if (!currentChatId) loadLatestChat().catch(error => {
+        console.error("Eka chat history could not load:", error);
+        showToast("Chat history could not load. Please check your connection.");
+      });
+      showPrivacyIfNeeded();
+      setupMicrophone();
+    } else {
+      currentUser = null;
+      currentChatId = "";
+      currentMessages = [];
+      messagesBox.innerHTML = "";
+      micButton.hidden = true;
+    }
+  }
+
+  function showPrivacyIfNeeded() {
+    let accepted = false;
+    try {
+      accepted = localStorage.getItem(PRIVACY_KEY) === "accepted";
+    } catch (error) {
+      console.warn("Privacy preference storage is unavailable:", error);
+    }
+    privacy.hidden = accepted;
+  }
+
+  function createChatId() {
+    return window.crypto && window.crypto.randomUUID
+      ? window.crypto.randomUUID()
+      : "chat-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
+  }
+
+  async function loadLatestChat() {
+    const api = window.taskoraCloud;
+    if (!api || !api.getUser()) return;
+    const chats = await api.getAiChats();
+    historySelect.innerHTML = '<option value="">Recent chats</option>';
+    chats.forEach(item => {
+      const option = document.createElement("option");
+      option.value = item.id;
+      option.textContent = String(item.title || "Study chat").slice(0, 60);
+      historySelect.append(option);
+    });
+    if (chats.length) {
+      currentChatId = chats[0].id;
+      currentMessages = Array.isArray(chats[0].messages) ? chats[0].messages : [];
+      historySelect.value = currentChatId;
+    } else {
+      currentChatId = createChatId();
+      currentMessages = [];
+    }
+    renderMessages();
+  }
+
+  async function openSavedChat(id) {
+    if (!id) return;
+    const chats = await window.taskoraCloud.getAiChats();
+    const saved = chats.find(item => item.id === id);
+    if (!saved) return;
+    currentChatId = saved.id;
+    currentMessages = Array.isArray(saved.messages) ? saved.messages : [];
+    renderMessages();
+  }
+
+  async function saveCurrentChat() {
+    const api = window.taskoraCloud;
+    if (!api || !api.getUser()) throw new Error("Please log in to save your chat.");
+    const firstQuestion = currentMessages.find(item => item.role === "user");
+    const title = firstQuestion ? String(firstQuestion.text).slice(0, 60) : "New study chat";
+    await api.saveAiChat(currentChatId, title, currentMessages);
+    await refreshHistoryList();
+  }
+
+  async function refreshHistoryList() {
+    const chats = await window.taskoraCloud.getAiChats();
+    const selected = currentChatId;
+    historySelect.innerHTML = '<option value="">Recent chats</option>';
+    chats.forEach(item => {
+      const option = document.createElement("option");
+      option.value = item.id;
+      option.textContent = String(item.title || "Study chat").slice(0, 60);
+      historySelect.append(option);
+    });
+    historySelect.value = selected;
+  }
+
+  function showTyping(show) {
+    typing.hidden = !show;
+    if (show) messagesBox.scrollTop = messagesBox.scrollHeight;
+  }
+
+  async function sendMessage(text) {
+    const clean = String(text || "").trim();
+    if (!clean || sending) return;
+    const api = window.taskoraCloud;
+    if (!api || !api.getUser()) {
+      setGate(false);
+      return;
+    }
+    if (clean.length > 1000) {
+      showToast("Please keep each question under 1,000 characters.");
+      return;
+    }
+    if (localStorage.getItem(PRIVACY_KEY) !== "accepted") {
+      showPrivacyIfNeeded();
+      return;
+    }
+    if (!AI_WORKER_URL || AI_WORKER_URL.includes("YOUR-WORKER-NAME")) {
+      showToast("Eka is not connected yet. Finish the Cloudflare setup first.");
+      return;
+    }
+
+    sending = true;
+    sendButton.disabled = true;
+    input.disabled = true;
+    const userMessage = { role: "user", text: clean, createdAt: Date.now() };
+    currentMessages.push(userMessage);
+    addBubble("user", clean);
+    input.value = "";
+    showTyping(true);
+
+    try {
+      await saveCurrentChat();
+      const token = await api.getIdToken();
+      const response = await fetch(AI_WORKER_URL, {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + token,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          messages: currentMessages.slice(-10).map(item => ({
+            role: item.role,
+            text: item.text
+          })),
+          appLanguage: appLanguage()
+        })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const error = new Error(data.error || "Eka is resting, please try again in a bit.");
+        error.code = data.code || "";
+        throw error;
+      }
+      const reply = String(data.reply || "").trim();
+      if (!reply) throw new Error("Eka could not prepare an answer. Please try again.");
+      currentMessages.push({ role: "assistant", text: reply, createdAt: Date.now() });
+      showTyping(false);
+      addBubble("assistant", reply);
+      await saveCurrentChat();
+    } catch (error) {
+      showTyping(false);
+      const message = error.code === "DAILY_LIMIT"
+        ? "You have reached today's 30-message limit. Come back tomorrow and Eka will be ready to help."
+        : (error.message || "Eka is resting, please try again in a bit.");
+      addBubble("assistant", message);
+      if (error.code !== "DAILY_LIMIT") console.error("Eka request failed:", error);
+      try {
+        currentMessages.push({ role: "assistant", text: message, createdAt: Date.now() });
+        await saveCurrentChat();
+      } catch (saveError) {
+        console.warn("Eka error message could not be saved:", saveError);
+      }
+    } finally {
+      sending = false;
+      sendButton.disabled = false;
+      input.disabled = false;
+      input.focus();
+    }
+  }
+
+  async function setupMicrophone() {
+    micButton.hidden = true;
+    const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+    if (isNative) {
+      try {
+        const module = await import("./ai-speech.bundle.js");
+        nativeSpeech = module.SpeechRecognition;
+        const result = await nativeSpeech.available();
+        micButton.hidden = !result.available;
+      } catch (error) {
+        console.info("Native speech recognition is unavailable:", error);
+        micButton.hidden = true;
+      }
+      return;
+    }
+    const BrowserSpeech = window.SpeechRecognition || window.webkitSpeechRecognition;
+    micButton.hidden = !BrowserSpeech;
+  }
+
+  async function startMicrophone() {
+    const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+    if (isNative) {
+      try {
+        if (!nativeSpeech) {
+          const module = await import("./ai-speech.bundle.js");
+          nativeSpeech = module.SpeechRecognition;
+        }
+        const permission = await nativeSpeech.requestPermissions();
+        if (permission.speechRecognition !== "granted") {
+          showToast("Please allow microphone permission to use voice input.");
+          return;
+        }
+        const result = await nativeSpeech.start({
+          language: voiceLanguage(),
+          maxResults: 1,
+          popup: true,
+          partialResults: false
+        });
+        const spoken = result && result.matches && result.matches[0];
+        if (spoken) {
+          input.value = (input.value ? input.value + " " : "") + spoken;
+          input.focus();
+        }
+      } catch (error) {
+        console.error("Native voice input failed:", error);
+        showToast("Voice input is not available right now.");
+      }
+      return;
+    }
+
+    const BrowserSpeech = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!BrowserSpeech) {
+      micButton.hidden = true;
+      return;
+    }
+    const recognition = new BrowserSpeech();
+    recognition.lang = voiceLanguage();
+    recognition.maxAlternatives = 1;
+    recognition.interimResults = false;
+    recognition.onresult = event => {
+      const spoken = event.results && event.results[0] && event.results[0][0] && event.results[0][0].transcript;
+      if (spoken) input.value = (input.value ? input.value + " " : "") + spoken;
+      input.focus();
+    };
+    recognition.onerror = () => showToast("Voice input could not hear you. Please try again.");
+    recognition.start();
+  }
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    sendMessage(input.value);
+  });
+  micButton.addEventListener("click", startMicrophone);
+  $("aiNewChat").addEventListener("click", () => {
+    currentChatId = createChatId();
+    currentMessages = [];
+    historySelect.value = "";
+    renderMessages();
+    input.focus();
+  });
+  $("aiClearHistory").addEventListener("click", async () => {
+    if (!window.taskoraCloud || !window.taskoraCloud.getUser()) return;
+    if (!window.confirm("Clear all your Eka chat history? This cannot be undone.")) return;
+    try {
+      await window.taskoraCloud.clearAiChats();
+      currentChatId = createChatId();
+      currentMessages = [];
+      await refreshHistoryList();
+      renderMessages();
+      showToast("Your chat history has been cleared.");
+    } catch (error) {
+      showToast("Chat history could not be cleared. Please try again.");
+    }
+  });
+  historySelect.addEventListener("change", event => {
+    openSavedChat(event.target.value).catch(error => {
+      console.error("Saved Eka chat could not open:", error);
+      showToast("This chat could not be opened.");
+    });
+  });
+  document.querySelectorAll("[data-ai-prompt]").forEach(button => {
+    button.addEventListener("click", () => {
+      const prompt = button.dataset.aiPrompt || "";
+      input.value = input.value ? prompt + ": " + input.value : prompt + ": ";
+      input.focus();
+    });
+  });
+  $("aiPrivacyAccept").addEventListener("click", () => {
+    try {
+      localStorage.setItem(PRIVACY_KEY, "accepted");
+    } catch (error) {
+      console.warn("Privacy preference could not be saved:", error);
+    }
+    privacy.hidden = true;
+    input.focus();
+  });
+  $("aiLoginButton").addEventListener("click", () => window.dispatchEvent(new Event("taskora-open-login")));
+  $("aiBackButton").addEventListener("click", () => {
+    if (history.state && history.state.taskoraView === "aiAgentView") history.back();
+    else {
+      document.querySelectorAll(".view").forEach(item => item.classList.toggle("active", item.id === "dashboardView"));
+    }
+  });
+  if (tile) tile.addEventListener("click", () => setGate(!!(window.taskoraCloud && window.taskoraCloud.getUser())));
+  window.addEventListener("taskora-auth-state", event => {
+    if (view.classList.contains("active")) setGate(!!event.detail && !!event.detail.signedIn);
+  });
+  window.addEventListener("taskora-cloud-loaded", () => {
+    if (view.classList.contains("active") && window.taskoraCloud && window.taskoraCloud.getUser()) {
+      setGate(true);
+    }
+  });
+  window.addEventListener("taskora-theme-changed", () => {
+    view.style.colorScheme = getComputedStyle(document.documentElement).colorScheme;
+  });
+
+  setGate(!!(window.taskoraCloud && window.taskoraCloud.getUser()));
+})();
