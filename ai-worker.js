@@ -115,6 +115,7 @@ export default {
       if (!text || text.length > 1000) continue;
       contents.push({ role: item.role === "assistant" ? "model" : "user", parts: [{ text: text }] });
     }
+    while (contents.length && contents[0].role !== "user") contents.shift();
     if (!contents.length || contents[contents.length - 1].role !== "user") {
       return jsonResponse({ error: "Please send a valid question." }, 400, origin);
     }
