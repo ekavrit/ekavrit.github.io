@@ -238,46 +238,60 @@
     showTyping(true);
 
     try {
-      await saveCurrentChat();
       const token = await api.getIdToken();
-      const response = await fetch(AI_WORKER_URL, {
-        method: "POST",
-        headers: {
-          "Authorization": "Bearer " + token,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          messages: currentMessages.slice(-10).map(item => ({
-            role: item.role,
-            text: item.text
-          })),
-          appLanguage: appLanguage()
-        })
-      });
+      const controller = new AbortController();
+      const requestTimeout = window.setTimeout(() => controller.abort(), 30000);
+      let response;
+      try {
+        response = await fetch(AI_WORKER_URL, {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + token,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            messages: currentMessages.slice(-10).map(item => ({
+              role: item.role,
+              text: item.text
+            })),
+            appLanguage: appLanguage()
+          }),
+          signal: controller.signal
+        });
+      } finally {
+        window.clearTimeout(requestTimeout);
+      }
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        const error = new Error(data.error || "Eka is resting, please try again in a bit.");
+        const error = new Error(data.error || "Ananya could not connect. Please try again.");
         error.code = data.code || "";
         throw error;
       }
       const reply = String(data.reply || "").trim();
-      if (!reply) throw new Error("Eka could not prepare an answer. Please try again.");
+      if (!reply) throw new Error("Ananya could not prepare an answer. Please try again.");
       currentMessages.push({ role: "assistant", text: reply, createdAt: Date.now() });
       showTyping(false);
       addBubble("assistant", reply);
-      await saveCurrentChat();
+      try {
+        await saveCurrentChat();
+      } catch (saveError) {
+        console.warn("Ananya answered, but chat history could not be saved:", saveError);
+        showToast("Answer received. Chat history could not sync; check your connection.");
+      }
     } catch (error) {
       showTyping(false);
-      const message = error.code === "DAILY_LIMIT"
-        ? "You have reached today's 30-message limit. Come back tomorrow and Eka will be ready to help."
-        : (error.message || "Eka is resting, please try again in a bit.");
+      const message = error.name === "AbortError"
+        ? "Ananya is taking longer than usual. Please try sending your question again."
+        : error.code === "DAILY_LIMIT"
+          ? "You have reached today's 30-message limit. Come back tomorrow and Ananya will be ready to help."
+          : (error.message || "Ananya is resting, please try again in a bit.");
       addBubble("assistant", message);
-      if (error.code !== "DAILY_LIMIT") console.error("Eka request failed:", error);
+      if (error.code !== "DAILY_LIMIT") console.error("Ananya request failed:", error);
       try {
         currentMessages.push({ role: "assistant", text: message, createdAt: Date.now() });
         await saveCurrentChat();
       } catch (saveError) {
-        console.warn("Eka error message could not be saved:", saveError);
+        console.warn("Ananya error message could not be saved:", saveError);
       }
     } finally {
       sending = false;
