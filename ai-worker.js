@@ -149,7 +149,7 @@ export default {
           },
           contents: contents,
           generationConfig: {
-            temperature: 0.65,
+            thinkingConfig: { thinkingLevel: "LOW" },
             maxOutputTokens: 700
           }
         })
