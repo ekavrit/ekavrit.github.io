@@ -88,6 +88,7 @@ The app uses the Capacitor 6 speech-recognition plugin in the APK and the browse
 - Each new user message is limited to 1,000 characters.
 - The daily limit is 30 messages per Firebase account, using the UTC calendar day.
 - The first-chat privacy notice is remembered on the device where it was accepted.
+- Google states that Gemini API data on the free tier may be used to improve its products. Review Google's current data-use terms before launching to students, and never encourage students to share personal information.
 - The Worker allows only https://ekavrit.github.io, capacitor://localhost, https://localhost, and http://localhost origins.
 - Gemini free-tier availability, model names, and request quotas can change. Review Google's current pricing and limits.
 
