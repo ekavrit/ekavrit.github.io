@@ -56,7 +56,7 @@ The Worker defaults to this model if the variable is not set.
 1. Open ai-chat.js in the GitHub repository.
 2. Find the line beginning const AI_WORKER_URL =.
 3. Replace the example URL with your actual Worker URL from step 2. Keep the quotation marks.
-4. Save the file to the main branch.
+4. Save the file to the main branch. If you prefer not to edit code on your phone, send the Worker URL to the assistant and ask it to update this one line for you.
 
 Example format only:
 const AI_WORKER_URL = "https://ekavrit-eka.YOUR-SUBDOMAIN.workers.dev";
