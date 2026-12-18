@@ -1,7 +1,6 @@
 (() => {
   "use strict";
 
-  const AI_WORKER_URL = "https://YOUR-WORKER-NAME.YOUR-SUBDOMAIN.workers.dev";
   const PRIVACY_KEY = "ekavrit-ai-privacy-v1";
   const $ = id => document.getElementById(id);
   const view = $("aiAgentView");
@@ -227,13 +226,6 @@
       showPrivacyIfNeeded();
       return;
     }
-    if (!AI_WORKER_URL || AI_WORKER_URL.includes("YOUR-WORKER-NAME")) {
-      showTyping(false);
-      showToast("AI is not connected yet. Add your Cloudflare Worker URL to enable sending.");
-      addBubble("assistant", "I am ready to help! My AI connection is not set up yet. Please connect the Cloudflare Worker URL first.");
-      return;
-    }
-
     sending = true;
     sendButton.disabled = true;
     input.disabled = true;
@@ -244,36 +236,7 @@
     showTyping(true);
 
     try {
-      const token = await api.getIdToken();
-      const controller = new AbortController();
-      const requestTimeout = window.setTimeout(() => controller.abort(), 30000);
-      let response;
-      try {
-        response = await fetch(AI_WORKER_URL, {
-          method: "POST",
-          headers: {
-            "Authorization": "Bearer " + token,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            messages: currentMessages.slice(-10).map(item => ({
-              role: item.role,
-              text: item.text
-            })),
-            appLanguage: appLanguage()
-          }),
-          signal: controller.signal
-        });
-      } finally {
-        window.clearTimeout(requestTimeout);
-      }
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        const error = new Error(data.error || "Ananya could not connect. Please try again.");
-        error.code = data.code || "";
-        throw error;
-      }
-      const reply = String(data.reply || "").trim();
+      const reply = String(await api.askAI(currentMessages.slice(0, -1), clean, appLanguage()) || "").trim();
       if (!reply) throw new Error("Ananya could not prepare an answer. Please try again.");
       currentMessages.push({ role: "assistant", text: reply, createdAt: Date.now() });
       showTyping(false);
