@@ -95,7 +95,7 @@
     bubble.className = "ai-message ai-message-" + role;
     const label = document.createElement("span");
     label.className = "ai-message-label";
-    label.textContent = role === "user" ? "You" : "Ananya";
+    label.textContent = role === "user" ? "You" : "Anu";
     const body = document.createElement("div");
     body.className = "ai-message-body";
     body.innerHTML = formatReply(text);
@@ -377,6 +377,17 @@
       input.focus();
     });
   });
+  const anuThemeSelect = $("anuThemeSelect");
+  if (anuThemeSelect) {
+    const savedAnuTheme = localStorage.getItem("ekavrit-anu-theme") || "pastel";
+    anuThemeSelect.value = savedAnuTheme;
+    view.dataset.anuTheme = savedAnuTheme;
+    anuThemeSelect.addEventListener("change", () => {
+      view.dataset.anuTheme = anuThemeSelect.value;
+      localStorage.setItem("ekavrit-anu-theme", anuThemeSelect.value);
+    });
+  }
+
   $("aiPrivacyAccept").addEventListener("click", () => {
     try {
       localStorage.setItem(PRIVACY_KEY, "accepted");
