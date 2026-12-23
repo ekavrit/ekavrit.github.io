@@ -19,7 +19,7 @@
     <main class="anu-main">
       <header class="anu-topbar">
         <button id="anuMenuBtn" class="anu-menu-btn" type="button" aria-label="Open chat history">☰</button><button id="aiBackButton" class="anu-back" type="button" aria-label="Back to Home">← <span>Home</span></button>
-        <div class="anu-top-title"><span class="anu-avatar">✦</span><span><strong>Anu</strong><small>Gemini AI · EKAVRIT Study Assistant</small></span></div>
+        <div class="anu-top-title"><span><strong>Anu</strong><small>Gemini AI · EKAVRIT Study Assistant</small></span></div>
         <div class="anu-top-actions">
           <label class="ai-visually-hidden" for="anuThemeSelect">Choose chat theme</label>
           <select id="anuThemeSelect" class="anu-theme-select" aria-label="Choose theme"><option value="pastel">Pastel</option><option value="dusty-rose">Dusty Rose</option><option value="arctic-ice">Arctic Ice</option><option value="midnight-slate">Midnight</option></select>
@@ -30,12 +30,12 @@
       <div id="aiChatArea" class="anu-chat-area" hidden>
         <div class="anu-chat-scroll" id="anuChatScroll">
           <section class="anu-welcome" id="anuWelcome">
-            <div class="anu-welcome-icon">✦</div><p class="anu-eyebrow">YOUR PERSONAL STUDY COMPANION</p><h1>Hello, I'm Anu<span>.</span></h1><p class="anu-welcome-copy">What would you like to understand today?</p>
+            <div class="anu-welcome-icon">✦</div><h1>Hello, I'm Anu</h1><p class="anu-welcome-copy">Aaj kya padhna ya solve karna hai?</p>
             <div class="anu-prompt-grid">
-              <button type="button" data-ai-prompt="Explain this Maths concept with a simple example"> <span>∑</span><strong>Maths made simple</strong><small>Understand concepts step by step</small></button>
-              <button type="button" data-ai-prompt="Explain this formula, define each symbol and show an example"> <span>ƒ</span><strong>Formulas & concepts</strong><small>Break down difficult formulas</small></button>
-              <button type="button" data-ai-prompt="Explain this Physics topic with a real-life example"> <span>◉</span><strong>Physics quick help</strong><small>Learn with everyday examples</small></button>
-              <button type="button" data-ai-prompt="Make a short revision sheet for this topic"> <span>✎</span><strong>Quick revision</strong><small>Key points before your exam</small></button>
+              <button type="button" data-ai-prompt="Solve this quadratic equation step by step and show the working using clear mathematical notation"><span class="anu-prompt-icon">A̲</span><span class="anu-prompt-copy"><strong>Solve Maths with Symbols</strong><small>Quadratic equation step-by-step using LaTeX</small></span></button>
+              <button type="button" data-ai-prompt="Explain the calculus formula or identity I ask about, define each symbol and show a worked example"><span class="anu-prompt-icon">ƒ</span><span class="anu-prompt-copy"><strong>Calculus &amp; Formulas</strong><small>Integration, derivatives &amp; identities</small></span></button>
+              <button type="button" data-ai-prompt="Make a quick Physics formula sheet for my topic, including SI units, explained in Hinglish"><span class="anu-prompt-icon">ϟ</span><span class="anu-prompt-copy"><strong>Physics Quick Sheet</strong><small>Key formulas &amp; SI units in Hinglish</small></span></button>
+              <button type="button" data-ai-prompt="I want to ask a question from a photo. Please tell me how to share the question text here so you can solve it step by step"><span class="anu-prompt-icon">▧</span><span class="anu-prompt-copy"><strong>Upload Question Pic</strong><small>Photo bhejo, Anu step-by-step solve karegi</small></span></button>
             </div>
           </section>
           <div id="aiMessages" class="anu-messages" aria-live="polite" aria-relevant="additions text"></div>
