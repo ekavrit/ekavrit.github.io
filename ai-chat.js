@@ -95,7 +95,7 @@
     bubble.className = "ai-message ai-message-" + role;
     const label = document.createElement("span");
     label.className = "ai-message-label";
-    label.textContent = role === "user" ? "You" : "Eka";
+    label.textContent = role === "user" ? "You" : "Ananya";
     const body = document.createElement("div");
     body.className = "ai-message-body";
     body.innerHTML = formatReply(text);
@@ -116,7 +116,7 @@
     if (signedIn) {
       currentUser = window.taskoraCloud && window.taskoraCloud.getUser();
       if (!currentChatId) loadLatestChat().catch(error => {
-        console.error("Eka chat history could not load:", error);
+        console.error("Ananya chat history could not load:", error);
         showToast("Previous chats could not load. You can still start a new chat.");
       });
       showPrivacyIfNeeded();
@@ -352,7 +352,7 @@
   });
   $("aiClearHistory").addEventListener("click", async () => {
     if (!window.taskoraCloud || !window.taskoraCloud.getUser()) return;
-    if (!window.confirm("Clear all your Eka chat history? This cannot be undone.")) return;
+    if (!window.confirm("Clear all your Ananya chat history? This cannot be undone.")) return;
     try {
       await window.taskoraCloud.clearAiChats();
       currentChatId = createChatId();
@@ -366,7 +366,7 @@
   });
   historySelect.addEventListener("change", event => {
     openSavedChat(event.target.value).catch(error => {
-      console.error("Saved Eka chat could not open:", error);
+      console.error("Saved Ananya chat could not open:", error);
       showToast("This chat could not be opened.");
     });
   });
