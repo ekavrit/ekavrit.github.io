@@ -377,6 +377,20 @@
       input.focus();
     });
   });
+  const anuSidebar = $("anuSidebar");
+  const anuSidebarBackdrop = $("anuSidebarBackdrop");
+  const anuMenuBtn = $("anuMenuBtn");
+  const closeAnuSidebar = () => {
+    if (anuSidebar) anuSidebar.classList.remove("open");
+    if (anuSidebarBackdrop) anuSidebarBackdrop.classList.remove("open");
+  };
+  if (anuMenuBtn) anuMenuBtn.addEventListener("click", () => {
+    if (anuSidebar) anuSidebar.classList.add("open");
+    if (anuSidebarBackdrop) anuSidebarBackdrop.classList.add("open");
+  });
+  if (anuSidebarBackdrop) anuSidebarBackdrop.addEventListener("click", closeAnuSidebar);
+  if (historySelect) historySelect.addEventListener("change", closeAnuSidebar);
+
   const anuThemeSelect = $("anuThemeSelect");
   if (anuThemeSelect) {
     const savedAnuTheme = localStorage.getItem("ekavrit-anu-theme") || "pastel";
