@@ -21,6 +21,7 @@
         <button id="anuMenuBtn" class="anu-menu-btn" type="button" aria-label="Open chat history">☰</button><button id="aiBackButton" class="anu-back" type="button" aria-label="Back to Home">← <span>Home</span></button>
         <div class="anu-top-title"><span><strong>Anu</strong><small>Gemini AI · EKAVRIT Study Assistant</small></span></div>
         <div class="anu-top-actions">
+          <button id="anuHeaderNewChat" class="anu-header-new-chat" type="button" aria-label="New chat" title="New chat">↗</button>
           <label class="ai-visually-hidden" for="anuThemeSelect">Choose chat theme</label>
           <select id="anuThemeSelect" class="anu-theme-select" aria-label="Choose theme"><option value="pastel">Pastel</option><option value="dusty-rose">Dusty Rose</option><option value="arctic-ice">Arctic Ice</option><option value="midnight-slate">Midnight</option></select>
           <button id="aiClearHistory" class="anu-clear" type="button">Clear history</button>
@@ -43,7 +44,7 @@
         </div>
         <div class="anu-composer-wrap">
           <div class="anu-quick-prompts" aria-label="Quick prompts"><button type="button" data-ai-prompt="Explain simply">Explain simply</button><button type="button" data-ai-prompt="Solve step by step">Solve step by step</button><button type="button" data-ai-prompt="Quiz me">Quiz me</button></div>
-          <form id="aiComposer" class="anu-composer"><label class="ai-visually-hidden" for="aiInput">Ask Anu a question</label><textarea id="aiInput" rows="1" maxlength="1000" placeholder="Ask Anu anything about your studies…" aria-label="Ask Anu a question" required></textarea><button id="aiMic" class="ai-icon-btn anu-mic" type="button" aria-label="Voice input" title="Voice input" hidden>🎙</button><button id="aiSend" class="anu-send" type="submit" aria-label="Send message">↑</button></form>
+          <form id="aiComposer" class="anu-composer"><label class="ai-visually-hidden" for="aiInput">Ask Anu a question</label><textarea id="aiInput" rows="1" maxlength="1000" placeholder="Ask Anu anything or upload a question…" aria-label="Ask Anu a question" required></textarea><button id="aiPic" class="anu-pic" type="button" aria-label="Upload question picture" title="Photo question upload">▧ <span>Pic</span></button><button id="aiMic" class="ai-icon-btn anu-mic" type="button" aria-label="Voice input" title="Voice input" hidden>🎙</button><button id="aiSend" class="anu-send" type="submit" aria-label="Send message">↑</button></form>
           <p class="anu-footnote">Anu can make mistakes. Verify important answers with your textbook or teacher.</p>
         </div>
       </div>
