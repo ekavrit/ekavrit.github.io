@@ -8,7 +8,7 @@
 <section id="moreView" class="view"><div class="section-heading"><div><p class="eyebrow">A FEW EXTRA THINGS</p><h1>More</h1></div></div><div class="more-grid"><article class="surface-card"><h2>Watch</h2><p class="muted small">Stopwatch, timer and alarm</p><div class="watch-tabs"><button data-watch="stopwatch" class="active">Stopwatch</button><button data-watch="timer">Timer</button></div><div id="watchDisplay" class="watch-display">00:00.0</div><div id="timerInputs" class="two-fields" hidden><label>Minutes<input id="timerMinutes" type="number" min="1" max="999" value="5"></label><label>Seconds<input id="timerSeconds" type="number" min="0" max="59" value="0"></label></div><div id="alarmInputs" hidden><label>Alarm time<input id="alarmTime" type="time"></label></div><div class="watch-actions"><button id="watchStart" class="primary-btn">Start</button><button id="watchReset" class="text-btn">Reset</button></div><p id="watchStatus" class="muted small"></p></article><article class="surface-card"><h2>Motivation Quotes</h2><p id="quoteText" class="quote-text">Small steps every day add up to big change.</p><div class="quote-actions"><button id="nextQuote" class="primary-btn">Next quote</button><button id="saveQuote" class="text-btn">♡ Save</button></div><div id="savedQuotes" class="muted small"></div></article><article class="surface-card song-card"></article></div></section>
 <section id="aiAgentView" class="view ai-chat-view anu-redesign" data-anu-theme="pastel">
   <div class="anu-layout">
-    <aside class="anu-sidebar" aria-label="Anu chat history">
+    <div class="anu-sidebar-backdrop" id="anuSidebarBackdrop"></div><aside class="anu-sidebar" id="anuSidebar" aria-label="Anu chat history">
       <div class="anu-side-brand"><span class="anu-brand-mark">✦</span><span>EKAVRIT <small>STUDY SPACE</small></span></div>
       <button id="aiNewChat" class="anu-new-chat" type="button"><span>＋</span> New chat</button>
       <div class="anu-history-title">RECENT CHATS</div>
@@ -18,7 +18,7 @@
     </aside>
     <main class="anu-main">
       <header class="anu-topbar">
-        <button id="aiBackButton" class="anu-back" type="button" aria-label="Back to Home">← <span>Home</span></button>
+        <button id="anuMenuBtn" class="anu-menu-btn" type="button" aria-label="Open chat history">☰</button><button id="aiBackButton" class="anu-back" type="button" aria-label="Back to Home">← <span>Home</span></button>
         <div class="anu-top-title"><span class="anu-avatar">✦</span><span><strong>Anu</strong><small>Gemini AI · EKAVRIT Study Assistant</small></span></div>
         <div class="anu-top-actions">
           <label class="ai-visually-hidden" for="anuThemeSelect">Choose chat theme</label>
