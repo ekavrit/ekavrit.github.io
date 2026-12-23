@@ -391,6 +391,11 @@
   if (anuSidebarBackdrop) anuSidebarBackdrop.addEventListener("click", closeAnuSidebar);
   if (historySelect) historySelect.addEventListener("change", closeAnuSidebar);
 
+  const headerNewChat = $("anuHeaderNewChat");
+  if (headerNewChat) headerNewChat.addEventListener("click", () => $("aiNewChat").click());
+  const picButton = $("aiPic");
+  if (picButton) picButton.addEventListener("click", () => showToast("Photo question solving is not connected yet. You can type the question for now."));
+
   const anuThemeSelect = $("anuThemeSelect");
   if (anuThemeSelect) {
     const savedAnuTheme = localStorage.getItem("ekavrit-anu-theme") || "pastel";
