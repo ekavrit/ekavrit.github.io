@@ -18,6 +18,7 @@ on:
       - 'alarm-native.js'
       - 'scripts/**'
       - 'songs/**'
+      - 'assets/notes/**'
       - 'google-services.json'
       - '.github/workflows/build-apk.yml'
 
@@ -81,6 +82,8 @@ jobs:
           cp -v *.html *.js *.css *.webmanifest *.svg *.png www/
           mkdir -p www/songs
           if [ -d songs ]; then cp -Rv songs/. www/songs/; fi
+          mkdir -p www/assets/notes
+          if [ -d assets/notes ]; then cp -Rv assets/notes/. www/assets/notes/; fi
           npx esbuild native-auth.js --bundle --format=esm --outfile=www/native-auth.bundle.js
           npx esbuild ai-speech.js --bundle --format=esm --outfile=www/ai-speech.bundle.js
           npx esbuild taskora-navigation.js --bundle --format=iife --outfile=www/taskora-navigation.bundle.js

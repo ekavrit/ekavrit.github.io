@@ -1,6 +1,6 @@
 (()=>{"use strict";
 const CURRENT_VERSION="1.5.0";
-const CONFIG_URL="https://raw.githubusercontent.com/himanshukd1236/taskora/main/latest-version.json";
+const CONFIG_URL="https://raw.githubusercontent.com/ekavrit/ekavrit.github.io/main/latest-version.json";
 const CACHE_KEY="novexa_minimum_required_version";
 function versionParts(value){return String(value||"0").split(".").map(x=>parseInt(x,10)||0)}
 function isOlder(current,minimum){const a=versionParts(current),b=versionParts(minimum);for(let i=0;i<Math.max(a.length,b.length);i++){if((a[i]||0)<(b[i]||0))return true;if((a[i]||0)>(b[i]||0))return false}return false}
@@ -16,7 +16,7 @@ function showUpdate(config){
  const note=document.createElement("small");note.textContent="After installing the update, open Novexa again.";note.style.cssText="display:block;margin-top:18px;color:#b9c1dd";
  card.append(title,message,link,note);overlay.append(card);document.body.append(overlay);
 }
-function enforce(config){if(config&&/^\\d+\\.\\d+\\.\\d+$/.test(String(config.minimumVersion||""))&&isOlder(CURRENT_VERSION,config.minimumVersion))showUpdate(config)}
+function enforce(config){if(config&&/^\d+\.\d+\.\d+$/.test(String(config.minimumVersion||""))&&isOlder(CURRENT_VERSION,config.minimumVersion))showUpdate(config)}
 async function check(){
  let cached=null;try{cached=localStorage.getItem(CACHE_KEY)}catch{}
  if(cached)enforce({minimumVersion:cached});
@@ -25,7 +25,7 @@ async function check(){
   const response=await fetch(CONFIG_URL+"?v="+Date.now(),{cache:"no-store",signal:controller.signal});
   clearTimeout(timer);if(!response.ok)throw Error("Version service unavailable");
   const config=await response.json();
-  if(!config||!/^\\d+\\.\\d+\\.\\d+$/.test(String(config.minimumVersion||"")))throw Error("Invalid version configuration");
+  if(!config||!/^\d+\.\d+\.\d+$/.test(String(config.minimumVersion||"")))throw Error("Invalid version configuration");
   try{localStorage.setItem(CACHE_KEY,config.minimumVersion)}catch{}
   enforce(config);
  }catch(error){console.info("Novexa version check used cached policy when available.",error)}
