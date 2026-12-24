@@ -6,50 +6,56 @@
 <section id="notesView" class="view"><div class="section-heading"><div><p class="eyebrow">CAPTURE YOUR THOUGHTS</p><h1>Notes</h1></div></div><input id="notesSearch" class="search-input" placeholder="Search your notes…"><form id="noteForm" class="surface-card note-form"><input id="noteTitle" maxlength="100" placeholder="Note title" required><textarea id="noteBody" rows="5" maxlength="10000" placeholder="Write something worth remembering…"></textarea><div class="note-form-actions"><button id="cancelNote" type="button" class="text-btn" hidden>Cancel edit</button><button class="primary-btn">Save note</button></div></form><div id="notesList" class="notes-grid"></div><p id="emptyNotes" class="empty-state">Your ideas will feel at home here 🌿</p></section>
 <section id="calculatorView" class="view"><div class="section-heading"><div><p class="eyebrow">THINK IT THROUGH</p><h1>Calculator</h1></div></div><iframe class="calc-tool-frame" src="calculator-tool.html" title="Ekavrit Calculator" loading="eager" style="display:block;width:100%;height:calc(100dvh - 190px);min-height:620px;border:0;border-radius:22px;background:transparent" allow="clipboard-write"></iframe><div id="legacyCalculator" hidden><div id="calcKeys"></div><div id="calcExpression"></div><div id="calcDisplay"></div><button id="angleMode" type="button">DEG</button><button id="calcHistoryToggle" type="button">History</button><aside id="calcHistory" hidden><div id="historyList"></div><button id="clearHistory" type="button">Clear</button></aside></div></section>
 <section id="moreView" class="view"><div class="section-heading"><div><p class="eyebrow">A FEW EXTRA THINGS</p><h1>More</h1></div></div><div class="more-grid"><article class="surface-card"><h2>Watch</h2><p class="muted small">Stopwatch, timer and alarm</p><div class="watch-tabs"><button data-watch="stopwatch" class="active">Stopwatch</button><button data-watch="timer">Timer</button></div><div id="watchDisplay" class="watch-display">00:00.0</div><div id="timerInputs" class="two-fields" hidden><label>Minutes<input id="timerMinutes" type="number" min="1" max="999" value="5"></label><label>Seconds<input id="timerSeconds" type="number" min="0" max="59" value="0"></label></div><div id="alarmInputs" hidden><label>Alarm time<input id="alarmTime" type="time"></label></div><div class="watch-actions"><button id="watchStart" class="primary-btn">Start</button><button id="watchReset" class="text-btn">Reset</button></div><p id="watchStatus" class="muted small"></p></article><article class="surface-card"><h2>Motivation Quotes</h2><p id="quoteText" class="quote-text">Small steps every day add up to big change.</p><div class="quote-actions"><button id="nextQuote" class="primary-btn">Next quote</button><button id="saveQuote" class="text-btn">♡ Save</button></div><div id="savedQuotes" class="muted small"></div></article><article class="surface-card song-card"></article></div></section>
-<section id="aiAgentView" class="view ai-chat-view anu-redesign" data-anu-theme="pastel">
-  <div class="anu-layout">
-    <div class="anu-sidebar-backdrop" id="anuSidebarBackdrop"></div><aside class="anu-sidebar" id="anuSidebar" aria-label="Anu chat history">
-      <div class="anu-side-brand"><span class="anu-brand-mark">✦</span><span>EKAVRIT <small>STUDY SPACE</small></span></div>
-      <button id="aiNewChat" class="anu-new-chat" type="button"><span>＋</span> New chat</button>
-      <div class="anu-history-title">RECENT CHATS</div>
-      <label class="ai-visually-hidden" for="aiHistorySelect">Open a saved chat</label>
-      <select id="aiHistorySelect" class="anu-history-select" aria-label="Recent chats"><option value="">Recent chats</option></select>
-      <div class="anu-sidebar-bottom"><span class="anu-online-dot"></span> Anu is ready to help</div>
-    </aside>
-    <main class="anu-main">
-      <header class="anu-topbar">
-        <button id="anuMenuBtn" class="anu-menu-btn" type="button" aria-label="Open chat history">☰</button><button id="aiBackButton" class="anu-back" type="button" aria-label="Back to Home">← <span>Home</span></button>
-        <div class="anu-top-title"><span><strong>Anu</strong><small>Gemini AI · EKAVRIT Study Assistant</small></span></div>
-        <div class="anu-top-actions">
-          <button id="anuHeaderNewChat" class="anu-header-new-chat" type="button" aria-label="New chat" title="New chat">↗</button>
-          <label class="ai-visually-hidden" for="anuThemeSelect">Choose chat theme</label>
-          <select id="anuThemeSelect" class="anu-theme-select" aria-label="Choose theme"><option value="pastel">Pastel</option><option value="dusty-rose">Dusty Rose</option><option value="arctic-ice">Arctic Ice</option><option value="midnight-slate">Midnight</option></select>
-          <button id="aiClearHistory" class="anu-clear" type="button">Clear history</button>
-        </div>
-      </header>
-      <div id="aiLoginGate" class="anu-login-gate" hidden><div class="anu-welcome-icon">✦</div><h2>Welcome to Anu</h2><p>Sign in to ask questions and keep your study chats synced across devices.</p><button id="aiLoginButton" class="anu-primary" type="button">Login to continue</button></div>
-      <div id="aiChatArea" class="anu-chat-area" hidden>
-        <div class="anu-chat-scroll" id="anuChatScroll">
-          <section class="anu-welcome" id="anuWelcome">
-            <div class="anu-welcome-icon">✦</div><h1>Hello, I'm Anu</h1><p class="anu-welcome-copy">Aaj kya padhna ya solve karna hai?</p>
-            <div class="anu-prompt-grid">
-              <button type="button" data-ai-prompt="Solve this quadratic equation step by step and show the working using clear mathematical notation"><span class="anu-prompt-icon">A̲</span><span class="anu-prompt-copy"><strong>Solve Maths with Symbols</strong><small>Quadratic equation step-by-step using LaTeX</small></span></button>
-              <button type="button" data-ai-prompt="Explain the calculus formula or identity I ask about, define each symbol and show a worked example"><span class="anu-prompt-icon">ƒ</span><span class="anu-prompt-copy"><strong>Calculus &amp; Formulas</strong><small>Integration, derivatives &amp; identities</small></span></button>
-              <button type="button" data-ai-prompt="Make a quick Physics formula sheet for my topic, including SI units, explained in Hinglish"><span class="anu-prompt-icon">ϟ</span><span class="anu-prompt-copy"><strong>Physics Quick Sheet</strong><small>Key formulas &amp; SI units in Hinglish</small></span></button>
-              <button type="button" data-ai-prompt="I want to ask a question from a photo. Please tell me how to share the question text here so you can solve it step by step"><span class="anu-prompt-icon">▧</span><span class="anu-prompt-copy"><strong>Upload Question Pic</strong><small>Photo bhejo, Anu step-by-step solve karegi</small></span></button>
-            </div>
-          </section>
-          <div id="aiMessages" class="anu-messages" aria-live="polite" aria-relevant="additions text"></div>
-          <div id="aiTyping" class="ai-typing anu-thinking" role="status" aria-live="polite" hidden><span class="ai-typing-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Anu is thinking…</span></div>
-        </div>
-        <div class="anu-composer-wrap">
-          <div class="anu-quick-prompts" aria-label="Quick prompts"><button type="button" data-ai-prompt="Explain simply">Explain simply</button><button type="button" data-ai-prompt="Solve step by step">Solve step by step</button><button type="button" data-ai-prompt="Quiz me">Quiz me</button></div>
-          <form id="aiComposer" class="anu-composer"><label class="ai-visually-hidden" for="aiInput">Ask Anu a question</label><textarea id="aiInput" rows="1" maxlength="1000" placeholder="Ask Anu anything or upload a question…" aria-label="Ask Anu a question" required></textarea><button id="aiPic" class="anu-pic" type="button" aria-label="Upload question picture" title="Photo question upload">▧ <span>Pic</span></button><button id="aiMic" class="ai-icon-btn anu-mic" type="button" aria-label="Voice input" title="Voice input" hidden>🎙</button><button id="aiSend" class="anu-send" type="submit" aria-label="Send message">↑</button></form>
-          <p class="anu-footnote">Anu can make mistakes. Verify important answers with your textbook or teacher.</p>
-        </div>
+<section id="aiAgentView" class="view ai-chat-view anu-glass" data-anu-theme="midnight-slate">
+  <div class="anu-glass-shell">
+    <header class="anu-glass-header">
+      <div class="anu-glass-brand">
+        <div class="anu-glass-avatar">A</div>
+        <div><h1>Anu AI</h1><div class="anu-glass-status"><span></span><span id="status-text">EKAVRIT Study Assistant</span></div></div>
       </div>
-      <div id="aiPrivacyNotice" class="ai-privacy-overlay" role="dialog" aria-modal="true" aria-labelledby="aiPrivacyTitle" hidden><div class="ai-privacy-card"><h2 id="aiPrivacyTitle">A quick privacy note</h2><p>Your questions are sent to an AI service to get answers. Please do not share personal information.</p><button id="aiPrivacyAccept" class="anu-primary" type="button">I understand</button></div></div>
-    </main>
+      <div class="anu-glass-actions">
+        <button class="anu-glass-btn" id="anuHeaderNewChat" type="button">New Chat</button>
+        <button class="anu-glass-btn" id="aiBackButton" type="button">Home</button>
+      </div>
+    </header>
+    <div id="aiLoginGate" class="anu-glass-login" hidden>
+      <div class="anu-glass-avatar">A</div><h2>Welcome to Anu</h2>
+      <p>Sign in to ask questions and keep your study chats synced across devices.</p>
+      <button id="aiLoginButton" class="anu-glass-btn primary" type="button">Login to continue</button>
+    </div>
+    <div id="aiChatArea" class="anu-glass-chat" hidden>
+      <section class="anu-glass-feed" id="anuChatScroll">
+        <div class="anu-glass-welcome" id="anuWelcome">
+          <h2>Namaste! Main Anu hoon</h2>
+          <p>Math equations solve karwani hon, notes samajhne hon ya koi concept clear karna ho — seedha puchhein.</p>
+          <div class="anu-glass-chips">
+            <button type="button" data-ai-prompt="Quadratic formula derive karke ek example solve karo">Quadratic Formula</button>
+            <button type="button" data-ai-prompt="Trigonometry ke saare basic identities table me do">Trigonometry Identities</button>
+            <button type="button" data-ai-prompt="Ohm's law aur resistance series vs parallel samjhao">Ohm's Law</button>
+          </div>
+        </div>
+        <div id="aiMessages" class="anu-glass-messages" aria-live="polite" aria-relevant="additions text"></div>
+        <div id="aiTyping" class="ai-typing anu-glass-thinking" role="status" aria-live="polite" hidden><span class="ai-typing-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Anu is thinking…</span></div>
+      </section>
+      <div class="anu-glass-dock">
+        <div class="anu-glass-math" id="anuMathToolbar">
+          <button type="button" data-insert="√()">√</button><button type="button" data-insert="²">x²</button><button type="button" data-insert="³">x³</button><button type="button" data-insert="π">π</button><button type="button" data-insert="θ">θ</button><button type="button" data-insert="α">α</button><button type="button" data-insert="β">β</button><button type="button" data-insert="∑">∑</button><button type="button" data-insert="∫">∫</button><button type="button" data-insert="÷">÷</button><button type="button" data-insert="≤">≤</button><button type="button" data-insert="≥">≥</button><button type="button" data-insert="∞">∞</button>
+        </div>
+        <div class="anu-glass-quick"><button type="button" data-ai-prompt="Explain simply">Explain simply</button><button type="button" data-ai-prompt="Solve step by step">Solve step by step</button><button type="button" data-ai-prompt="Quiz me">Quiz me</button></div>
+        <form id="aiComposer" class="anu-glass-composer">
+          <label class="ai-visually-hidden" for="aiInput">Ask Anu a question</label>
+          <button id="aiPic" class="anu-glass-icon" type="button" aria-label="Photo question (coming soon)" title="Photo question">▧</button>
+          <button id="anuMathToggle" class="anu-glass-icon" type="button" aria-label="Math symbols" title="Math symbols">∑</button>
+          <textarea id="aiInput" rows="1" maxlength="1000" placeholder="Anu se math ya koi bhi doubt puchhein..." aria-label="Ask Anu a question" required></textarea>
+          <button id="aiMic" class="anu-glass-icon" type="button" aria-label="Voice input" title="Voice input" hidden>🎤</button>
+          <button id="aiSend" class="anu-glass-send" type="submit" aria-label="Send message">➤</button>
+        </form>
+        <p class="anu-glass-footnote">Anu can make mistakes. Verify important answers with your textbook or teacher.</p>
+      </div>
+    </div>
+    <select id="aiHistorySelect" hidden aria-label="Saved chats"><option value="">Recent chats</option></select>
+    <button id="aiNewChat" type="button" hidden>New chat</button><button id="aiClearHistory" type="button" hidden>Clear history</button>
+    <div id="aiPrivacyNotice" class="ai-privacy-overlay" role="dialog" aria-modal="true" aria-labelledby="aiPrivacyTitle" hidden><div class="ai-privacy-card"><h2 id="aiPrivacyTitle">A quick privacy note</h2><p>Your questions are sent to an AI service to get answers. Please do not share personal information.</p><button id="aiPrivacyAccept" class="anu-glass-btn primary" type="button">I understand</button></div></div>
   </div>
 </section>
 <section id="communityView" class="view extra-screen"><button class="sub-back" data-community-back>← Back</button><div class="screen-head"><h1>Community</h1><p class="muted">Study together. Keep it kind ✨</p></div><div id="communityGate" class="surface-card"><p>Login to join the Ekavrit community.</p><button id="communityLogin" class="primary-btn">Login to chat</button></div><div id="communityChat" hidden><div id="communityMessages" class="community-messages" aria-live="polite"></div><p id="communityStatus" class="community-status" role="status" hidden></p><form id="communityForm" class="community-compose"><textarea id="communityText" maxlength="500" rows="2" placeholder="Write a message… (max 500 characters)" required></textarea><button class="primary-btn" type="submit">Send</button></form><small class="muted">Be respectful. Messages are visible to signed-in community members.</small></div></section></main><nav class="bottom-nav" aria-label="Main navigation"><button class="nav-item active" data-nav="dashboardView"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg></span><small>Home</small></button><button class="nav-item" data-nav="tasksView"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span><small>Edit</small></button><button class="nav-item" data-nav="timetableView"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 9h18M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01"/></svg></span><small>Planner</small></button><button class="nav-item" id="profileNav"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><small>Profile</small></button></nav><footer><strong>Ekavrit</strong><span>Plan gently. Make progress.</span></footer></div><div id="toast" class="toast" role="status" aria-live="polite"></div><script src="force-update.js"></script><script src="redesign.js"></script><script src="more-upgrades.js"></script><script src="taskora-screens.js"></script><script src="theme-system.js"></script><script src="watch-redesign.js"></script><script src="songfy.js"></script><script src="taskora-navigation.bundle.js"></script><script src="alarm-native-loader.js"></script><script src="community.js"></script><script src="ai-chat.js"></script><script type="module">
