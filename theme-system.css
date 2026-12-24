@@ -1,5 +1,6 @@
 :root{--bg-page:#FFFFFF;--bg-page-end:#F7F7F7;--surface:#FFFFFF;--surface-elevated:#FFFFFF;--tint-soft:#F2F2F2;--accent-primary:#111111;--accent-secondary:#555555;--accent-contrast-text:#FFFFFF;--text-primary:#111111;--text-secondary:#4A4A4A;--text-muted:#666666;--border-subtle:#E5E5E5;--shadow-card:0 12px 32px rgba(0,0,0,.06);--nav-bg:#FFFFFF;--nav-active-pill:#EEEEEE;--tile-1:#F2F2F2;--tile-2:#F7F7F7;--tile-3:#EEEEEE;--tile-4:#F5F5F5;--tile-5:#EBEBEB;--tile-6:#F8F8F8;--tint-highlight:#DADADA;--bg:var(--bg-page);--surface2:var(--tint-soft);--text:var(--text-primary);--muted:var(--text-muted);--line:var(--border-subtle);--accent:var(--accent-primary);--accent2:var(--accent-secondary);--shadow:var(--shadow-card)}
-:root[data-theme="light"]{color-scheme:light;--bg-page:#FFFFFF;--bg-page-end:#F7F7F7;--surface:#FFFFFF;--surface-elevated:#FFFFFF;--tint-soft:#F2F2F2;--accent-primary:#111111;--accent-secondary:#555555;--accent-contrast-text:#FFFFFF;--text-primary:#111111;--text-secondary:#4A4A4A;--text-muted:#666666;--border-subtle:#E5E5E5;--shadow-card:0 12px 32px rgba(0,0,0,.06);--nav-bg:#FFFFFF;--nav-active-pill:#EEEEEE;--tile-1:#F2F2F2;--tile-2:#F7F7F7;--tile-3:#EEEEEE;--tile-4:#F5F5F5;--tile-5:#EBEBEB;--tile-6:#F8F8F8;--bg:var(--bg-page);--surface2:var(--tint-soft);--text:var(--text-primary);--muted:var(--text-muted);--line:var(--border-subtle);--accent:var(--accent-primary);--accent2:var(--accent-secondary);--shadow:var(--shadow-card)}
+:root[data-theme="light"]{color-scheme:dark;--bg-page:#050a10;--bg-page-end:#07111c;--surface:rgba(16,36,56,.58);--surface-elevated:rgba(12,26,42,.72);--tint-soft:rgba(56,189,248,.14);--accent-primary:#38bdf8;--accent-secondary:#0284c7;--accent-contrast-text:#ffffff;--text-primary:#f8fafc;--text-secondary:#94a3b8;--text-muted:#94a3b8;--border-subtle:rgba(125,211,252,.16);--shadow-card:0 14px 36px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.12);--nav-bg:rgba(10,22,36,.78);--nav-active-pill:rgba(56,189,248,.18);--tile-1:rgba(16,36,56,.58);--tile-2:rgba(14,32,50,.62);--tile-3:rgba(12,30,48,.64);--tile-4:rgba(16,38,58,.60);--tile-5:rgba(13,29,46,.66);--tile-6:rgba(18,40,60,.58);--tint-highlight:rgba(56,189,248,.14);--bg:var(--bg-page);--surface2:var(--tint-soft);--text:var(--text-primary);--muted:var(--text-muted);--line:var(--border-subtle);--accent:var(--accent-primary);--accent2:var(--accent-secondary);--shadow:var(--shadow-card);
+--lg-bg-top:rgba(13,42,66,.42);--lg-bg-bottom:#050a10;--lg-orb-1:#0d2a42;--lg-orb-2:#104e6f;--lg-orb-opacity:.24;--lg-card:rgba(16,36,56,.58);--lg-card-hover:rgba(12,26,42,.72);--lg-hero:linear-gradient(145deg,rgba(16,36,56,.72),rgba(12,26,42,.82));--lg-pill:rgba(56,189,248,.14);--lg-border:rgba(125,211,252,.16);--lg-border-strong:rgba(125,211,252,.22);--lg-highlight:inset 0 1px 0 rgba(255,255,255,.12);--lg-text:#f8fafc;--lg-text-2:#cbd5e1;--lg-muted:#94a3b8;--lg-badge-bg:rgba(56,189,248,.14);--lg-badge-text:#bae6fd;--lg-dock-bg:rgba(10,22,36,.78);--lg-dock-border:rgba(125,211,252,.22);--lg-dock-active-bg:rgba(56,189,248,.18);--lg-dock-active-border:rgba(125,211,252,.28);--lg-dock-icon:#94a3b8;--lg-dock-icon-active:#7dd3fc;--lg-dock-shadow:0 16px 36px rgba(0,0,0,.34);--lg-glow:rgba(14,165,233,.35);--lg-divider:rgba(125,211,252,.14);--lg-btn-text:#ffffff}
 :root[data-theme="dark"]{color-scheme:dark;--bg-page:#211d2b;--bg-page-end:#292438;--surface:#2d2738;--surface-elevated:#393044;--tint-soft:#493448;--accent-primary:#e6a0bb;--accent-secondary:#b9a8e7;--accent-contrast-text:#211d2b;--text-primary:#fff4f7;--text-secondary:#c4b2c1;--text-muted:#c4b2c1;--border-subtle:rgba(255,255,255,.08);--shadow-card:0 16px 38px rgba(9,7,13,.34);--nav-bg:rgba(35,29,43,.92);--nav-active-pill:#493448;--tile-1:#493448;--tile-2:#393044;--tile-3:#49405d;--tile-4:#3c303d;--tile-5:#43374c;--tile-6:#343044;--tint-highlight:#737BC9;--bg:var(--bg-page);--surface2:var(--tint-soft);--text:var(--text-primary);--muted:var(--text-muted);--line:var(--border-subtle);--accent:var(--accent-primary);--accent2:var(--accent-secondary);--shadow:var(--shadow-card)}
 
 
@@ -60,3 +61,152 @@
 :root[data-theme] .extra-screen .muted,
 :root[data-theme] .extra-screen .small{color:var(--text-muted)}
 :root[data-theme] .watch-alarm-menu{background:var(--surface);border-color:var(--border-subtle);box-shadow:var(--shadow-card)}
+
+
+/* Light theme only: Deep OLED Arctic-Blue Liquid Glass visual palette.
+   These rules change paint/surfaces only; no dimensions, layout, markup or behavior. */
+:root[data-theme="light"] body,
+:root[data-theme="light"] body:has(#dashboardView.active){
+  background:radial-gradient(ellipse at 18% 8%,rgba(13,42,66,.34),transparent 48%),radial-gradient(ellipse at 88% 38%,rgba(16,78,111,.16),transparent 42%),linear-gradient(145deg,#050a10,#07111c)!important;
+  color:#f8fafc!important;
+}
+:root[data-theme="light"] .surface-card,
+:root[data-theme="light"] .list-card,
+:root[data-theme="light"] .note-card,
+:root[data-theme="light"] .metric-card,
+:root[data-theme="light"] .profile-card,
+:root[data-theme="light"] .settings-panel,
+:root[data-theme="light"] .community-messages,
+:root[data-theme="light"] .community-message,
+:root[data-theme="light"] .watch-alarm-card,
+:root[data-theme="light"] .alarm-card,
+:root[data-theme="light"] .favourites-list,
+:root[data-theme="light"] .notes-search,
+:root[data-theme="light"] .session-form,
+:root[data-theme="light"] .stat-card,
+:root[data-theme="light"] .panel,
+:root[data-theme="light"] .date-card,
+:root[data-theme="light"] .formula-card,
+:root[data-theme="light"] .game-card,
+:root[data-theme="light"] .song-feature-card,
+:root[data-theme="light"] .tune-row,
+:root[data-theme="light"] .your-alarm-row,
+:root[data-theme="light"] .earlier-quotes article,
+:root[data-theme="light"] .community-confirm-card,
+:root[data-theme="light"] .modal,
+:root[data-theme="light"] .modal-content,
+:root[data-theme="light"] .sheet,
+:root[data-theme="light"] .alarm-modal,
+:root[data-theme="light"] .note-editor,
+:root[data-theme="light"] .auth-card,
+:root[data-theme="light"] .feature-card,
+:root[data-theme="light"] .more-tile,
+:root[data-theme="light"] .todo-entry-bar,
+:root[data-theme="light"] .todo-task-card,
+:root[data-theme="light"] .todo-footer,
+:root[data-theme="light"] .todo-status-row,
+:root[data-theme="light"] .task-list,
+:root[data-theme="light"] .plan-list,
+:root[data-theme="light"] .session-card,
+:root[data-theme="light"] .timer-card,
+:root[data-theme="light"] .chrono-dial,
+:root[data-theme="light"] .lap-card,
+:root[data-theme="light"] .watch-modal,
+:root[data-theme="light"] .song-row,
+:root[data-theme="light"] .songfy-row,
+:root[data-theme="light"] .notes-toolbar,
+:root[data-theme="light"] .watch-alarm-menu{
+  background:rgba(16,36,56,.58)!important;
+  color:#f8fafc!important;
+  border-color:rgba(125,211,252,.16)!important;
+  box-shadow:0 14px 36px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.12)!important;
+  -webkit-backdrop-filter:blur(18px);
+  backdrop-filter:blur(18px);
+}
+:root[data-theme="light"] input,
+:root[data-theme="light"] textarea,
+:root[data-theme="light"] select,
+:root[data-theme="light"] .entry-form,
+:root[data-theme="light"] .search-input,
+:root[data-theme="light"] .calc-screen,
+:root[data-theme="light"] .profile-card input,
+:root[data-theme="light"] .profile-card select,
+:root[data-theme="light"] .community-compose textarea,
+:root[data-theme="light"] .auth-form input{
+  background:rgba(12,26,42,.72)!important;
+  color:#f8fafc!important;
+  border-color:rgba(125,211,252,.16)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;
+  -webkit-backdrop-filter:blur(18px);
+  backdrop-filter:blur(18px);
+}
+:root[data-theme="light"] input::placeholder,
+:root[data-theme="light"] textarea::placeholder,
+:root[data-theme="light"] .muted,
+:root[data-theme="light"] .small,
+:root[data-theme="light"] .subhead,
+:root[data-theme="light"] .eyebrow,
+:root[data-theme="light"] .feature-card small,
+:root[data-theme="light"] .more-tile small,
+:root[data-theme="light"] .todo-empty-state,
+:root[data-theme="light"] .todo-footer span,
+:root[data-theme="light"] .community-message small{
+  color:#94a3b8!important;
+}
+:root[data-theme="light"] .primary-btn,
+:root[data-theme="light"] .todo-add-btn,
+:root[data-theme="light"] .save-alarm,
+:root[data-theme="light"] .confirm,
+:root[data-theme="light"] .pill-btn,
+:root[data-theme="light"] .btn-primary,
+:root[data-theme="light"] #profileLogin,
+:root[data-theme="light"] .community-compose button,
+:root[data-theme="light"] .note-editor-actions .save-alarm,
+:root[data-theme="light"] .install-btn:not([hidden]){
+  background:linear-gradient(135deg,#38bdf8,#0284c7)!important;
+  border-color:rgba(125,211,252,.3)!important;
+  color:#ffffff!important;
+  box-shadow:0 6px 20px rgba(14,165,233,.35)!important;
+}
+:root[data-theme="light"] .glass-pill,
+:root[data-theme="light"] .upnext-badge,
+:root[data-theme="light"] .completion-pill,
+:root[data-theme="light"] .today-pill,
+:root[data-theme="light"] .session-type,
+:root[data-theme="light"] .community-status,
+:root[data-theme="light"] .class-chip,
+:root[data-theme="light"] .day-pill,
+:root[data-theme="light"] .alarm-days button,
+:root[data-theme="light"] .note-filters button,
+:root[data-theme="light"] .quote-buttons button,
+:root[data-theme="light"] .watch-segments,
+:root[data-theme="light"] .watch-tab,
+:root[data-theme="light"] .watch-tabs{
+  background:rgba(56,189,248,.14)!important;
+  color:#bae6fd!important;
+  border-color:rgba(125,211,252,.22)!important;
+  -webkit-backdrop-filter:blur(18px);
+  backdrop-filter:blur(18px);
+}
+:root[data-theme="light"] .bottom-nav,
+:root[data-theme="light"] .nav{
+  background:rgba(10,22,36,.78)!important;
+  border:1px solid rgba(125,211,252,.22)!important;
+  color:#f8fafc!important;
+  box-shadow:0 16px 36px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.12)!important;
+  -webkit-backdrop-filter:blur(22px);
+  backdrop-filter:blur(22px);
+}
+:root[data-theme="light"] .bottom-nav .nav-item.active,
+:root[data-theme="light"] .nav-item.active,
+:root[data-theme="light"] .nav-item.active span{
+  background:rgba(56,189,248,.18)!important;
+  border-color:rgba(125,211,252,.28)!important;
+  color:#7dd3fc!important;
+}
+:root[data-theme="light"] .bottom-nav .nav-item.nav-more-mid{
+  background:linear-gradient(135deg,#38bdf8,#0284c7)!important;
+  border-color:rgba(125,211,252,.38)!important;
+  color:#ffffff!important;
+  box-shadow:0 0 20px rgba(14,165,233,.38),inset 0 1px 1px rgba(255,255,255,.35)!important;
+}
