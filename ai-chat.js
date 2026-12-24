@@ -338,6 +338,27 @@
     recognition.start();
   }
 
+
+  const mathToggle = $("anuMathToggle");
+  const mathToolbar = $("anuMathToolbar");
+  if (mathToggle && mathToolbar) {
+    mathToggle.addEventListener("click", () => mathToolbar.classList.toggle("open"));
+    mathToolbar.addEventListener("click", event => {
+      const key = event.target.closest("[data-insert]");
+      if (!key) return;
+      const symbol = key.dataset.insert || "";
+      const start = input.selectionStart, end = input.selectionEnd;
+      input.value = input.value.slice(0,start) + symbol + input.value.slice(end);
+      const cursor = start + (symbol === "√()" ? 2 : symbol.length);
+      input.setSelectionRange(cursor,cursor);
+      input.focus();
+    });
+  }
+  input.addEventListener("input", () => {
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight,110) + "px";
+  });
+
   form.addEventListener("submit", event => {
     event.preventDefault();
     sendMessage(input.value);
