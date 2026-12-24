@@ -143,3 +143,75 @@ body:has(#aiAgentView.active) footer{display:none}
  #aiAgentView .anu-pic,#aiAgentView .anu-mic{width:42px;height:42px;min-width:42px;flex-basis:42px}
  #aiAgentView .anu-send{width:46px;height:46px;flex-basis:46px}
 }
+
+
+/* Anu AI — dark teal glass design from the supplied reference */
+body:has(#aiAgentView.active){background:radial-gradient(circle at 15% 15%,#104e6f,#0b192c 65%)!important;color:#f4f8fb}
+body:has(#aiAgentView.active) .app-shell{background:transparent!important;min-height:100dvh}
+body:has(#aiAgentView.active) .app-shell>.topbar,
+body:has(#aiAgentView.active) .bottom-nav,
+body:has(#aiAgentView.active) footer:not(.anu-glass-composer){display:none!important}
+#aiAgentView.anu-glass{--g-bg:rgba(255,255,255,.08);--g-strong:rgba(255,255,255,.14);--g-border:rgba(255,255,255,.18);--g-text:#f4f8fb;--g-muted:rgba(244,248,251,.68);position:fixed!important;inset:0;z-index:30;width:100%;height:100dvh;min-height:100dvh;margin:0;padding:0!important;overflow:hidden;background:radial-gradient(circle at 15% 15%,#104e6f,#0b192c 65%)!important;color:var(--g-text)!important}
+#aiAgentView.anu-glass:before,#aiAgentView.anu-glass:after{content:"";position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0}
+#aiAgentView.anu-glass:before{width:260px;height:260px;background:#1e7ea0;top:-60px;right:-50px;opacity:.4}
+#aiAgentView.anu-glass:after{width:220px;height:220px;background:#a9e4f7;bottom:-60px;left:-50px;opacity:.22}
+#aiAgentView .anu-glass-shell{position:relative;z-index:1;width:100%;max-width:780px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;background:var(--g-bg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-left:1px solid var(--g-border);border-right:1px solid var(--g-border)}
+#aiAgentView .anu-glass-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:rgba(0,0,0,.18);border-bottom:1px solid var(--g-border);flex:0 0 auto}
+#aiAgentView .anu-glass-brand{display:flex;align-items:center;gap:10px;min-width:0}
+#aiAgentView .anu-glass-avatar{width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:linear-gradient(135deg,#1e7ea0,#104e6f);border:1px solid var(--g-border);display:grid;place-items:center;font-weight:700;font-size:16px;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+#aiAgentView .anu-glass-brand h1{font-size:16px;font-weight:600;letter-spacing:.2px;color:#f4f8fb;margin:0}
+#aiAgentView .anu-glass-status{font-size:11px;color:#a9e4f7;display:flex;align-items:center;gap:5px}
+#aiAgentView .anu-glass-status>span:first-child{width:7px;height:7px;border-radius:50%;background:#4ade80}
+#aiAgentView .anu-glass-actions{display:flex;gap:8px}
+#aiAgentView .anu-glass-btn{background:var(--g-bg);color:var(--g-text);border:1px solid var(--g-border);border-radius:10px;padding:8px 11px;font-size:12px;cursor:pointer}
+#aiAgentView .anu-glass-btn.primary{background:#1e7ea0;border-color:#a9e4f7;color:#fff}
+#aiAgentView .anu-glass-chat{flex:1;min-height:0;display:flex;flex-direction:column}
+#aiAgentView .anu-glass-chat[hidden],#aiAgentView .anu-glass-login[hidden]{display:none!important}
+#aiAgentView .anu-glass-feed{flex:1;min-height:0;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}
+#aiAgentView .anu-glass-welcome{margin:auto;max-width:440px;text-align:center;padding:24px 20px;border-radius:20px;background:var(--g-bg);border:1px solid var(--g-border)}
+#aiAgentView .anu-glass-welcome h2{font-size:18px;margin:0 0 6px;color:#f4f8fb}
+#aiAgentView .anu-glass-welcome p{font-size:13px;color:var(--g-muted);line-height:1.5;margin:0 0 14px}
+#aiAgentView .anu-glass-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#aiAgentView .anu-glass-chips button,#aiAgentView .anu-glass-quick button{background:rgba(255,255,255,.1);border:1px solid var(--g-border);color:var(--g-text);font-size:12px;padding:7px 11px;border-radius:999px;cursor:pointer;white-space:nowrap}
+#aiAgentView .anu-glass-messages{display:flex;flex-direction:column;gap:14px;width:100%}
+#aiAgentView .ai-message{display:flex;flex-direction:column;max-width:86%;padding:11px 14px;border-radius:16px;background:rgba(15,23,42,.52);border:1px solid var(--g-border);color:#f4f8fb;box-shadow:none;animation:anuGlassFade .2s ease;overflow-wrap:anywhere}
+#aiAgentView .ai-message-user{align-self:flex-end;align-items:flex-end;background:linear-gradient(135deg,#1e7ea0,#104e6f);border:1px solid rgba(255,255,255,.22);border-bottom-right-radius:4px}
+#aiAgentView .ai-message-assistant{align-self:flex-start;align-items:flex-start;border-bottom-left-radius:4px}
+#aiAgentView .ai-message-label{font-size:10px;color:#a9e4f7;margin:0 0 5px}
+#aiAgentView .ai-message-body{font-size:14px;line-height:1.58;color:#f4f8fb}
+#aiAgentView .ai-message-body p{margin:0 0 7px}#aiAgentView .ai-message-body p:last-child{margin-bottom:0}
+#aiAgentView .ai-math{background:rgba(255,255,255,.12);color:#f4f8fb}
+#aiAgentView .anu-glass-thinking{background:rgba(15,23,42,.52);border:1px solid var(--g-border);color:var(--g-muted)}
+#aiAgentView .anu-glass-dock{flex:0 0 auto;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(0,0,0,.25);border-top:1px solid var(--g-border)}
+#aiAgentView .anu-glass-math{display:none;gap:6px;padding:0 0 9px;overflow-x:auto}
+#aiAgentView .anu-glass-math.open{display:flex}
+#aiAgentView .anu-glass-math button{flex:0 0 auto;min-width:36px;height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--g-border);background:var(--g-bg);color:var(--g-text);font-size:13px}
+#aiAgentView .anu-glass-quick{display:flex;gap:7px;overflow-x:auto;padding:0 0 9px}
+#aiAgentView .anu-glass-composer{display:flex;align-items:flex-end;gap:8px;padding:8px;border:1px solid var(--g-border);border-radius:16px;background:rgba(255,255,255,.09)}
+#aiAgentView .anu-glass-icon{width:40px;height:40px;flex:0 0 40px;border-radius:12px;border:1px solid var(--g-border);background:var(--g-bg);color:var(--g-text);font-size:16px;display:grid;place-items:center;cursor:pointer}
+#aiAgentView .anu-glass-composer textarea{flex:1;min-width:0;max-height:110px;min-height:40px;resize:none;background:transparent;border:0;outline:0;color:var(--g-text);font-size:14px;line-height:1.4;padding:10px 3px}
+#aiAgentView .anu-glass-composer textarea::placeholder{color:var(--g-muted)}
+#aiAgentView .anu-glass-send{width:42px;height:40px;flex:0 0 42px;border:0;border-radius:12px;background:#1e7ea0;color:#fff;font-size:17px;font-weight:700;cursor:pointer}
+#aiAgentView .anu-glass-send:disabled{opacity:.45;cursor:not-allowed}
+#aiAgentView .anu-glass-footnote{text-align:center;color:var(--g-muted);font-size:10px;margin:7px 0 0}
+#aiAgentView .anu-glass-login{max-width:420px;margin:auto;padding:26px;text-align:center;border:1px solid var(--g-border);border-radius:20px;background:var(--g-bg);color:var(--g-text)}
+#aiAgentView .anu-glass-login .anu-glass-avatar{margin:0 auto 12px}
+#aiAgentView .anu-glass-login h2{margin:0 0 8px;color:#f4f8fb}
+#aiAgentView .anu-glass-login p{color:var(--g-muted);font-size:13px;line-height:1.5;margin:0 0 16px}
+#aiAgentView .anu-glass-login[hidden]{display:none!important}
+#aiAgentView .ai-privacy-overlay{z-index:10050}
+#aiAgentView .ai-privacy-card{background:#10243a;border-color:var(--g-border);color:#f4f8fb}
+#aiAgentView .ai-privacy-card h2,#aiAgentView .ai-privacy-card p{color:#f4f8fb}
+@keyframes anuGlassFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:520px){
+ #aiAgentView .anu-glass-header{padding:12px 12px}
+ #aiAgentView .anu-glass-actions{gap:6px}
+ #aiAgentView .anu-glass-btn{padding:8px 9px}
+ #aiAgentView .anu-glass-feed{padding:13px}
+ #aiAgentView .anu-glass-welcome{padding:21px 15px}
+ #aiAgentView .ai-message{max-width:92%}
+ #aiAgentView .anu-glass-composer{gap:6px;padding:7px}
+ #aiAgentView .anu-glass-icon{width:36px;height:38px;flex-basis:36px}
+ #aiAgentView .anu-glass-send{width:38px;height:38px;flex-basis:38px}
+ #aiAgentView .anu-glass-footnote{display:none}
+}
