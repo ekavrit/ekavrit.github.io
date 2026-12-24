@@ -1,0 +1,708 @@
+/* ============================================================================
+   EKAVRIT — Theme-Adaptive Liquid Glass Home Screen & 5-Slot Bottom Dock
+   Powered dynamically by Ekavrit's existing theme-system.css tokens:
+   --accent-primary -> --theme-primary
+   --accent-secondary -> --theme-accent
+   via CSS color-mix(), supporting all 11 light themes & all 4 dark/OLED themes.
+   ============================================================================ */
+
+:root[data-theme],
+:root {
+  --theme-primary: var(--accent-primary, #104E6F);
+  --theme-accent: var(--accent-secondary, #1E7EA0);
+
+  /* Soft Light Liquid Glass (default for light themes) */
+  --lg-bg-top: color-mix(in srgb, var(--theme-accent) 16%, var(--bg-page, #f5f8fc));
+  --lg-bg-bottom: color-mix(in srgb, var(--theme-primary) 9%, var(--bg-page-end, #eef3f9));
+  --lg-orb-1: var(--theme-accent);
+  --lg-orb-2: var(--theme-primary);
+  --lg-orb-opacity: 0.22;
+
+  --lg-card: color-mix(in srgb, var(--theme-accent) 7%, rgba(255, 255, 255, 0.78));
+  --lg-card-hover: color-mix(in srgb, var(--theme-accent) 14%, rgba(255, 255, 255, 0.92));
+  --lg-hero: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--theme-accent) 18%, rgba(255, 255, 255, 0.9)),
+    color-mix(in srgb, var(--theme-primary) 8%, rgba(255, 255, 255, 0.78))
+  );
+  --lg-pill: rgba(255, 255, 255, 0.82);
+  --lg-border: color-mix(in srgb, var(--theme-primary) 16%, rgba(255, 255, 255, 0.9));
+  --lg-border-strong: color-mix(in srgb, var(--theme-primary) 28%, rgba(255, 255, 255, 0.95));
+  --lg-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+
+  --lg-text: var(--text-primary, #0f172a);
+  --lg-text-2: var(--text-secondary, #475569);
+  --lg-muted: var(--text-muted, #64748b);
+
+  --lg-badge-bg: color-mix(in srgb, var(--theme-accent) 16%, #ffffff);
+  --lg-badge-text: color-mix(in srgb, var(--theme-primary) 92%, #000000);
+
+  --lg-dock-bg: color-mix(in srgb, var(--theme-accent) 10%, rgba(255, 255, 255, 0.8));
+  --lg-dock-border: color-mix(in srgb, var(--theme-primary) 20%, rgba(255, 255, 255, 0.95));
+  --lg-dock-active-bg: color-mix(in srgb, var(--theme-accent) 18%, #ffffff);
+  --lg-dock-active-border: color-mix(in srgb, var(--theme-primary) 26%, transparent);
+  --lg-dock-icon: #64748b;
+  --lg-dock-icon-active: var(--theme-primary);
+  --lg-dock-shadow: 0 16px 36px color-mix(in srgb, var(--theme-primary) 18%, rgba(15, 23, 42, 0.14));
+
+  --lg-glow: color-mix(in srgb, var(--theme-accent) 44%, transparent);
+  --lg-divider: color-mix(in srgb, var(--theme-primary) 14%, rgba(15, 23, 42, 0.08));
+  --lg-btn-text: var(--accent-contrast-text, #ffffff);
+}
+
+/* OLED Liquid Glass (automatically active on all dark themes) */
+:root[data-theme="dark"],
+:root[data-theme="midnight-emerald"],
+:root[data-theme="midnight-slate"],
+:root[data-theme="oled-emerald"] {
+  --lg-bg-top: color-mix(in srgb, var(--theme-primary) 28%, #04060a);
+  --lg-bg-bottom: color-mix(in srgb, var(--theme-primary) 10%, #020305);
+  --lg-orb-1: var(--theme-primary);
+  --lg-orb-2: var(--theme-accent);
+  --lg-orb-opacity: 0.42;
+
+  --lg-card: color-mix(in srgb, var(--theme-primary) 15%, rgba(15, 18, 26, 0.8));
+  --lg-card-hover: color-mix(in srgb, var(--theme-primary) 26%, rgba(22, 26, 36, 0.9));
+  --lg-hero: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--theme-primary) 34%, rgba(16, 20, 30, 0.88)),
+    color-mix(in srgb, var(--theme-primary) 14%, rgba(10, 12, 18, 0.86))
+  );
+  --lg-pill: color-mix(in srgb, var(--theme-primary) 22%, rgba(20, 24, 34, 0.76));
+  --lg-border: color-mix(in srgb, var(--theme-accent) 30%, rgba(255, 255, 255, 0.12));
+  --lg-border-strong: color-mix(in srgb, var(--theme-accent) 48%, rgba(255, 255, 255, 0.22));
+  --lg-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+
+  --lg-text: #f8fafc;
+  --lg-text-2: rgba(241, 245, 249, 0.7);
+  --lg-muted: rgba(226, 232, 240, 0.52);
+
+  --lg-badge-bg: color-mix(in srgb, var(--theme-accent) 22%, rgba(255, 255, 255, 0.06));
+  --lg-badge-text: color-mix(in srgb, var(--theme-accent) 65%, #ffffff);
+
+  --lg-dock-bg: color-mix(in srgb, var(--theme-primary) 26%, rgba(10, 13, 20, 0.78));
+  --lg-dock-border: color-mix(in srgb, var(--theme-accent) 40%, rgba(255, 255, 255, 0.22));
+  --lg-dock-active-bg: color-mix(in srgb, var(--theme-accent) 26%, rgba(255, 255, 255, 0.08));
+  --lg-dock-active-border: color-mix(in srgb, var(--theme-accent) 55%, rgba(255, 255, 255, 0.25));
+  --lg-dock-icon: rgba(248, 250, 252, 0.62);
+  --lg-dock-icon-active: #ffffff;
+  --lg-dock-shadow: 0 18px 38px rgba(0, 0, 0, 0.42);
+
+  --lg-glow: color-mix(in srgb, var(--theme-accent) 58%, transparent);
+  --lg-divider: color-mix(in srgb, var(--theme-accent) 18%, rgba(255, 255, 255, 0.1));
+}
+
+/* Home-only adaptive ambient background & safe clearance above the floating dock */
+body:has(#dashboardView.active) {
+  background: radial-gradient(circle at 20% 8%, var(--lg-bg-top), var(--lg-bg-bottom) 74%) !important;
+  background-attachment: fixed !important;
+  color: var(--lg-text) !important;
+}
+
+body:has(#dashboardView.active)::before,
+body:has(#dashboardView.active)::after {
+  content: "";
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(66px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: var(--lg-orb-opacity);
+  transition: background 0.35s ease, opacity 0.35s ease;
+}
+
+body:has(#dashboardView.active)::before {
+  width: 240px;
+  height: 240px;
+  top: -70px;
+  right: -60px;
+  background: var(--lg-orb-1);
+}
+
+body:has(#dashboardView.active)::after {
+  width: 210px;
+  height: 210px;
+  bottom: 70px;
+  left: -65px;
+  background: var(--lg-orb-2);
+  opacity: calc(var(--lg-orb-opacity) * 0.6);
+}
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+  padding-bottom: calc(116px + env(safe-area-inset-bottom));
+}
+
+/* 1. Home Header & Glass Action Pills */
+#dashboardView.view.active {
+  padding-top: calc(18px + env(safe-area-inset-top));
+  padding-bottom: 16px;
+}
+
+#dashboardView .home-greeting {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-direction: row;
+  gap: 10px;
+  padding: 6px 0 20px;
+  margin: 0;
+}
+
+#dashboardView .home-greeting-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+#dashboardView #todayLabel {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--lg-muted);
+}
+
+#dashboardView #helloName {
+  margin: 0;
+  font-size: clamp(22px, 5.8vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.14;
+  color: var(--lg-text);
+  overflow-wrap: anywhere;
+}
+
+#dashboardView #motivationLine {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--lg-text-2);
+}
+
+#dashboardView .greeting-chips {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex: 0 0 auto;
+  margin: 0;
+  padding-top: 2px;
+}
+
+#dashboardView .glass-pill {
+  background: var(--lg-pill) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--lg-border) !important;
+  box-shadow: var(--lg-highlight), 0 6px 18px rgba(0, 0, 0, 0.12) !important;
+  color: var(--lg-text) !important;
+  border-radius: 9999px;
+  transition: transform 0.15s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+
+#dashboardView .glass-pill:active {
+  transform: scale(0.96);
+}
+
+#dashboardView .community-shortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 11px 4px 5px;
+  font: 700 11px/1 Manrope, system-ui, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#dashboardView .pill-emoji-badge {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--lg-badge-bg);
+  font-size: 12px;
+  line-height: 1;
+}
+
+#dashboardView .mini-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 29px;
+  padding: 5px 10px;
+  white-space: nowrap;
+}
+
+#dashboardView .mini-chip b {
+  font-size: 13px;
+  line-height: 1;
+}
+
+#dashboardView .mini-chip strong {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--lg-text);
+}
+
+#dashboardView .mini-chip small {
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--lg-text-2);
+}
+
+/* 2. "Up Next" Hero Liquid Glass Card */
+#dashboardView .upnext-card {
+  min-height: 0;
+  margin: 0 0 20px;
+  padding: 16px;
+  border-radius: 26px;
+  background: var(--lg-hero) !important;
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid var(--lg-border-strong) !important;
+  box-shadow:
+    var(--lg-highlight),
+    0 14px 34px rgba(0, 0, 0, 0.16),
+    inset 0 0 28px -12px var(--lg-glow) !important;
+  color: var(--lg-text) !important;
+}
+
+#dashboardView .upnext-card[hidden] {
+  display: none !important;
+}
+
+#dashboardView .upnext-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+#dashboardView .upnext-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: var(--lg-badge-bg);
+  color: var(--lg-badge-text);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+#dashboardView .upnext-eta {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--lg-text-2);
+}
+
+#dashboardView #upNextTitle {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--lg-text) !important;
+}
+
+#dashboardView #upNextTime {
+  margin: 3px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--lg-text-2) !important;
+}
+
+#dashboardView .upnext-progress {
+  height: 6px;
+  margin: 13px 0 12px;
+  border-radius: 9999px;
+  background: var(--lg-divider) !important;
+  overflow: hidden;
+}
+
+#dashboardView .upnext-progress span {
+  display: block;
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--theme-accent), var(--theme-primary)) !important;
+}
+
+#dashboardView .upnext-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--lg-divider);
+}
+
+#dashboardView #upNextNote {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--lg-text-2) !important;
+}
+
+#dashboardView #upNextAction {
+  flex: 0 0 auto;
+  padding: 9px 18px;
+  border: 0 !important;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, var(--theme-accent), var(--theme-primary)) !important;
+  color: var(--lg-btn-text) !important;
+  font: 800 12px/1 Manrope, system-ui, sans-serif;
+  box-shadow: 0 6px 20px -4px var(--lg-glow), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.18s ease;
+}
+
+#dashboardView #upNextAction:active {
+  transform: scale(0.95);
+}
+
+#dashboardView #upNextAction:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* 3. "YOUR SPACE" Section Label & Tight 2-Column Bento Grid */
+#dashboardView .section-heading.compact {
+  margin: 0 0 10px;
+  padding: 0 2px;
+}
+
+#dashboardView .section-heading.compact .eyebrow {
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--lg-muted);
+}
+
+#dashboardView .feature-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+#dashboardView .feature-card.bento-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  min-width: 0;
+  min-height: 112px;
+  padding: 13px;
+  border-radius: 22px;
+  text-align: left;
+  background: var(--lg-card) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--lg-border) !important;
+  box-shadow: var(--lg-highlight), 0 8px 22px rgba(0, 0, 0, 0.11) !important;
+  color: var(--lg-text) !important;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.15s ease, background-color 0.22s ease, border-color 0.22s ease;
+}
+
+#dashboardView .feature-card.bento-card:hover {
+  background: var(--lg-card-hover) !important;
+  border-color: var(--lg-border-strong) !important;
+}
+
+#dashboardView .feature-card.bento-card:active {
+  transform: scale(0.97);
+}
+
+#dashboardView .feature-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+#dashboardView .feature-art {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 13px;
+  overflow: hidden;
+  font-size: 19px;
+  line-height: 1;
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.2),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.45);
+}
+
+#dashboardView .feature-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 52%);
+  pointer-events: none;
+}
+
+#dashboardView .feature-art > span,
+#dashboardView .feature-art > svg {
+  position: relative;
+  z-index: 1;
+}
+
+#dashboardView .feature-art > svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+#dashboardView .feature-art.squircle-overview {
+  background: linear-gradient(135deg, #6366f1, #3b82f6) !important;
+}
+
+#dashboardView .feature-art.squircle-tasks {
+  background: linear-gradient(135deg, #10b981, #059669) !important;
+}
+
+#dashboardView .feature-art.squircle-planner {
+  background: linear-gradient(135deg, #38bdf8, #0284c7) !important;
+}
+
+#dashboardView .feature-art.squircle-calc {
+  background: linear-gradient(145deg, #27272a, #111114) !important;
+}
+
+#dashboardView .feature-art.squircle-ai {
+  background: linear-gradient(135deg, var(--theme-accent), var(--theme-primary)) !important;
+  animation: lg-ai-pulse 2.8s ease-in-out infinite;
+}
+
+#dashboardView .feature-art.squircle-more {
+  background: linear-gradient(135deg, #f59e0b, #14b8a6) !important;
+}
+
+#dashboardView .bento-chevron {
+  position: static;
+  display: inline-block;
+  font-style: normal;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--lg-muted);
+}
+
+#dashboardView .feature-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  margin-top: 8px;
+}
+
+#dashboardView .feature-copy strong {
+  display: block;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.28;
+  color: var(--lg-text) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#dashboardView .feature-copy small {
+  display: block;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.28;
+  color: var(--lg-text-2) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#dashboardView .feature-copy small.ai-ready-sub {
+  font-weight: 600;
+  color: var(--lg-badge-text) !important;
+}
+
+body:has(#dashboardView.active) footer {
+  margin-top: 8px;
+  padding: 14px 2px 0;
+  border-top: 1px solid var(--lg-divider) !important;
+  color: var(--lg-muted) !important;
+}
+
+body:has(#dashboardView.active) footer strong {
+  color: var(--lg-text);
+}
+
+/* 4. Floating Liquid Glass Bottom Dock — Strict 5-Slot Grid Fix */
+.bottom-nav {
+  position: fixed;
+  z-index: 10;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(520px, calc(100% - 24px));
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  gap: 2px;
+  padding: 6px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--lg-dock-bg) !important;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--lg-dock-border) !important;
+  box-shadow: var(--lg-dock-shadow), inset 0 1px 1px rgba(255, 255, 255, 0.28) !important;
+}
+
+.bottom-nav .nav-item {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 7px 2px;
+  margin: 0;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background: transparent !important;
+  color: var(--lg-dock-icon) !important;
+  font-family: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.14s ease;
+}
+
+.bottom-nav .nav-item:active {
+  transform: scale(0.95);
+}
+
+.bottom-nav .nav-item span {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  background: transparent !important;
+  color: inherit !important;
+  font-size: 0;
+  line-height: 0;
+}
+
+.bottom-nav .nav-item svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bottom-nav .nav-item small {
+  display: block;
+  max-width: 100%;
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: inherit;
+}
+
+.bottom-nav .nav-item.active {
+  background: var(--lg-dock-active-bg) !important;
+  border-color: var(--lg-dock-active-border) !important;
+  color: var(--lg-dock-icon-active) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+/* Highlighted center "More" glowing accent button */
+.bottom-nav .nav-item.nav-more-mid {
+  background: color-mix(in srgb, var(--theme-accent) 20%, rgba(255, 255, 255, 0.08)) !important;
+  border-color: color-mix(in srgb, var(--theme-accent) 44%, rgba(255, 255, 255, 0.22)) !important;
+  color: var(--lg-dock-icon-active) !important;
+  box-shadow: 0 0 16px -4px var(--lg-glow), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+}
+
+.bottom-nav .nav-item.nav-more-mid.active {
+  background: linear-gradient(135deg, var(--theme-accent), var(--theme-primary)) !important;
+  border-color: rgba(255, 255, 255, 0.36) !important;
+  color: var(--lg-btn-text) !important;
+  box-shadow: 0 0 20px -2px var(--lg-glow), inset 0 1px 1.5px rgba(255, 255, 255, 0.5);
+}
+
+@keyframes lg-ai-pulse {
+  0%, 100% {
+    box-shadow: 0 0 14px -2px var(--lg-glow), inset 0 1px 1.5px rgba(255, 255, 255, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 24px 2px var(--lg-glow), inset 0 1px 1.5px rgba(255, 255, 255, 0.72);
+  }
+}
+
+@media (max-width: 650px) {
+  .app-shell {
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-bottom: calc(116px + env(safe-area-inset-bottom));
+  }
+  .bottom-nav {
+    width: calc(100% - 24px);
+  }
+}
+
+@media (max-width: 375px) {
+  #dashboardView .feature-card.bento-card {
+    padding: 12px;
+  }
+  #dashboardView .feature-copy strong {
+    font-size: 13px;
+  }
+  #dashboardView .feature-copy small {
+    font-size: 10.5px;
+  }
+  #dashboardView .community-shortcut {
+    padding: 4px 9px 4px 4px;
+    font-size: 10.5px;
+  }
+  #dashboardView .mini-chip {
+    padding: 4px 8px;
+  }
+  #dashboardView .mini-chip small {
+    font-size: 9.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #dashboardView .feature-art.squircle-ai {
+    animation: none;
+  }
+}
