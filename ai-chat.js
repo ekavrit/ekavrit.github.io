@@ -91,6 +91,8 @@
   }
 
   function addBubble(role, text) {
+    const welcome = $("anuWelcome");
+    if (welcome) welcome.hidden = true;
     const bubble = document.createElement("article");
     bubble.className = "ai-message ai-message-" + role;
     const label = document.createElement("span");
@@ -101,19 +103,26 @@
     body.innerHTML = formatReply(text);
     bubble.append(label, body);
     messagesBox.append(bubble);
-    messagesBox.scrollTop = messagesBox.scrollHeight;
+    const feed = $("anuChatScroll");
+    if (feed) feed.scrollTop = feed.scrollHeight;
   }
 
   function renderMessages() {
     messagesBox.innerHTML = "";
-    addBubble("assistant", greeting());
-    currentMessages.forEach(message => addBubble(message.role === "user" ? "user" : "assistant", message.text));
+    const welcome = $("anuWelcome");
+    if (welcome) welcome.hidden = currentMessages.length > 0;
+    if (currentMessages.length) {
+      addBubble("assistant", greeting());
+      currentMessages.forEach(message => addBubble(message.role === "user" ? "user" : "assistant", message.text));
+    }
   }
 
   function setGate(signedIn) {
     gate.hidden = !!signedIn;
     chat.hidden = !signedIn;
     if (signedIn) {
+      const status = $("status-text");
+      if (status) status.textContent = "Online • EKAVRIT Study Assistant";
       currentUser = window.taskoraCloud && window.taskoraCloud.getUser();
       if (!currentChatId) loadLatestChat().catch(error => {
         console.error("Ananya chat history could not load:", error);
@@ -122,6 +131,8 @@
       showPrivacyIfNeeded();
       setupMicrophone();
     } else {
+      const status = $("status-text");
+      if (status) status.textContent = "EKAVRIT Study Assistant";
       currentUser = null;
       currentChatId = "";
       currentMessages = [];
