@@ -37,12 +37,23 @@
   const mathToolbar = $("anuMathToolbar");
   const privacy = $("aiPrivacyNotice");
   const historySelect = $("aiHistorySelect");
+  const historyBtn = $("anuHistoryBtn");
+  const historyBackdrop = $("anuHistoryBackdrop");
+  const historyDrawer = $("anuHistoryDrawer");
+  const historyClose = $("anuHistoryClose");
+  const drawerNewChat = $("anuDrawerNewChat");
+  const historyList = $("anuHistoryList");
+  const drawerClearBtn = $("anuDrawerClearHistory");
+  const historyConfirm = $("anuHistoryConfirm");
+  const clearCancelBtn = $("anuClearCancel");
+  const clearConfirmBtn = $("anuClearConfirm");
   const lightbox = $("anuLightbox");
   const lightboxImg = $("anuLightboxImg");
   const statusText = $("status-text");
 
   let currentChatId = "";
   let currentMessages = [];
+  let cachedCloudChats = [];
   let pendingImage = null;
   let nativeSpeech = null;
   let browserRecognition = null;
@@ -434,28 +445,106 @@
       : "chat-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
   }
 
+  function renderHistoryDrawer() {
+    if (!historyList) return;
+    historyList.innerHTML = "";
+    const items = cachedCloudChats.length
+      ? cachedCloudChats
+      : (currentMessages.length
+          ? [{
+              id: currentChatId || "local-current",
+              title: (currentMessages.find(m => m.role === "user")?.text || "Current chat").slice(0, 60),
+              messages: currentMessages,
+              localOnly: true
+            }]
+          : []);
+    if (!items.length) {
+      const empty = document.createElement("p");
+      empty.className = "anu-history-empty";
+      empty.textContent = "No saved chats yet.";
+      historyList.append(empty);
+      return;
+    }
+    items.forEach(item => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "anu-history-item" + (item.id === currentChatId || (item.localOnly && !currentChatId) ? " active" : "");
+      const title = document.createElement("strong");
+      title.textContent = String(item.title || "Study chat").slice(0, 60);
+      const count = Array.isArray(item.messages) ? item.messages.length : 0;
+      const meta = document.createElement("small");
+      meta.textContent = item.localOnly
+        ? `This device • ${count} message${count === 1 ? "" : "s"}`
+        : `${count} message${count === 1 ? "" : "s"}`;
+      btn.append(title, meta);
+      btn.addEventListener("click", () => {
+        if (!item.localOnly) {
+          currentChatId = item.id;
+          currentMessages = sanitizeHistory(item.messages);
+          if (historySelect) historySelect.value = currentChatId;
+          saveLocalHistory(currentMessages);
+          renderMessages();
+        }
+        closeHistoryDrawer();
+        input.focus();
+      });
+      historyList.append(btn);
+    });
+  }
+
+  function resetClearConfirm() {
+    if (historyConfirm) historyConfirm.hidden = true;
+    if (drawerClearBtn) drawerClearBtn.hidden = false;
+  }
+
+  function openHistoryDrawer() {
+    if (!historyDrawer || !historyBackdrop) return;
+    resetClearConfirm();
+    renderHistoryDrawer();
+    historyDrawer.classList.add("open");
+    historyBackdrop.classList.add("open");
+    historyDrawer.setAttribute("aria-hidden", "false");
+    historyBackdrop.setAttribute("aria-hidden", "false");
+    if (historyBtn) historyBtn.setAttribute("aria-expanded", "true");
+    if (window.taskoraCloud && window.taskoraCloud.getUser()) {
+      loadLatestChat().then(renderHistoryDrawer).catch(() => {});
+    }
+  }
+
+  function closeHistoryDrawer() {
+    if (!historyDrawer || !historyBackdrop) return;
+    resetClearConfirm();
+    historyDrawer.classList.remove("open");
+    historyBackdrop.classList.remove("open");
+    historyDrawer.setAttribute("aria-hidden", "true");
+    historyBackdrop.setAttribute("aria-hidden", "true");
+    if (historyBtn) historyBtn.setAttribute("aria-expanded", "false");
+  }
+
   async function loadLatestChat() {
     const api = window.taskoraCloud;
     if (!api || !api.getUser()) return;
     const chats = await api.getAiChats();
+    cachedCloudChats = Array.isArray(chats) ? chats : [];
     if (historySelect) {
       historySelect.innerHTML = '<option value="">Recent chats</option>';
-      chats.forEach(item => {
+      cachedCloudChats.forEach(item => {
         const option = document.createElement("option");
         option.value = item.id;
         option.textContent = String(item.title || "Study chat").slice(0, 60);
         historySelect.append(option);
       });
     }
-    if (chats.length && !currentMessages.length) {
-      currentChatId = chats[0].id;
-      currentMessages = sanitizeHistory(chats[0].messages);
+    if (cachedCloudChats.length && !currentMessages.length) {
+      currentChatId = cachedCloudChats[0].id;
+      currentMessages = sanitizeHistory(cachedCloudChats[0].messages);
       if (historySelect) historySelect.value = currentChatId;
       saveLocalHistory(currentMessages);
       renderMessages();
     } else if (!currentChatId) {
-      currentChatId = chats[0]?.id || createChatId();
+      currentChatId = cachedCloudChats[0]?.id || createChatId();
     }
+    renderHistoryDrawer();
   }
 
   async function saveCloudChat() {
@@ -463,12 +552,20 @@
     if (!api || !api.getUser()) return;
     const firstUser = currentMessages.find(item => item.role === "user");
     const title = firstUser ? String(firstUser.text).slice(0, 60) : "Study chat";
+    const id = currentChatId || (currentChatId = createChatId());
     const textOnly = currentMessages.slice(-MAX_STORED_MESSAGES).map(item => ({
       role: item.role === "user" ? "user" : "assistant",
       text: item.text,
       createdAt: item.timestamp || Date.now()
     }));
-    await api.saveAiChat(currentChatId || (currentChatId = createChatId()), title, textOnly);
+    await api.saveAiChat(id, title, textOnly);
+    const existingIdx = cachedCloudChats.findIndex(item => item.id === id);
+    const summary = { id, title, messages: textOnly };
+    if (existingIdx >= 0) {
+      cachedCloudChats.splice(existingIdx, 1);
+    }
+    cachedCloudChats.unshift(summary);
+    renderHistoryDrawer();
   }
 
   /* -------------------------------------------------------------------------
@@ -853,24 +950,57 @@
     saveLocalHistory([]);
     if (historySelect) historySelect.value = "";
     renderMessages();
+    renderHistoryDrawer();
+    closeHistoryDrawer();
     updateSendState();
     input.focus();
   };
 
   if ($("aiNewChat")) $("aiNewChat").addEventListener("click", resetChat);
   if ($("anuHeaderNewChat")) $("anuHeaderNewChat").addEventListener("click", resetChat);
+  if (drawerNewChat) drawerNewChat.addEventListener("click", resetChat);
 
-  if ($("aiClearHistory")) {
-    $("aiClearHistory").addEventListener("click", async () => {
-      if (!window.taskoraCloud || !window.taskoraCloud.getUser()) return;
+  if (historyBtn) {
+    historyBtn.addEventListener("click", () => {
+      if (historyDrawer && historyDrawer.classList.contains("open")) closeHistoryDrawer();
+      else openHistoryDrawer();
+    });
+  }
+  if (historyClose) historyClose.addEventListener("click", closeHistoryDrawer);
+  if (historyBackdrop) historyBackdrop.addEventListener("click", closeHistoryDrawer);
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && historyDrawer && historyDrawer.classList.contains("open")) {
+      closeHistoryDrawer();
+    }
+  });
+
+  const performClearHistory = async () => {
+    const api = window.taskoraCloud;
+    if (api && api.getUser()) {
       try {
-        await window.taskoraCloud.clearAiChats();
-        resetChat();
-        showToast("Your chat history has been cleared.");
+        await api.clearAiChats();
       } catch {
         showToast("Chat history could not be cleared. Please try again.");
+        return;
       }
+    }
+    cachedCloudChats = [];
+    resetChat();
+    showToast("Your chat history has been cleared.");
+  };
+
+  if (drawerClearBtn && historyConfirm) {
+    drawerClearBtn.addEventListener("click", () => {
+      drawerClearBtn.hidden = true;
+      historyConfirm.hidden = false;
     });
+  }
+  if (clearCancelBtn) clearCancelBtn.addEventListener("click", resetClearConfirm);
+  if (clearConfirmBtn) clearConfirmBtn.addEventListener("click", performClearHistory);
+
+  if ($("aiClearHistory")) {
+    $("aiClearHistory").addEventListener("click", performClearHistory);
   }
 
   view.querySelectorAll("[data-ai-prompt]").forEach(button => {
@@ -894,6 +1024,7 @@
 
   if ($("aiBackButton")) {
     $("aiBackButton").addEventListener("click", () => {
+      closeHistoryDrawer();
       if (history.state && history.state.taskoraView === "anu-ai-screen") {
         history.back();
       } else {
@@ -911,7 +1042,12 @@
   }
 
   window.addEventListener("taskora-auth-state", event => {
-    setGate(!!event.detail && !!event.detail.signedIn);
+    const signedIn = !!event.detail && !!event.detail.signedIn;
+    if (!signedIn) {
+      cachedCloudChats = [];
+      renderHistoryDrawer();
+    }
+    setGate(signedIn);
   });
 
   window.addEventListener("taskora-cloud-loaded", () => {
@@ -936,6 +1072,7 @@
   // Bootstrap from localStorage (sanitized, text-only, latest 40 messages)
   currentMessages = loadLocalHistory();
   renderMessages();
+  renderHistoryDrawer();
   updateSendState();
   setGate(!!(window.taskoraCloud && window.taskoraCloud.getUser()));
 })();

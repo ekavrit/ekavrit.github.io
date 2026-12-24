@@ -10,6 +10,13 @@
   <div class="anu-glass-shell">
     <header class="anu-glass-header">
       <div class="anu-glass-brand">
+        <button class="anu-history-btn" id="anuHistoryBtn" type="button" aria-label="Chat history" aria-expanded="false" aria-controls="anuHistoryDrawer" title="Chat history">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+        </button>
         <div class="anu-glass-avatar" aria-hidden="true">A</div>
         <div>
           <h1>Anu AI</h1>
@@ -90,6 +97,25 @@
     <select id="aiHistorySelect" hidden aria-label="Saved chats"><option value="">Recent chats</option></select>
     <button id="aiNewChat" type="button" hidden>New chat</button><button id="aiClearHistory" type="button" hidden>Clear history</button>
     <div id="aiPrivacyNotice" class="anu-privacy-overlay" role="dialog" aria-modal="true" aria-labelledby="aiPrivacyTitle" hidden><div class="anu-privacy-card"><h2 id="aiPrivacyTitle">A quick privacy note</h2><p>Your questions are sent to an AI service to get answers. Please do not share personal information.</p><button id="aiPrivacyAccept" class="anu-glass-btn primary" type="button">I understand</button></div></div>
+    <div id="anuHistoryBackdrop" class="anu-history-backdrop" aria-hidden="true"></div>
+    <aside id="anuHistoryDrawer" class="anu-history-drawer" role="dialog" aria-modal="true" aria-label="Chat history" aria-hidden="true">
+      <div class="anu-history-head">
+        <h2>Chat History</h2>
+        <button class="anu-glass-btn anu-history-close" id="anuHistoryClose" type="button" aria-label="Close history">×</button>
+      </div>
+      <button class="anu-glass-btn primary anu-history-new" id="anuDrawerNewChat" type="button">+ New Chat</button>
+      <div class="anu-history-list" id="anuHistoryList"></div>
+      <div class="anu-history-footer">
+        <button class="anu-history-clear-btn" id="anuDrawerClearHistory" type="button">Clear History</button>
+        <div class="anu-history-confirm" id="anuHistoryConfirm" hidden>
+          <span>Clear all saved chats?</span>
+          <div class="anu-history-confirm-actions">
+            <button class="anu-glass-btn" id="anuClearCancel" type="button">Cancel</button>
+            <button class="anu-history-clear-btn confirm" id="anuClearConfirm" type="button">Clear</button>
+          </div>
+        </div>
+      </div>
+    </aside>
     <div id="anuLightbox" class="anu-lightbox" role="dialog" aria-modal="true" aria-label="Question image preview" hidden><img id="anuLightboxImg" alt="Zoomed question image"></div>
   </div>
 </section>
