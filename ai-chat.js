@@ -2,65 +2,64 @@
   "use strict";
 
   const PRIVACY_KEY = "ekavrit-ai-privacy-v1";
+  const CHAT_STORAGE_KEY = "ekavrit_anu_chat_v1";
+  const MAX_STORED_MESSAGES = 40;
+  const MAX_IMAGE_DIM = 1024;
+  const JPEG_QUALITY = 0.8;
+  const MAX_PROMPT_LENGTH = 1000;
+
   const $ = id => document.getElementById(id);
-  const view = $("aiAgentView");
-  const tile = document.querySelector('[data-ai-agent-tile]');
+  const view = $("anu-ai-screen");
+  const tile = document.querySelector("[data-ai-agent-tile]");
   if (!view) return;
 
   const gate = $("aiLoginGate");
   const chat = $("aiChatArea");
+  const setupNotice = $("anuSetupNotice");
+  const setupDetail = $("anuSetupDetail");
+  const sampleMath = $("anuSampleMath");
+  const feed = $("anuChatScroll");
+  const welcome = $("anuWelcome");
   const messagesBox = $("aiMessages");
+  const typing = $("aiTyping");
   const form = $("aiComposer");
   const input = $("aiInput");
   const sendButton = $("aiSend");
   const micButton = $("aiMic");
-  const typing = $("aiTyping");
+  const picButton = $("aiPic");
+  const imageInput = $("anuImageInput");
+  const attachPreview = $("anuAttachPreview");
+  const attachThumb = $("anuAttachThumb");
+  const attachName = $("anuAttachName");
+  const attachSize = $("anuAttachSize");
+  const attachRemove = $("anuAttachRemove");
+  const mathToggle = $("anuMathToggle");
+  const mathToolbar = $("anuMathToolbar");
   const privacy = $("aiPrivacyNotice");
   const historySelect = $("aiHistorySelect");
+  const lightbox = $("anuLightbox");
+  const lightboxImg = $("anuLightboxImg");
+  const statusText = $("status-text");
 
   let currentChatId = "";
   let currentMessages = [];
-  let currentUser = null;
+  let pendingImage = null;
   let nativeSpeech = null;
+  let browserRecognition = null;
+  let isListening = false;
   let sending = false;
 
+  const SAMPLE_MATH_TEXT =
+    "Sample formula: quadratic equation $ax^2 + bx + c = 0$ has roots:\n\n$$x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$$";
+
   function escapeHtml(value) {
-    return String(value == null ? "" : value).replace(/[&<>"']/g, character => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    })[character]);
-  }
-
-  function inlineFormat(value) {
-    let text = escapeHtml(value);
-    text = text.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-    text = text.replace(/\$(.+?)\$/g, '<code class="ai-math">$1</code>');
-    text = text.replace(/\\\((.+?)\\\)/g, '<code class="ai-math">$1</code>');
-    return text;
-  }
-
-  function formatReply(value) {
-    const lines = String(value || "").split(/\r?\n/);
-    const output = [];
-    let inList = false;
-    lines.forEach(line => {
-      const trimmed = line.trim();
-      const match = trimmed.match(/^[-*]\s+(.+)$/);
-      if (match) {
-        if (!inList) {
-          output.push("<ul>");
-          inList = true;
-        }
-        output.push("<li>" + inlineFormat(match[1]) + "</li>");
-      } else {
-        if (inList) {
-          output.push("</ul>");
-          inList = false;
-        }
-        if (trimmed) output.push("<p>" + inlineFormat(trimmed) + "</p>");
-      }
-    });
-    if (inList) output.push("</ul>");
-    return output.join("");
+    return String(value == null ? "" : value).replace(/[&<>"']/g, ch => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[ch]);
   }
 
   function showToast(message) {
@@ -71,73 +70,353 @@
     window.setTimeout(() => toast.classList.remove("show"), 2600);
   }
 
-  function userName() {
-    const user = window.taskoraCloud && window.taskoraCloud.getUser();
-    return (user && (user.displayName || (user.email || "").split("@")[0])) || "there";
-  }
-
-  function greeting() {
-    return "Hi " + userName() + "! What would you like to learn today?";
-  }
-
   function appLanguage() {
     const selected = $("profileLanguage") && $("profileLanguage").value;
     return selected || localStorage.getItem("taskora-language") || "hi";
   }
 
-  function voiceLanguage() {
-    const language = appLanguage();
-    return language === "ur" ? "ur-PK" : language === "en" ? "en-IN" : "hi-IN";
+  function formatTimestamp(ts) {
+    const date = new Date(Number(ts) || Date.now());
+    try {
+      return new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit" }).format(date);
+    } catch {
+      return date.toTimeString().slice(0, 5);
+    }
   }
 
-  function addBubble(role, text) {
-    const welcome = $("anuWelcome");
+  /* -------------------------------------------------------------------------
+     1. Protected Markdown + KaTeX math rendering
+     Protects fenced code blocks, inline code, and LaTeX blocks before escaping
+     and lightweight Markdown formatting so _ and * inside equations never break.
+     ------------------------------------------------------------------------- */
+  function renderFormattedContent(targetEl, rawText, options = {}) {
+    const renderMath = options.renderMath !== false;
+    const text = String(rawText || "");
+    const tokens = [];
+    const stash = html => {
+      const idx = tokens.length;
+      tokens.push(html);
+      return `@@ANU_TOKEN_${idx}@@`;
+    };
+
+    // 1. Fenced code blocks
+    const blockIndices = new Set();
+    let work = text.replace(/```([a-zA-Z0-9_-]*)\r?\n?([\s\S]*?)```/g, (_, _lang, code) => {
+      const idx = tokens.length;
+      blockIndices.add(idx);
+      return stash(`<pre><code>${escapeHtml(code.replace(/\n$/, ""))}</code></pre>`);
+    });
+
+    // 2. Inline code spans
+    work = work.replace(/`([^`\n]+)`/g, (_, code) => stash(`<code>${escapeHtml(code)}</code>`));
+
+    // 3. Display & inline LaTeX math blocks (preserve raw delimiters escaped for KaTeX auto-render)
+    work = work
+      .replace(/\$\$[\s\S]+?\$\$/g, match => {
+        blockIndices.add(tokens.length);
+        return stash(escapeHtml(match));
+      })
+      .replace(/\\\[[\s\S]+?\\\]/g, match => {
+        blockIndices.add(tokens.length);
+        return stash(escapeHtml(match));
+      })
+      .replace(/\\\([\s\S]+?\\\)/g, match => stash(escapeHtml(match)))
+      .replace(/(^|[^\\$])\$([^\n$]+?)\$/g, (_, prefix, inner) => `${prefix}${stash(escapeHtml("$" + inner + "$"))}`);
+
+    // 4. Escape remaining prose
+    work = escapeHtml(work);
+
+    // 5. Lightweight Markdown: **bold**, bullet lines, and line breaks
+    const lines = work.split(/\r?\n/);
+    const htmlParts = [];
+    let inList = false;
+    const formatInline = line => line.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    const isStandaloneBlock = line => {
+      const m = line.match(/^@@ANU_TOKEN_(\d+)@@$/);
+      return !!m && blockIndices.has(Number(m[1]));
+    };
+
+    for (const rawLine of lines) {
+      const trimmed = rawLine.trim();
+      const bullet = trimmed.match(/^[-*]\s+(.+)$/);
+      if (bullet) {
+        if (!inList) {
+          htmlParts.push("<ul>");
+          inList = true;
+        }
+        htmlParts.push(`<li>${formatInline(bullet[1])}</li>`);
+      } else {
+        if (inList) {
+          htmlParts.push("</ul>");
+          inList = false;
+        }
+        if (isStandaloneBlock(trimmed)) {
+          htmlParts.push(trimmed);
+        } else if (trimmed) {
+          htmlParts.push(`<p>${formatInline(rawLine)}</p>`);
+        }
+      }
+    }
+    if (inList) htmlParts.push("</ul>");
+
+    let html = htmlParts.join("") || (text ? `<p>${formatInline(work)}</p>` : "");
+
+    // 6. Restore protected tokens
+    html = html.replace(/@@ANU_TOKEN_(\d+)@@/g, (_, idx) => tokens[Number(idx)] || "");
+    targetEl.innerHTML = html;
+
+    // 7. Run KaTeX auto-render once complete
+    if (renderMath) runKatex(targetEl);
+  }
+
+  function runKatex(targetEl) {
+    if (!targetEl || typeof window.renderMathInElement !== "function") return;
+    try {
+      window.renderMathInElement(targetEl, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "\\[", right: "\\]", display: true },
+          { left: "$", right: "$", display: false },
+          { left: "\\(", right: "\\)", display: false }
+        ],
+        throwOnError: false
+      });
+    } catch (error) {
+      console.warn("KaTeX rendering skipped:", error);
+    }
+  }
+
+  /* -------------------------------------------------------------------------
+     2. localStorage persistence (latest 40 text messages, no base64 images)
+     + strictly alternating user -> model sanitizer (drops trailing orphan user)
+     ------------------------------------------------------------------------- */
+  function sanitizeHistory(messages) {
+    const clean = [];
+    for (const item of Array.isArray(messages) ? messages : []) {
+      const text = String(item && item.text != null ? item.text : "").trim();
+      if (!text) continue;
+      const role = item.role === "user" ? "user" : "model";
+      const timestamp = Number(item.createdAt || item.timestamp) || Date.now();
+      if (!clean.length && role === "model") continue;
+      if (clean.length && clean[clean.length - 1].role === role) {
+        clean[clean.length - 1] = { role, text, timestamp };
+      } else {
+        clean.push({ role, text, timestamp });
+      }
+    }
+    while (clean.length && clean[clean.length - 1].role === "user") {
+      clean.pop();
+    }
+    return clean.slice(-MAX_STORED_MESSAGES);
+  }
+
+  function saveLocalHistory(messages) {
+    try {
+      const textOnly = (Array.isArray(messages) ? messages : [])
+        .map(item => ({
+          role: item.role === "user" ? "user" : "model",
+          text: String(item.text || "").trim().slice(0, 4000),
+          timestamp: Number(item.createdAt || item.timestamp) || Date.now()
+        }))
+        .filter(item => item.text.length > 0)
+        .slice(-MAX_STORED_MESSAGES);
+      localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(textOnly));
+    } catch (error) {
+      console.warn("Could not save Anu chat history locally:", error);
+    }
+  }
+
+  function loadLocalHistory() {
+    try {
+      const raw = localStorage.getItem(CHAT_STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return sanitizeHistory(parsed);
+    } catch {
+      return [];
+    }
+  }
+
+  /* -------------------------------------------------------------------------
+     3. UI helpers: messages, copy button, timestamps, scrolling, send button
+     ------------------------------------------------------------------------- */
+  function scrollToBottom() {
+    if (!feed) return;
+    requestAnimationFrame(() => {
+      feed.scrollTop = feed.scrollHeight;
+    });
+  }
+
+  function updateSendState() {
+    const hasContent = input.value.trim().length > 0 || Boolean(pendingImage);
+    sendButton.disabled = sending || !hasContent;
+  }
+
+  function autoResize() {
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 132) + "px";
+  }
+
+  function showTyping(show) {
+    if (!typing) return;
+    typing.hidden = !show;
+    if (show) scrollToBottom();
+  }
+
+  function copyReplyText(text, button) {
+    const markCopied = () => {
+      const prev = button.textContent;
+      button.textContent = "Copied";
+      showToast("Reply copied!");
+      window.setTimeout(() => { button.textContent = prev || "Copy"; }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(markCopied).catch(() => fallbackCopy(text, markCopied));
+      return;
+    }
+    fallbackCopy(text, markCopied);
+  }
+
+  function fallbackCopy(text, onSuccess) {
+    try {
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      temp.setAttribute("readonly", "");
+      temp.style.cssText = "position:fixed;opacity:0;pointer-events:none";
+      document.body.append(temp);
+      temp.select();
+      document.execCommand("copy");
+      temp.remove();
+      onSuccess();
+    } catch {
+      showToast("Copy is not available on this device.");
+    }
+  }
+
+  function addMessageElement(msg, options = {}) {
+    const isUser = msg.role === "user";
     if (welcome) welcome.hidden = true;
-    const bubble = document.createElement("article");
-    bubble.className = "ai-message ai-message-" + role;
-    const label = document.createElement("span");
-    label.className = "ai-message-label";
-    label.textContent = role === "user" ? "You" : "Anu";
+
+    const article = document.createElement("article");
+    article.className = "anu-msg " + (isUser ? "anu-msg-user" : "anu-msg-assistant");
+
+    const head = document.createElement("div");
+    head.className = "anu-msg-head";
+    const roleLabel = document.createElement("span");
+    roleLabel.className = "anu-msg-role";
+    roleLabel.textContent = isUser ? "You" : "Anu AI";
+    head.append(roleLabel);
+
     const body = document.createElement("div");
-    body.className = "ai-message-body";
-    body.innerHTML = formatReply(text);
-    bubble.append(label, body);
-    messagesBox.append(bubble);
-    const feed = $("anuChatScroll");
-    if (feed) feed.scrollTop = feed.scrollHeight;
+    body.className = "anu-msg-body";
+
+    if (isUser && msg.previewUrl) {
+      const img = document.createElement("img");
+      img.src = msg.previewUrl;
+      img.alt = "Attached question photo";
+      img.className = "anu-msg-image";
+      img.addEventListener("click", () => {
+        if (lightbox && lightboxImg) {
+          lightboxImg.src = msg.previewUrl;
+          lightbox.hidden = false;
+        }
+      });
+      article.append(head, img);
+    } else {
+      article.append(head);
+    }
+
+    if (isUser) {
+      body.textContent = msg.text;
+    } else {
+      renderFormattedContent(body, msg.text, { renderMath: options.renderMath !== false });
+    }
+
+    const foot = document.createElement("div");
+    foot.className = "anu-msg-foot";
+    const timeEl = document.createElement("time");
+    timeEl.className = "anu-msg-time";
+    timeEl.textContent = formatTimestamp(msg.timestamp || msg.createdAt);
+
+    let copyBtn = null;
+    if (!isUser) {
+      copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "anu-copy-btn";
+      copyBtn.setAttribute("aria-label", "Copy reply");
+      copyBtn.textContent = "Copy";
+      let copySource = msg.text;
+      copyBtn.addEventListener("click", () => copyReplyText(copySource, copyBtn));
+      copyBtn._setSource = nextText => { copySource = nextText; };
+      foot.append(timeEl, copyBtn);
+    } else {
+      foot.append(timeEl);
+    }
+
+    article.append(body, foot);
+    messagesBox.append(article);
+    scrollToBottom();
+    return { article, body, copyBtn };
   }
 
   function renderMessages() {
     messagesBox.innerHTML = "";
-    const welcome = $("anuWelcome");
     if (welcome) welcome.hidden = currentMessages.length > 0;
-    if (currentMessages.length) {
-      addBubble("assistant", greeting());
-      currentMessages.forEach(message => addBubble(message.role === "user" ? "user" : "assistant", message.text));
+    currentMessages.forEach(msg => addMessageElement(msg, { renderMath: true }));
+  }
+
+  /* -------------------------------------------------------------------------
+     4. Firebase AI / App Check placeholder detection + login gate
+     ------------------------------------------------------------------------- */
+  function getAiStatus() {
+    const api = window.taskoraCloud;
+    if (api && typeof api.getAiStatus === "function") {
+      return api.getAiStatus();
+    }
+    return { configured: true, loading: true, firebaseReady: false, appCheckPlaceholder: false };
+  }
+
+  function showSetupNotice(status) {
+    if (!setupNotice) return;
+    setupNotice.hidden = false;
+    if (setupDetail) {
+      setupDetail.textContent = status.appCheckPlaceholder
+        ? "Replace YOUR_RECAPTCHA_ENTERPRISE_SITE_KEY in cloud-auth.js to enable live Firebase AI Logic streaming."
+        : "Update firebase-config.js with your Firebase Web App config to enable live Gemini streaming.";
+    }
+    if (sampleMath) {
+      renderFormattedContent(sampleMath, SAMPLE_MATH_TEXT, { renderMath: true });
     }
   }
 
+  function hideSetupNotice() {
+    if (setupNotice) setupNotice.hidden = true;
+  }
+
   function setGate(signedIn) {
+    const status = getAiStatus();
+    if (!status.loading && !status.configured) {
+      showSetupNotice(status);
+      gate.hidden = true;
+      chat.hidden = false;
+      if (statusText) statusText.textContent = "Setup preview • Sample KaTeX";
+      return;
+    }
+    hideSetupNotice();
     gate.hidden = !!signedIn;
     chat.hidden = !signedIn;
     if (signedIn) {
-      const status = $("status-text");
-      if (status) status.textContent = "Online • EKAVRIT Study Assistant";
-      currentUser = window.taskoraCloud && window.taskoraCloud.getUser();
-      if (!currentChatId) loadLatestChat().catch(error => {
-        console.error("Ananya chat history could not load:", error);
-        showToast("Previous chats could not load. You can still start a new chat.");
-      });
+      if (statusText) statusText.textContent = "Online • EKAVRIT Study Assistant";
+      if (!currentChatId) {
+        loadLatestChat().catch(error => {
+          console.error("Anu chat history could not load from cloud:", error);
+          showToast("Cloud chats could not load. Showing local history.");
+        });
+      }
       showPrivacyIfNeeded();
-      setupMicrophone();
+      setupNativeSpeechIfAvailable();
     } else {
-      const status = $("status-text");
-      if (status) status.textContent = "EKAVRIT Study Assistant";
-      currentUser = null;
-      currentChatId = "";
-      currentMessages = [];
-      messagesBox.innerHTML = "";
-      micButton.hidden = true;
+      if (statusText) statusText.textContent = "EKAVRIT Study Assistant";
     }
   }
 
@@ -145,9 +424,7 @@
     let accepted = false;
     try {
       accepted = localStorage.getItem(PRIVACY_KEY) === "accepted";
-    } catch (error) {
-      console.warn("Privacy preference storage is unavailable:", error);
-    }
+    } catch {}
     privacy.hidden = accepted;
   }
 
@@ -161,160 +438,277 @@
     const api = window.taskoraCloud;
     if (!api || !api.getUser()) return;
     const chats = await api.getAiChats();
-    historySelect.innerHTML = '<option value="">Recent chats</option>';
-    chats.forEach(item => {
-      const option = document.createElement("option");
-      option.value = item.id;
-      option.textContent = String(item.title || "Study chat").slice(0, 60);
-      historySelect.append(option);
-    });
-    if (chats.length) {
-      currentChatId = chats[0].id;
-      currentMessages = Array.isArray(chats[0].messages) ? chats[0].messages : [];
-      historySelect.value = currentChatId;
-    } else {
-      currentChatId = createChatId();
-      currentMessages = [];
+    if (historySelect) {
+      historySelect.innerHTML = '<option value="">Recent chats</option>';
+      chats.forEach(item => {
+        const option = document.createElement("option");
+        option.value = item.id;
+        option.textContent = String(item.title || "Study chat").slice(0, 60);
+        historySelect.append(option);
+      });
     }
-    renderMessages();
+    if (chats.length && !currentMessages.length) {
+      currentChatId = chats[0].id;
+      currentMessages = sanitizeHistory(chats[0].messages);
+      if (historySelect) historySelect.value = currentChatId;
+      saveLocalHistory(currentMessages);
+      renderMessages();
+    } else if (!currentChatId) {
+      currentChatId = chats[0]?.id || createChatId();
+    }
   }
 
-  async function openSavedChat(id) {
-    if (!id) return;
-    const chats = await window.taskoraCloud.getAiChats();
-    const saved = chats.find(item => item.id === id);
-    if (!saved) return;
-    currentChatId = saved.id;
-    currentMessages = Array.isArray(saved.messages) ? saved.messages : [];
-    renderMessages();
-  }
-
-  async function saveCurrentChat() {
+  async function saveCloudChat() {
     const api = window.taskoraCloud;
-    if (!api || !api.getUser()) throw new Error("Please log in to save your chat.");
-    const firstQuestion = currentMessages.find(item => item.role === "user");
-    const title = firstQuestion ? String(firstQuestion.text).slice(0, 60) : "New study chat";
-    await api.saveAiChat(currentChatId, title, currentMessages);
-    await refreshHistoryList();
+    if (!api || !api.getUser()) return;
+    const firstUser = currentMessages.find(item => item.role === "user");
+    const title = firstUser ? String(firstUser.text).slice(0, 60) : "Study chat";
+    const textOnly = currentMessages.slice(-MAX_STORED_MESSAGES).map(item => ({
+      role: item.role === "user" ? "user" : "assistant",
+      text: item.text,
+      createdAt: item.timestamp || Date.now()
+    }));
+    await api.saveAiChat(currentChatId || (currentChatId = createChatId()), title, textOnly);
   }
 
-  async function refreshHistoryList() {
-    const chats = await window.taskoraCloud.getAiChats();
-    const selected = currentChatId;
-    historySelect.innerHTML = '<option value="">Recent chats</option>';
-    chats.forEach(item => {
-      const option = document.createElement("option");
-      option.value = item.id;
-      option.textContent = String(item.title || "Study chat").slice(0, 60);
-      historySelect.append(option);
+  /* -------------------------------------------------------------------------
+     5. Image upload & canvas compression (max 1024px, JPEG quality 0.8)
+     ------------------------------------------------------------------------- */
+  function clearAttachment() {
+    pendingImage = null;
+    if (imageInput) imageInput.value = "";
+    if (attachPreview) attachPreview.hidden = true;
+    updateSendState();
+  }
+
+  function compressImage(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Could not read image file."));
+      reader.onload = ev => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("Invalid image file."));
+        img.onload = () => {
+          let width = img.naturalWidth || img.width;
+          let height = img.naturalHeight || img.height;
+          if (width > MAX_IMAGE_DIM || height > MAX_IMAGE_DIM) {
+            const ratio = Math.min(MAX_IMAGE_DIM / width, MAX_IMAGE_DIM / height);
+            width = Math.max(1, Math.round(width * ratio));
+            height = Math.max(1, Math.round(height * ratio));
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) {
+            reject(new Error("Canvas unavailable."));
+            return;
+          }
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL("image/jpeg", JPEG_QUALITY);
+          const base64 = dataUrl.split(",")[1] || "";
+          const padding = base64.endsWith("==") ? 2 : base64.endsWith("=") ? 1 : 0;
+          const bytes = Math.max(0, Math.floor((base64.length * 3) / 4) - padding);
+          const sizeKb = Math.max(1, Math.round(bytes / 1024));
+          resolve({
+            dataUrl,
+            base64,
+            mimeType: "image/jpeg",
+            sizeKb,
+            name: file.name || "question.jpg"
+          });
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
     });
-    historySelect.value = selected;
   }
 
-  function showTyping(show) {
-    typing.hidden = !show;
-    if (show) messagesBox.scrollTop = messagesBox.scrollHeight;
-  }
+  /* -------------------------------------------------------------------------
+     6. Streaming message send flow
+     ------------------------------------------------------------------------- */
+  async function sendMessage(overrideText) {
+    if (sending) return;
+    const raw = typeof overrideText === "string" ? overrideText : input.value;
+    const clean = String(raw || "").trim();
+    const imageObj = pendingImage;
+    if (!clean && !imageObj) return;
 
-  async function sendMessage(text) {
-    const clean = String(text || "").trim();
-    if (!clean || sending) return;
+    if (clean.length > MAX_PROMPT_LENGTH) {
+      showToast("Please keep each question under 1,000 characters.");
+      return;
+    }
+
+    if (isListening && browserRecognition) {
+      try { browserRecognition.stop(); } catch {}
+    }
+
+    const status = getAiStatus();
+    const userText = clean || "Please solve the question shown in this image step by step.";
+    const historyForModel = sanitizeHistory(currentMessages);
+
+    if (!status.loading && !status.configured) {
+      const userMsg = { role: "user", text: userText, timestamp: Date.now(), previewUrl: imageObj?.dataUrl || "" };
+      currentMessages.push({ role: "user", text: userText, timestamp: userMsg.timestamp });
+      addMessageElement(userMsg);
+      input.value = "";
+      autoResize();
+      clearAttachment();
+      const noticeReply = "Firebase AI Logic / App Check keys are still placeholders. Update `firebase-config.js` or `RECAPTCHA_SITE_KEY` in `cloud-auth.js` for live Gemini replies.\n\n" + SAMPLE_MATH_TEXT;
+      const modelMsg = { role: "model", text: noticeReply, timestamp: Date.now() };
+      currentMessages.push(modelMsg);
+      saveLocalHistory(currentMessages);
+      addMessageElement(modelMsg, { renderMath: true });
+      return;
+    }
+
     const api = window.taskoraCloud;
     if (!api || !api.getUser()) {
       setGate(false);
-      return;
-    }
-    if (!currentChatId) {
-      currentChatId = createChatId();
-      currentMessages = [];
-      renderMessages();
-    }
-    if (clean.length > 1000) {
-      showToast("Please keep each question under 1,000 characters.");
       return;
     }
     if (localStorage.getItem(PRIVACY_KEY) !== "accepted") {
       showPrivacyIfNeeded();
       return;
     }
+
     sending = true;
     sendButton.disabled = true;
     input.disabled = true;
-    const userMessage = { role: "user", text: clean, createdAt: Date.now() };
-    currentMessages.push(userMessage);
-    addBubble("user", clean);
+
+    const userMsg = {
+      role: "user",
+      text: userText,
+      timestamp: Date.now(),
+      previewUrl: imageObj ? imageObj.dataUrl : ""
+    };
+    currentMessages.push({ role: "user", text: userText, timestamp: userMsg.timestamp });
+    saveLocalHistory(currentMessages);
+    addMessageElement(userMsg);
+
     input.value = "";
+    autoResize();
+    clearAttachment();
     showTyping(true);
 
+    let streamBubble = null;
     try {
-      const reply = String(await api.askAI(currentMessages.slice(0, -1), clean, appLanguage()) || "").trim();
-      if (!reply) throw new Error("Ananya could not prepare an answer. Please try again.");
-      currentMessages.push({ role: "assistant", text: reply, createdAt: Date.now() });
+      let fullReply = "";
+      const onChunk = (_chunk, accumulated) => {
+        fullReply = accumulated;
+        if (!streamBubble) {
+          showTyping(false);
+          streamBubble = addMessageElement(
+            { role: "model", text: "", timestamp: Date.now() },
+            { renderMath: false }
+          );
+        }
+        renderFormattedContent(streamBubble.body, fullReply, { renderMath: false });
+        if (streamBubble.copyBtn && streamBubble.copyBtn._setSource) {
+          streamBubble.copyBtn._setSource(fullReply);
+        }
+        scrollToBottom();
+      };
+
+      const finalText = typeof api.askAIStream === "function"
+        ? await api.askAIStream(historyForModel, userText, appLanguage(), {
+            image: imageObj ? { mimeType: imageObj.mimeType, base64: imageObj.base64 } : null,
+            onChunk
+          })
+        : await api.askAI(historyForModel, userText, appLanguage());
+
+      const reply = String(finalText || fullReply || "").trim();
+      if (!reply) throw new Error("Anu could not prepare an answer. Please try again.");
+
       showTyping(false);
-      addBubble("assistant", reply);
+      if (!streamBubble) {
+        streamBubble = addMessageElement(
+          { role: "model", text: reply, timestamp: Date.now() },
+          { renderMath: true }
+        );
+      } else {
+        renderFormattedContent(streamBubble.body, reply, { renderMath: true });
+        if (streamBubble.copyBtn && streamBubble.copyBtn._setSource) {
+          streamBubble.copyBtn._setSource(reply);
+        }
+      }
+
+      currentMessages.push({ role: "model", text: reply, timestamp: Date.now() });
+      saveLocalHistory(currentMessages);
+      scrollToBottom();
+
       try {
-        await saveCurrentChat();
+        await saveCloudChat();
       } catch (saveError) {
-        console.warn("Ananya answered, but chat history could not be saved:", saveError);
-        showToast("Answer received. Chat history could not sync; check your connection.");
+        console.warn("Reply received, cloud chat sync skipped:", saveError);
       }
     } catch (error) {
       showTyping(false);
-      const message = error.name === "AbortError"
-        ? "Ananya is taking longer than usual. Please try sending your question again."
-        : error.code === "DAILY_LIMIT"
-          ? "You have reached today's 30-message limit. Come back tomorrow and Ananya will be ready to help."
-          : (error.message || "Ananya is resting, please try again in a bit.");
-      addBubble("assistant", message);
-      if (error.code !== "DAILY_LIMIT") console.error("Ananya request failed:", error);
-      try {
-        currentMessages.push({ role: "assistant", text: message, createdAt: Date.now() });
-        await saveCurrentChat();
-      } catch (saveError) {
-        console.warn("Ananya error message could not be saved:", saveError);
+      const message = error.code === "DAILY_LIMIT"
+        ? "You have reached today's 30-message limit. Come back tomorrow and Anu will be ready to help."
+        : error.code === "AI_NOT_CONFIGURED"
+          ? "Firebase AI Logic setup is incomplete. " + SAMPLE_MATH_TEXT
+          : error.name === "AbortError"
+            ? "Anu is taking longer than usual. Please try again."
+            : (error.message || "Anu is resting, please try again in a bit.");
+      if (streamBubble) {
+        renderFormattedContent(streamBubble.body, message, { renderMath: true });
+      } else {
+        addMessageElement({ role: "model", text: message, timestamp: Date.now() }, { renderMath: true });
+      }
+      if (error.code !== "DAILY_LIMIT" && error.code !== "AI_NOT_CONFIGURED") {
+        console.error("Anu request failed:", error);
       }
     } finally {
       sending = false;
-      sendButton.disabled = false;
       input.disabled = false;
+      updateSendState();
       input.focus();
     }
   }
 
-  async function setupMicrophone() {
-    micButton.hidden = true;
+  /* -------------------------------------------------------------------------
+     7. Voice input (Capacitor native + Web Speech API en-IN with pulsing state)
+     ------------------------------------------------------------------------- */
+  async function setupNativeSpeechIfAvailable() {
     const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-    if (isNative) {
-      try {
-        const module = await import("./ai-speech.bundle.js");
-        nativeSpeech = module.SpeechRecognition;
-        const result = await nativeSpeech.available();
-        micButton.hidden = !result.available;
-      } catch (error) {
-        console.info("Native speech recognition is unavailable:", error);
-        micButton.hidden = true;
-      }
-      return;
+    if (!isNative) return;
+    try {
+      const mod = await import("./ai-speech.bundle.js");
+      nativeSpeech = mod.SpeechRecognition;
+    } catch {
+      nativeSpeech = null;
     }
-    const BrowserSpeech = window.SpeechRecognition || window.webkitSpeechRecognition;
-    micButton.hidden = !BrowserSpeech;
   }
 
-  async function startMicrophone() {
+  function setListeningState(active) {
+    isListening = active;
+    micButton.classList.toggle("is-listening", active);
+    micButton.setAttribute("aria-pressed", String(active));
+  }
+
+  async function startVoiceInput() {
     const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
     if (isNative) {
       try {
+        if (!nativeSpeech) await setupNativeSpeechIfAvailable();
         if (!nativeSpeech) {
-          const module = await import("./ai-speech.bundle.js");
-          nativeSpeech = module.SpeechRecognition;
+          showToast("Voice input is not available on this device.");
+          return;
         }
-        const permission = await nativeSpeech.requestPermissions();
-        if (permission.speechRecognition !== "granted") {
+        const avail = await nativeSpeech.available();
+        if (!avail || !avail.available) {
+          showToast("Voice input is not available on this device.");
+          return;
+        }
+        const perm = await nativeSpeech.requestPermissions();
+        if (perm.speechRecognition !== "granted") {
           showToast("Please allow microphone permission to use voice input.");
           return;
         }
+        setListeningState(true);
         const result = await nativeSpeech.start({
-          language: voiceLanguage(),
+          language: "en-IN",
           maxResults: 1,
           popup: true,
           partialResults: false
@@ -322,151 +716,226 @@
         const spoken = result && result.matches && result.matches[0];
         if (spoken) {
           input.value = (input.value ? input.value + " " : "") + spoken;
+          autoResize();
+          updateSendState();
           input.focus();
         }
       } catch (error) {
-        console.error("Native voice input failed:", error);
+        console.warn("Native voice input unavailable:", error);
         showToast("Voice input is not available right now.");
+      } finally {
+        setListeningState(false);
       }
       return;
     }
 
-    const BrowserSpeech = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!BrowserSpeech) {
-      micButton.hidden = true;
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      showToast("Voice input is not supported in this browser or WebView.");
       return;
     }
-    const recognition = new BrowserSpeech();
-    recognition.lang = voiceLanguage();
+    if (isListening && browserRecognition) {
+      browserRecognition.stop();
+      return;
+    }
+    const recognition = new SpeechRecognition();
+    browserRecognition = recognition;
+    recognition.lang = "en-IN";
     recognition.maxAlternatives = 1;
-    recognition.interimResults = false;
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    const baseText = input.value.trim();
+
+    recognition.onstart = () => setListeningState(true);
     recognition.onresult = event => {
-      const spoken = event.results && event.results[0] && event.results[0][0] && event.results[0][0].transcript;
-      if (spoken) input.value = (input.value ? input.value + " " : "") + spoken;
+      let transcript = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        transcript += event.results[i][0].transcript;
+      }
+      input.value = baseText ? `${baseText} ${transcript}` : transcript;
+      autoResize();
+      updateSendState();
+    };
+    recognition.onerror = event => {
+      if (event && event.error === "not-allowed") {
+        showToast("Please allow microphone permission for voice input.");
+      } else if (!event || event.error !== "aborted") {
+        showToast("Could not hear you clearly. Please try again.");
+      }
+    };
+    recognition.onend = () => {
+      setListeningState(false);
+      browserRecognition = null;
       input.focus();
     };
-    recognition.onerror = () => showToast("Voice input could not hear you. Please try again.");
-    recognition.start();
+    try {
+      recognition.start();
+    } catch {
+      setListeningState(false);
+      showToast("Microphone is busy. Please try again.");
+    }
   }
 
-
-  const mathToggle = $("anuMathToggle");
-  const mathToolbar = $("anuMathToolbar");
+  /* -------------------------------------------------------------------------
+     8. Event wiring
+     ------------------------------------------------------------------------- */
   if (mathToggle && mathToolbar) {
-    mathToggle.addEventListener("click", () => mathToolbar.classList.toggle("open"));
+    mathToggle.addEventListener("click", () => {
+      const open = mathToolbar.classList.toggle("open");
+      mathToggle.classList.toggle("is-active", open);
+      mathToggle.setAttribute("aria-expanded", String(open));
+    });
     mathToolbar.addEventListener("click", event => {
       const key = event.target.closest("[data-insert]");
       if (!key) return;
       const symbol = key.dataset.insert || "";
-      const start = input.selectionStart, end = input.selectionEnd;
-      input.value = input.value.slice(0,start) + symbol + input.value.slice(end);
+      const start = typeof input.selectionStart === "number" ? input.selectionStart : input.value.length;
+      const end = typeof input.selectionEnd === "number" ? input.selectionEnd : start;
+      input.value = input.value.slice(0, start) + symbol + input.value.slice(end);
       const cursor = start + (symbol === "√()" ? 2 : symbol.length);
-      input.setSelectionRange(cursor,cursor);
+      input.setSelectionRange(cursor, cursor);
+      autoResize();
+      updateSendState();
       input.focus();
     });
   }
+
+  if (picButton && imageInput) {
+    picButton.addEventListener("click", () => imageInput.click());
+    imageInput.addEventListener("change", async event => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        showToast("Please select a valid image file.");
+        return;
+      }
+      try {
+        pendingImage = await compressImage(file);
+        if (attachThumb) attachThumb.src = pendingImage.dataUrl;
+        if (attachName) attachName.textContent = pendingImage.name;
+        if (attachSize) attachSize.textContent = `${pendingImage.sizeKb} KB (compressed JPEG)`;
+        if (attachPreview) attachPreview.hidden = false;
+        updateSendState();
+        input.focus();
+      } catch (error) {
+        console.warn("Image compression failed:", error);
+        showToast("Could not load that image. Please try another photo.");
+      }
+    });
+  }
+
+  if (attachRemove) attachRemove.addEventListener("click", clearAttachment);
+  if (lightbox) lightbox.addEventListener("click", () => { lightbox.hidden = true; });
+
   input.addEventListener("input", () => {
-    input.style.height = "auto";
-    input.style.height = Math.min(input.scrollHeight,110) + "px";
+    autoResize();
+    updateSendState();
+  });
+
+  input.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      sendMessage();
+    }
   });
 
   form.addEventListener("submit", event => {
     event.preventDefault();
-    sendMessage(input.value);
+    sendMessage();
   });
-  micButton.addEventListener("click", startMicrophone);
-  $("aiNewChat").addEventListener("click", () => {
+
+  micButton.addEventListener("click", startVoiceInput);
+
+  const resetChat = () => {
     currentChatId = createChatId();
     currentMessages = [];
-    historySelect.value = "";
+    clearAttachment();
+    saveLocalHistory([]);
+    if (historySelect) historySelect.value = "";
     renderMessages();
+    updateSendState();
     input.focus();
-  });
-  $("aiClearHistory").addEventListener("click", async () => {
-    if (!window.taskoraCloud || !window.taskoraCloud.getUser()) return;
-    if (!window.confirm("Clear all your Ananya chat history? This cannot be undone.")) return;
-    try {
-      await window.taskoraCloud.clearAiChats();
-      currentChatId = createChatId();
-      currentMessages = [];
-      await refreshHistoryList();
-      renderMessages();
-      showToast("Your chat history has been cleared.");
-    } catch (error) {
-      showToast("Chat history could not be cleared. Please try again.");
-    }
-  });
-  historySelect.addEventListener("change", event => {
-    openSavedChat(event.target.value).catch(error => {
-      console.error("Saved Ananya chat could not open:", error);
-      showToast("This chat could not be opened.");
-    });
-  });
-  document.querySelectorAll("[data-ai-prompt]").forEach(button => {
-    button.addEventListener("click", () => {
-      const prompt = button.dataset.aiPrompt || "";
-      input.value = input.value ? prompt + ": " + input.value : prompt + ": ";
-      input.focus();
-    });
-  });
-  const anuSidebar = $("anuSidebar");
-  const anuSidebarBackdrop = $("anuSidebarBackdrop");
-  const anuMenuBtn = $("anuMenuBtn");
-  const closeAnuSidebar = () => {
-    if (anuSidebar) anuSidebar.classList.remove("open");
-    if (anuSidebarBackdrop) anuSidebarBackdrop.classList.remove("open");
   };
-  if (anuMenuBtn) anuMenuBtn.addEventListener("click", () => {
-    if (anuSidebar) anuSidebar.classList.add("open");
-    if (anuSidebarBackdrop) anuSidebarBackdrop.classList.add("open");
-  });
-  if (anuSidebarBackdrop) anuSidebarBackdrop.addEventListener("click", closeAnuSidebar);
-  if (historySelect) historySelect.addEventListener("change", closeAnuSidebar);
 
-  const headerNewChat = $("anuHeaderNewChat");
-  if (headerNewChat) headerNewChat.addEventListener("click", () => $("aiNewChat").click());
-  const picButton = $("aiPic");
-  if (picButton) picButton.addEventListener("click", () => showToast("Photo question solving is not connected yet. You can type the question for now."));
+  if ($("aiNewChat")) $("aiNewChat").addEventListener("click", resetChat);
+  if ($("anuHeaderNewChat")) $("anuHeaderNewChat").addEventListener("click", resetChat);
 
-  const anuThemeSelect = $("anuThemeSelect");
-  if (anuThemeSelect) {
-    const savedAnuTheme = localStorage.getItem("ekavrit-anu-theme") || "pastel";
-    anuThemeSelect.value = savedAnuTheme;
-    view.dataset.anuTheme = savedAnuTheme;
-    anuThemeSelect.addEventListener("change", () => {
-      view.dataset.anuTheme = anuThemeSelect.value;
-      localStorage.setItem("ekavrit-anu-theme", anuThemeSelect.value);
+  if ($("aiClearHistory")) {
+    $("aiClearHistory").addEventListener("click", async () => {
+      if (!window.taskoraCloud || !window.taskoraCloud.getUser()) return;
+      try {
+        await window.taskoraCloud.clearAiChats();
+        resetChat();
+        showToast("Your chat history has been cleared.");
+      } catch {
+        showToast("Chat history could not be cleared. Please try again.");
+      }
     });
   }
 
-  $("aiPrivacyAccept").addEventListener("click", () => {
-    try {
-      localStorage.setItem(PRIVACY_KEY, "accepted");
-    } catch (error) {
-      console.warn("Privacy preference could not be saved:", error);
-    }
-    privacy.hidden = true;
-    input.focus();
+  view.querySelectorAll("[data-ai-prompt]").forEach(button => {
+    button.addEventListener("click", () => {
+      const prompt = button.dataset.aiPrompt || "";
+      if (prompt) sendMessage(prompt);
+    });
   });
-  $("aiLoginButton").addEventListener("click", () => window.dispatchEvent(new Event("taskora-open-login")));
-  $("aiBackButton").addEventListener("click", () => {
-    if (history.state && history.state.taskoraView === "aiAgentView") history.back();
-    else {
-      document.querySelectorAll(".view").forEach(item => item.classList.toggle("active", item.id === "dashboardView"));
-    }
-  });
-  if (tile) tile.addEventListener("click", () => setGate(!!(window.taskoraCloud && window.taskoraCloud.getUser())));
+
+  if ($("aiPrivacyAccept")) {
+    $("aiPrivacyAccept").addEventListener("click", () => {
+      try { localStorage.setItem(PRIVACY_KEY, "accepted"); } catch {}
+      privacy.hidden = true;
+      input.focus();
+    });
+  }
+
+  if ($("aiLoginButton")) {
+    $("aiLoginButton").addEventListener("click", () => window.dispatchEvent(new Event("taskora-open-login")));
+  }
+
+  if ($("aiBackButton")) {
+    $("aiBackButton").addEventListener("click", () => {
+      if (history.state && history.state.taskoraView === "anu-ai-screen") {
+        history.back();
+      } else {
+        document.querySelectorAll(".view").forEach(item => item.classList.toggle("active", item.id === "dashboardView"));
+        document.querySelectorAll(".nav-item").forEach(btn => btn.classList.toggle("active", btn.dataset.nav === "dashboardView"));
+      }
+    });
+  }
+
+  if (tile) {
+    tile.addEventListener("click", () => {
+      setGate(!!(window.taskoraCloud && window.taskoraCloud.getUser()));
+      scrollToBottom();
+    });
+  }
+
   window.addEventListener("taskora-auth-state", event => {
-    if (view.classList.contains("active")) setGate(!!event.detail && !!event.detail.signedIn);
+    setGate(!!event.detail && !!event.detail.signedIn);
   });
+
   window.addEventListener("taskora-cloud-loaded", () => {
-    if (view.classList.contains("active") && window.taskoraCloud && window.taskoraCloud.getUser()) {
+    if (window.taskoraCloud && window.taskoraCloud.getUser()) {
       setGate(true);
     }
   });
+
   window.addEventListener("taskora-theme-changed", () => {
     view.style.colorScheme = getComputedStyle(document.documentElement).colorScheme;
   });
 
+  // Expose read-only test hooks for local verification
+  window.ekavritAnuHelpers = { sanitizeHistory, renderFormattedContent, loadLocalHistory, saveLocalHistory };
+
+  // Re-run KaTeX on any rendered math once deferred KaTeX scripts finish loading
+  window.addEventListener("load", () => {
+    runKatex(messagesBox);
+    if (setupNotice && !setupNotice.hidden && sampleMath) runKatex(sampleMath);
+  });
+
+  // Bootstrap from localStorage (sanitized, text-only, latest 40 messages)
+  currentMessages = loadLocalHistory();
+  renderMessages();
+  updateSendState();
   setGate(!!(window.taskoraCloud && window.taskoraCloud.getUser()));
 })();

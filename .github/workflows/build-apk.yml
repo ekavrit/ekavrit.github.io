@@ -134,10 +134,13 @@ jobs:
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           text = manifest.read_text()
           permissions = [
+              '    <uses-permission android:name="android.permission.INTERNET" />',
               '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
               '    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />',
               '    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />',
-              '    <uses-permission android:name="android.permission.VIBRATE" />'
+              '    <uses-permission android:name="android.permission.VIBRATE" />',
+              '    <uses-permission android:name="android.permission.RECORD_AUDIO" />',
+              '    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />'
           ]
           for item in permissions:
               if item not in text:
