@@ -3,7 +3,10 @@
 
   const PRIVACY_KEY = "ekavrit-ai-privacy-v1";
   const CHAT_STORAGE_KEY = "ekavrit_anu_chat_v1";
+  const SESSIONS_STORAGE_KEY = "ekavrit_anu_sessions_v1";
+  const ACTIVE_CHAT_KEY = "ekavrit_anu_active_chat_v1";
   const MAX_STORED_MESSAGES = 40;
+  const MAX_LOCAL_SESSIONS = 30;
   const MAX_IMAGE_DIM = 1024;
   const JPEG_QUALITY = 0.8;
   const MAX_PROMPT_LENGTH = 1000;
@@ -54,6 +57,7 @@
   let currentChatId = "";
   let currentMessages = [];
   let cachedCloudChats = [];
+  let localSessions = [];
   let pendingImage = null;
   let nativeSpeech = null;
   let browserRecognition = null;
@@ -199,11 +203,31 @@
 
   /* -------------------------------------------------------------------------
      2. localStorage persistence (latest 40 text messages, no base64 images)
-     + strictly alternating user -> model sanitizer (drops trailing orphan user)
+     + multi-session archive (ekavrit_anu_sessions_v1) so every conversation
+     stays saved in Chat History even offline or after New Chat.
+     + strictly alternating user -> model sanitizer for Gemini startChat().
      ------------------------------------------------------------------------- */
+  function normalizeMessages(messages) {
+    return (Array.isArray(messages) ? messages : [])
+      .map(item => {
+        const text = String(item && item.text != null ? item.text : "").trim().slice(0, 4000);
+        if (!text) return null;
+        const entry = {
+          role: item.role === "user" ? "user" : "model",
+          text,
+          timestamp: Number(item.createdAt || item.timestamp) || Date.now()
+        };
+        if (item.isError) entry.isError = true;
+        return entry;
+      })
+      .filter(Boolean)
+      .slice(-MAX_STORED_MESSAGES);
+  }
+
   function sanitizeHistory(messages) {
     const clean = [];
     for (const item of Array.isArray(messages) ? messages : []) {
+      if (item && item.isError) continue;
       const text = String(item && item.text != null ? item.text : "").trim();
       if (!text) continue;
       const role = item.role === "user" ? "user" : "model";
@@ -221,16 +245,41 @@
     return clean.slice(-MAX_STORED_MESSAGES);
   }
 
+  function getChatTitle(messages) {
+    const firstUser = (Array.isArray(messages) ? messages : []).find(item => item.role === "user" && item.text);
+    const raw = firstUser ? String(firstUser.text).replace(/\s+/g, " ").trim() : "Study chat";
+    return raw.slice(0, 60) || "Study chat";
+  }
+
+  function getUpdatedAtMs(value) {
+    if (typeof value === "number" && Number.isFinite(value)) return value;
+    if (value && typeof value.toMillis === "function") return value.toMillis();
+    if (value && typeof value.seconds === "number") return value.seconds * 1000;
+    return 0;
+  }
+
+  function saveActiveChatId(id) {
+    try {
+      if (id) localStorage.setItem(ACTIVE_CHAT_KEY, String(id));
+      else localStorage.removeItem(ACTIVE_CHAT_KEY);
+    } catch {}
+  }
+
+  function loadActiveChatId() {
+    try {
+      return localStorage.getItem(ACTIVE_CHAT_KEY) || "";
+    } catch {
+      return "";
+    }
+  }
+
   function saveLocalHistory(messages) {
     try {
-      const textOnly = (Array.isArray(messages) ? messages : [])
-        .map(item => ({
-          role: item.role === "user" ? "user" : "model",
-          text: String(item.text || "").trim().slice(0, 4000),
-          timestamp: Number(item.createdAt || item.timestamp) || Date.now()
-        }))
-        .filter(item => item.text.length > 0)
-        .slice(-MAX_STORED_MESSAGES);
+      const textOnly = normalizeMessages(messages).map(item => {
+        const clean = { role: item.role, text: item.text, timestamp: item.timestamp };
+        if (item.isError) clean.isError = true;
+        return clean;
+      });
       localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(textOnly));
     } catch (error) {
       console.warn("Could not save Anu chat history locally:", error);
@@ -246,6 +295,138 @@
     } catch {
       return [];
     }
+  }
+
+  function loadRawLocalHistory() {
+    try {
+      const raw = localStorage.getItem(CHAT_STORAGE_KEY);
+      if (!raw) return [];
+      return normalizeMessages(JSON.parse(raw));
+    } catch {
+      return [];
+    }
+  }
+
+  function saveLocalSessions() {
+    try {
+      const safe = localSessions
+        .slice(0, MAX_LOCAL_SESSIONS)
+        .map(item => ({
+          id: String(item.id),
+          title: String(item.title || "Study chat").slice(0, 60),
+          messages: normalizeMessages(item.messages),
+          updatedAt: Number(item.updatedAt) || Date.now(),
+          synced: !!item.synced
+        }))
+        .filter(item => item.messages.length > 0);
+      localSessions = safe;
+      localStorage.setItem(SESSIONS_STORAGE_KEY, JSON.stringify(safe));
+    } catch (error) {
+      console.warn("Could not save Anu chat sessions locally:", error);
+    }
+  }
+
+  function loadLocalSessions() {
+    try {
+      const raw = localStorage.getItem(SESSIONS_STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed
+        .map(item => ({
+          id: String(item?.id || ""),
+          title: String(item?.title || getChatTitle(item?.messages)).slice(0, 60),
+          messages: normalizeMessages(item?.messages),
+          updatedAt: Number(item?.updatedAt) || 0,
+          synced: !!item?.synced
+        }))
+        .filter(item => item.id && item.messages.length > 0)
+        .sort((a, b) => b.updatedAt - a.updatedAt)
+        .slice(0, MAX_LOCAL_SESSIONS);
+    } catch {
+      return [];
+    }
+  }
+
+  function upsertLocalSession(id, messages, synced = false) {
+    const clean = normalizeMessages(messages);
+    if (!clean.length) return null;
+    const chatId = id || createChatId();
+    const lastTs = clean[clean.length - 1].timestamp || Date.now();
+    const session = {
+      id: chatId,
+      title: getChatTitle(clean),
+      messages: clean,
+      updatedAt: Math.max(Date.now(), lastTs),
+      synced: !!synced
+    };
+    const idx = localSessions.findIndex(item => item.id === chatId);
+    if (idx >= 0) {
+      if (!synced) session.synced = false;
+      localSessions.splice(idx, 1);
+    }
+    localSessions.unshift(session);
+    saveLocalSessions();
+    return session;
+  }
+
+  function persistActiveConversation(synced = false) {
+    saveLocalHistory(currentMessages);
+    if (!currentMessages.length) return null;
+    if (!currentChatId) currentChatId = createChatId();
+    saveActiveChatId(currentChatId);
+    return upsertLocalSession(currentChatId, currentMessages, synced);
+  }
+
+  function getMergedHistoryItems() {
+    const map = new Map();
+    const addItem = (item, source) => {
+      if (!item || !item.id) return;
+      const messages = normalizeMessages(item.messages);
+      if (!messages.length) return;
+      const updatedAt = getUpdatedAtMs(item.updatedAt) || messages[messages.length - 1].timestamp || 0;
+      const candidate = {
+        id: String(item.id),
+        title: String(item.title || getChatTitle(messages)).slice(0, 60),
+        messages,
+        updatedAt,
+        source,
+        synced: source === "cloud" ? true : !!item.synced
+      };
+      const existing = map.get(candidate.id);
+      if (!existing) {
+        map.set(candidate.id, candidate);
+        return;
+      }
+      // Keep the richer/newer copy so unsynced local turns never get hidden by stale cloud data
+      const preferCandidate =
+        candidate.messages.length > existing.messages.length ||
+        (candidate.messages.length === existing.messages.length && candidate.source === "cloud" && existing.source !== "cloud") ||
+        (candidate.messages.length === existing.messages.length && candidate.updatedAt > existing.updatedAt);
+      if (preferCandidate) {
+        map.set(candidate.id, {
+          ...candidate,
+          synced: candidate.messages.length === existing.messages.length
+            ? (existing.synced || candidate.synced)
+            : candidate.synced
+        });
+      }
+    };
+
+    cachedCloudChats.forEach(item => addItem(item, "cloud"));
+    localSessions.forEach(item => addItem(item, item.synced ? "cloud" : "local"));
+    if (currentMessages.length) {
+      const lastTs = Number(currentMessages[currentMessages.length - 1]?.timestamp) || Date.now();
+      addItem({
+        id: currentChatId || "local-current",
+        title: getChatTitle(currentMessages),
+        messages: currentMessages,
+        updatedAt: lastTs,
+        synced: false
+      }, "local");
+    }
+
+    return Array.from(map.values()).sort((a, b) => b.updatedAt - a.updatedAt);
   }
 
   /* -------------------------------------------------------------------------
@@ -448,16 +629,7 @@
   function renderHistoryDrawer() {
     if (!historyList) return;
     historyList.innerHTML = "";
-    const items = cachedCloudChats.length
-      ? cachedCloudChats
-      : (currentMessages.length
-          ? [{
-              id: currentChatId || "local-current",
-              title: (currentMessages.find(m => m.role === "user")?.text || "Current chat").slice(0, 60),
-              messages: currentMessages,
-              localOnly: true
-            }]
-          : []);
+    const items = getMergedHistoryItems();
     if (!items.length) {
       const empty = document.createElement("p");
       empty.className = "anu-history-empty";
@@ -468,19 +640,27 @@
     items.forEach(item => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "anu-history-item" + (item.id === currentChatId || (item.localOnly && !currentChatId) ? " active" : "");
+      const isCurrent = item.id === currentChatId || (item.id === "local-current" && !currentChatId);
+      btn.className = "anu-history-item" + (isCurrent ? " active" : "");
       const title = document.createElement("strong");
       title.textContent = String(item.title || "Study chat").slice(0, 60);
       const count = Array.isArray(item.messages) ? item.messages.length : 0;
+      const timeLabel = item.updatedAt ? " • " + formatTimestamp(item.updatedAt) : "";
       const meta = document.createElement("small");
-      meta.textContent = item.localOnly
-        ? `This device • ${count} message${count === 1 ? "" : "s"}`
-        : `${count} message${count === 1 ? "" : "s"}`;
+      meta.textContent = (item.synced ? "" : "This device • ") +
+        `${count} message${count === 1 ? "" : "s"}${timeLabel}`;
       btn.append(title, meta);
       btn.addEventListener("click", () => {
-        if (!item.localOnly) {
-          currentChatId = item.id;
-          currentMessages = sanitizeHistory(item.messages);
+        if (!isCurrent) {
+          if (currentMessages.length) {
+            persistActiveConversation(false);
+            if (window.taskoraCloud && window.taskoraCloud.getUser()) {
+              saveCloudChat().catch(() => {});
+            }
+          }
+          currentChatId = item.id === "local-current" ? createChatId() : item.id;
+          currentMessages = normalizeMessages(item.messages);
+          saveActiveChatId(currentChatId);
           if (historySelect) historySelect.value = currentChatId;
           saveLocalHistory(currentMessages);
           renderMessages();
@@ -500,6 +680,10 @@
   function openHistoryDrawer() {
     if (!historyDrawer || !historyBackdrop) return;
     resetClearConfirm();
+    // Always persist the current live conversation as soon as History is clicked
+    if (currentMessages.length) {
+      persistActiveConversation(false);
+    }
     renderHistoryDrawer();
     historyDrawer.classList.add("open");
     historyBackdrop.classList.add("open");
@@ -507,7 +691,14 @@
     historyBackdrop.setAttribute("aria-hidden", "false");
     if (historyBtn) historyBtn.setAttribute("aria-expanded", "true");
     if (window.taskoraCloud && window.taskoraCloud.getUser()) {
-      loadLatestChat().then(renderHistoryDrawer).catch(() => {});
+      const saveFirst = currentMessages.length
+        ? saveCloudChat().catch(err => console.warn("Active chat cloud save deferred:", err))
+        : Promise.resolve();
+      saveFirst
+        .then(() => syncUnsyncedSessions())
+        .then(() => loadLatestChat())
+        .then(renderHistoryDrawer)
+        .catch(() => renderHistoryDrawer());
     }
   }
 
@@ -521,46 +712,75 @@
     if (historyBtn) historyBtn.setAttribute("aria-expanded", "false");
   }
 
+  async function syncUnsyncedSessions() {
+    const api = window.taskoraCloud;
+    if (!api || !api.getUser()) return;
+    const pending = localSessions.filter(item => !item.synced && item.messages.length > 0).slice(0, 10);
+    for (const session of pending) {
+      try {
+        const textOnly = normalizeMessages(session.messages).map(item => ({
+          role: item.role === "user" ? "user" : "assistant",
+          text: item.text,
+          createdAt: item.timestamp || Date.now()
+        }));
+        await api.saveAiChat(session.id, session.title || getChatTitle(textOnly), textOnly);
+        session.synced = true;
+      } catch (err) {
+        console.warn("Deferred chat sync skipped:", err);
+        break;
+      }
+    }
+    if (pending.length) saveLocalSessions();
+  }
+
   async function loadLatestChat() {
     const api = window.taskoraCloud;
     if (!api || !api.getUser()) return;
     const chats = await api.getAiChats();
     cachedCloudChats = Array.isArray(chats) ? chats : [];
+    const merged = getMergedHistoryItems();
     if (historySelect) {
       historySelect.innerHTML = '<option value="">Recent chats</option>';
-      cachedCloudChats.forEach(item => {
+      merged.forEach(item => {
         const option = document.createElement("option");
         option.value = item.id;
         option.textContent = String(item.title || "Study chat").slice(0, 60);
         historySelect.append(option);
       });
     }
-    if (cachedCloudChats.length && !currentMessages.length) {
+    if (cachedCloudChats.length && !currentMessages.length && !loadActiveChatId()) {
       currentChatId = cachedCloudChats[0].id;
-      currentMessages = sanitizeHistory(cachedCloudChats[0].messages);
+      currentMessages = normalizeMessages(cachedCloudChats[0].messages);
+      saveActiveChatId(currentChatId);
       if (historySelect) historySelect.value = currentChatId;
       saveLocalHistory(currentMessages);
       renderMessages();
-    } else if (!currentChatId) {
-      currentChatId = cachedCloudChats[0]?.id || createChatId();
+    } else if (!currentChatId && currentMessages.length) {
+      // Never overwrite an older cloud chat ID when the active chat came from local storage
+      currentChatId = createChatId();
+      saveActiveChatId(currentChatId);
     }
+    if (historySelect && currentChatId) historySelect.value = currentChatId;
     renderHistoryDrawer();
   }
 
   async function saveCloudChat() {
     const api = window.taskoraCloud;
-    if (!api || !api.getUser()) return;
-    const firstUser = currentMessages.find(item => item.role === "user");
-    const title = firstUser ? String(firstUser.text).slice(0, 60) : "Study chat";
+    if (!api || !api.getUser() || !currentMessages.length) return;
+    const cleanMessages = normalizeMessages(currentMessages);
+    const title = getChatTitle(cleanMessages);
     const id = currentChatId || (currentChatId = createChatId());
-    const textOnly = currentMessages.slice(-MAX_STORED_MESSAGES).map(item => ({
+    saveActiveChatId(id);
+    const textOnly = cleanMessages.map(item => ({
       role: item.role === "user" ? "user" : "assistant",
       text: item.text,
       createdAt: item.timestamp || Date.now()
     }));
     await api.saveAiChat(id, title, textOnly);
+    const now = Date.now();
+    upsertLocalSession(id, cleanMessages, true);
     const existingIdx = cachedCloudChats.findIndex(item => item.id === id);
-    const summary = { id, title, messages: textOnly };
+    const summary = { id, title, messages: textOnly, updatedAt: now };
     if (existingIdx >= 0) {
       cachedCloudChats.splice(existingIdx, 1);
     }
@@ -654,7 +874,8 @@
       const noticeReply = "Firebase AI Logic / App Check keys are still placeholders. Update `firebase-config.js` or `RECAPTCHA_SITE_KEY` in `cloud-auth.js` for live Gemini replies.\n\n" + SAMPLE_MATH_TEXT;
       const modelMsg = { role: "model", text: noticeReply, timestamp: Date.now() };
       currentMessages.push(modelMsg);
-      saveLocalHistory(currentMessages);
+      persistActiveConversation(false);
+      renderHistoryDrawer();
       addMessageElement(modelMsg, { renderMath: true });
       return;
     }
@@ -680,7 +901,8 @@
       previewUrl: imageObj ? imageObj.dataUrl : ""
     };
     currentMessages.push({ role: "user", text: userText, timestamp: userMsg.timestamp });
-    saveLocalHistory(currentMessages);
+    persistActiveConversation(false);
+    renderHistoryDrawer();
     addMessageElement(userMsg);
 
     input.value = "";
@@ -731,7 +953,8 @@
       }
 
       currentMessages.push({ role: "model", text: reply, timestamp: Date.now() });
-      saveLocalHistory(currentMessages);
+      persistActiveConversation(false);
+      renderHistoryDrawer();
       scrollToBottom();
 
       try {
@@ -750,8 +973,19 @@
             : (error.message || "Anu is resting, please try again in a bit.");
       if (streamBubble) {
         renderFormattedContent(streamBubble.body, message, { renderMath: true });
+        if (streamBubble.copyBtn && streamBubble.copyBtn._setSource) {
+          streamBubble.copyBtn._setSource(message);
+        }
       } else {
         addMessageElement({ role: "model", text: message, timestamp: Date.now() }, { renderMath: true });
+      }
+      currentMessages.push({ role: "model", text: message, timestamp: Date.now(), isError: true });
+      persistActiveConversation(false);
+      renderHistoryDrawer();
+      try {
+        await saveCloudChat();
+      } catch (saveError) {
+        console.warn("Error reply saved locally; cloud sync deferred:", saveError);
       }
       if (error.code !== "DAILY_LIMIT" && error.code !== "AI_NOT_CONFIGURED") {
         console.error("Anu request failed:", error);
@@ -943,9 +1177,16 @@
 
   micButton.addEventListener("click", startVoiceInput);
 
-  const resetChat = () => {
+  const resetChat = (skipSave = false) => {
+    if (!skipSave && currentMessages.length) {
+      persistActiveConversation(false);
+      if (window.taskoraCloud && window.taskoraCloud.getUser()) {
+        saveCloudChat().catch(() => {});
+      }
+    }
     currentChatId = createChatId();
     currentMessages = [];
+    saveActiveChatId(currentChatId);
     clearAttachment();
     saveLocalHistory([]);
     if (historySelect) historySelect.value = "";
@@ -956,9 +1197,9 @@
     input.focus();
   };
 
-  if ($("aiNewChat")) $("aiNewChat").addEventListener("click", resetChat);
-  if ($("anuHeaderNewChat")) $("anuHeaderNewChat").addEventListener("click", resetChat);
-  if (drawerNewChat) drawerNewChat.addEventListener("click", resetChat);
+  if ($("aiNewChat")) $("aiNewChat").addEventListener("click", () => resetChat(false));
+  if ($("anuHeaderNewChat")) $("anuHeaderNewChat").addEventListener("click", () => resetChat(false));
+  if (drawerNewChat) drawerNewChat.addEventListener("click", () => resetChat(false));
 
   if (historyBtn) {
     historyBtn.addEventListener("click", () => {
@@ -986,7 +1227,10 @@
       }
     }
     cachedCloudChats = [];
-    resetChat();
+    localSessions = [];
+    saveLocalSessions();
+    saveActiveChatId("");
+    resetChat(true);
     showToast("Your chat history has been cleared.");
   };
 
@@ -1061,7 +1305,15 @@
   });
 
   // Expose read-only test hooks for local verification
-  window.ekavritAnuHelpers = { sanitizeHistory, renderFormattedContent, loadLocalHistory, saveLocalHistory };
+  window.ekavritAnuHelpers = {
+    sanitizeHistory,
+    normalizeMessages,
+    renderFormattedContent,
+    loadLocalHistory,
+    saveLocalHistory,
+    loadLocalSessions,
+    getMergedHistoryItems
+  };
 
   // Re-run KaTeX on any rendered math once deferred KaTeX scripts finish loading
   window.addEventListener("load", () => {
@@ -1069,8 +1321,24 @@
     if (setupNotice && !setupNotice.hidden && sampleMath) runKatex(sampleMath);
   });
 
-  // Bootstrap from localStorage (sanitized, text-only, latest 40 messages)
-  currentMessages = loadLocalHistory();
+  // Bootstrap from localStorage: restore multi-session archive + full active conversation
+  localSessions = loadLocalSessions();
+  const savedActiveId = loadActiveChatId();
+  const activeSession = savedActiveId
+    ? localSessions.find(item => item.id === savedActiveId)
+    : null;
+  if (activeSession) {
+    currentChatId = activeSession.id;
+    currentMessages = normalizeMessages(activeSession.messages);
+  } else {
+    currentMessages = loadRawLocalHistory();
+    if (currentMessages.length) {
+      currentChatId = savedActiveId || createChatId();
+      persistActiveConversation(false);
+    } else {
+      currentChatId = savedActiveId || "";
+    }
+  }
   renderMessages();
   renderHistoryDrawer();
   updateSendState();
