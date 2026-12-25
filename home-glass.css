@@ -748,3 +748,71 @@ body:has(#dashboardView.active) footer strong {
 :root[data-theme="dark"] #dashboardView .mini-chip *{color:#f5cfa0!important}
 :root[data-theme="dark"] .bottom-nav .nav-item.nav-more-mid,
 :root[data-theme="dark"] .bottom-nav .nav-item.nav-more-mid.active{background:linear-gradient(180deg,rgba(56,189,248,.26),rgba(14,116,144,.36))!important;border:1px solid rgba(186,230,253,.55)!important;color:#fff!important}
+
+
+/* Smooth active-pill glide and lightweight screen slide between primary destinations. */
+.bottom-nav {
+  isolation: isolate;
+}
+.bottom-nav::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  top: 0;
+  width: var(--ekavrit-pill-width, 0px);
+  height: var(--ekavrit-pill-height, 0px);
+  border-radius: 9999px;
+  transform: translate3d(var(--ekavrit-pill-x, 0px), var(--ekavrit-pill-y, 0px), 0);
+  background: var(--lg-dock-active-bg);
+  border: 1px solid var(--lg-dock-active-border);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.24);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 420ms cubic-bezier(.22,1,.36,1),
+    width 420ms cubic-bezier(.22,1,.36,1),
+    height 420ms cubic-bezier(.22,1,.36,1),
+    opacity 120ms ease;
+}
+.bottom-nav.ekavrit-pill-ready::before {
+  opacity: 1;
+}
+.bottom-nav .nav-item {
+  position: relative;
+  z-index: 1;
+}
+.bottom-nav .nav-item.active {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.bottom-nav[data-ekavrit-active="moreView"]::before {
+  background: linear-gradient(135deg, var(--theme-accent), var(--theme-primary));
+  border-color: rgba(255,255,255,.36);
+  box-shadow: 0 0 20px -2px var(--lg-glow), inset 0 1px 1.5px rgba(255,255,255,.5);
+}
+.bottom-nav .nav-item.nav-more-mid.active {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.view.ekavrit-glide-forward {
+  animation: ekavrit-screen-glide-forward 360ms cubic-bezier(.22,1,.36,1) both;
+}
+.view.ekavrit-glide-backward {
+  animation: ekavrit-screen-glide-backward 360ms cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes ekavrit-screen-glide-forward {
+  from { opacity: .72; transform: translate3d(22px,0,0); }
+  to { opacity: 1; transform: translate3d(0,0,0); }
+}
+@keyframes ekavrit-screen-glide-backward {
+  from { opacity: .72; transform: translate3d(-22px,0,0); }
+  to { opacity: 1; transform: translate3d(0,0,0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav::before { transition: none; }
+  .view.ekavrit-glide-forward,
+  .view.ekavrit-glide-backward { animation: none; }
+}
