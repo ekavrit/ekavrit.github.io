@@ -1,0 +1,710 @@
+/* ============================================================================
+   EKAVRIT — To-Do List ("Bento Ring" Glass SaaS)
+   Strictly scoped inside #tasksView.ek-todo-view and #ekTodoToast.ek-todo-portal
+   so ZERO global resets or shared rules leak into Home, Timetable, More,
+   Profile, Community, or Anu AI. All colours derive dynamically from EKAVRIT's
+   active theme CSS variables (default: Midnight Emerald).
+   ============================================================================ */
+
+#tasksView.ek-todo-view {
+  --td-bg: var(--bg-page, #091512);
+  --td-bg-end: var(--bg-page-end, #0D1D18);
+  --td-accent: var(--accent-primary, #34D399);
+  --td-accent-2: var(--accent-secondary, #6EE7B7);
+  --td-accent-text: var(--accent-contrast-text, #022C22);
+  --td-text: var(--text-primary, #ECFDF5);
+  --td-text-2: var(--text-secondary, rgba(209, 250, 229, 0.72));
+  --td-muted: var(--text-muted, rgba(209, 250, 229, 0.56));
+  --td-dim: color-mix(in srgb, var(--td-text) 42%, transparent);
+  --td-glass: color-mix(in srgb, var(--surface, #122620) 76%, transparent);
+  --td-glass-hover: color-mix(in srgb, var(--surface-elevated, #18342B) 86%, transparent);
+  --td-glass-done: color-mix(in srgb, var(--surface, #122620) 50%, transparent);
+  --td-subcard: color-mix(in srgb, var(--td-bg) 56%, var(--surface, #122620));
+  --td-border: color-mix(in srgb, var(--td-accent) 18%, var(--border-subtle, rgba(255, 255, 255, 0.1)));
+  --td-border-strong: color-mix(in srgb, var(--td-accent) 44%, var(--border-subtle, rgba(255, 255, 255, 0.18)));
+  --td-soft: color-mix(in srgb, var(--td-accent) 14%, transparent);
+  --td-glow: color-mix(in srgb, var(--td-accent) 28%, transparent);
+  --td-rim: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --td-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+  --td-danger: #FB7185;
+  --td-danger-soft: rgba(251, 113, 133, 0.14);
+  --td-font: "Plus Jakarta Sans", "Inter", Manrope, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --td-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --td-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  position: relative;
+  min-height: 100dvh;
+  padding: calc(18px + env(safe-area-inset-top)) 0 calc(40px + env(safe-area-inset-bottom));
+  background: transparent !important;
+  font-family: var(--td-font);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 0;
+  color: var(--td-text) !important;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Light-mode surface adaptation (Dusty Rose) */
+:root[data-theme="dusty-rose"] #tasksView.ek-todo-view {
+  --td-glass: color-mix(in srgb, #ffffff 88%, var(--tint-soft, #F7E4E9));
+  --td-glass-hover: #ffffff;
+  --td-glass-done: color-mix(in srgb, var(--tint-soft, #F7E4E9) 46%, #ffffff);
+  --td-subcard: color-mix(in srgb, var(--tint-soft, #F7E4E9) 62%, #ffffff);
+  --td-border: color-mix(in srgb, var(--td-accent) 18%, rgba(36, 22, 28, 0.1));
+  --td-border-strong: color-mix(in srgb, var(--td-accent) 38%, rgba(36, 22, 28, 0.16));
+  --td-soft: color-mix(in srgb, var(--td-accent) 10%, transparent);
+  --td-glow: color-mix(in srgb, var(--td-accent) 20%, transparent);
+  --td-rim: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --td-shadow: 0 10px 26px color-mix(in srgb, var(--td-accent) 11%, rgba(36, 22, 28, 0.08));
+  --td-danger: #BE123C;
+  --td-danger-soft: rgba(190, 18, 60, 0.1);
+}
+
+#tasksView.ek-todo-view *,
+#tasksView.ek-todo-view *::before,
+#tasksView.ek-todo-view *::after {
+  box-sizing: border-box;
+}
+
+/* Hide legacy To-Do DOM nodes (including duplicate .todo-footer) while keeping hooks live */
+#tasksView.ek-todo-view > .section-heading,
+#tasksView.ek-todo-view > #taskForm,
+#tasksView.ek-todo-view > .todo-status-row,
+#tasksView.ek-todo-view > .todo-progress,
+#tasksView.ek-todo-view > #taskList,
+#tasksView.ek-todo-view > #emptyTasks,
+#tasksView.ek-todo-view > .todo-footer {
+  display: none !important;
+}
+
+/* Subtle screen-scoped ambient glow orbs */
+#tasksView.ek-todo-view::before,
+#tasksView.ek-todo-view::after {
+  content: "";
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(76px);
+  opacity: 0.14;
+  pointer-events: none;
+  z-index: 0;
+  background: var(--td-accent);
+  transition: background 0.35s ease;
+}
+
+#tasksView.ek-todo-view::before {
+  width: 230px;
+  height: 230px;
+  top: -70px;
+  left: -60px;
+}
+
+#tasksView.ek-todo-view::after {
+  width: 210px;
+  height: 210px;
+  bottom: 80px;
+  right: -60px;
+  background: var(--td-accent-2);
+}
+
+#tasksView.ek-todo-view:not(.active)::before,
+#tasksView.ek-todo-view:not(.active)::after {
+  display: none;
+}
+
+#tasksView.ek-todo-view .ek-td-root {
+  position: relative;
+  z-index: 1;
+}
+
+/* 1. Top Header */
+#tasksView.ek-todo-view .td-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+#tasksView.ek-todo-view .td-header-copy {
+  min-width: 0;
+}
+
+#tasksView.ek-todo-view .td-eyebrow {
+  margin: 0 0 4px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--td-accent);
+  line-height: 1.2;
+}
+
+#tasksView.ek-todo-view .td-title {
+  margin: 0;
+  font-size: clamp(26px, 7vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--td-text);
+  line-height: 1.05;
+}
+
+#tasksView.ek-todo-view .td-count-pill {
+  font-family: var(--td-font);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--td-accent-2);
+  background: var(--td-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--td-border);
+  padding: 6px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: var(--td-rim);
+  flex-shrink: 0;
+}
+
+:root[data-theme="dusty-rose"] #tasksView.ek-todo-view .td-count-pill {
+  color: var(--td-accent);
+}
+
+/* 2. Asymmetric 2-Column Bento Ring Stats Grid */
+#tasksView.ek-todo-view .td-bento-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+#tasksView.ek-todo-view .td-bento-card {
+  background: var(--td-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--td-border);
+  border-radius: 24px;
+  box-shadow: var(--td-shadow), var(--td-rim);
+  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+#tasksView.ek-todo-view .td-ring-tile {
+  padding: 18px 12px 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+#tasksView.ek-todo-view .td-ring-container {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#tasksView.ek-todo-view .td-ring-svg {
+  width: 96px;
+  height: 96px;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+
+#tasksView.ek-todo-view .td-ring-track {
+  fill: none;
+  stroke: var(--td-soft);
+  stroke-width: 7.5;
+}
+
+#tasksView.ek-todo-view .td-ring-progress {
+  fill: none;
+  stroke: url(#ekTodoRingGrad);
+  stroke-width: 7.5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 8px var(--td-glow));
+  transition: stroke-dashoffset 0.6s var(--td-spring);
+}
+
+#tasksView.ek-todo-view .td-ring-percent {
+  position: absolute;
+  font-family: var(--td-font);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--td-text);
+  line-height: 1;
+}
+
+#tasksView.ek-todo-view .td-ring-caption {
+  font-family: var(--td-font);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--td-accent-2);
+  white-space: nowrap;
+}
+
+:root[data-theme="dusty-rose"] #tasksView.ek-todo-view .td-ring-caption {
+  color: var(--td-accent);
+}
+
+#tasksView.ek-todo-view .td-right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+#tasksView.ek-todo-view .td-mini-tile {
+  flex: 1 1 0;
+  padding: 13px 14px;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+#tasksView.ek-todo-view .td-mini-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+#tasksView.ek-todo-view .td-mini-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--td-muted);
+}
+
+#tasksView.ek-todo-view .td-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--td-accent);
+  box-shadow: 0 0 10px var(--td-accent);
+  flex-shrink: 0;
+  animation: ek-td-pulse 2s ease-in-out infinite;
+  transition: opacity 0.25s ease;
+}
+
+@keyframes ek-td-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+#tasksView.ek-todo-view .td-pending-value {
+  font-family: var(--td-font);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 0;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--td-text);
+  line-height: 1;
+}
+
+#tasksView.ek-todo-view .td-clear-tile {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  color: var(--td-text);
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s var(--td-spring), opacity 0.2s ease;
+}
+
+#tasksView.ek-todo-view .td-clear-tile:hover:not(:disabled) {
+  background: var(--td-glass-hover);
+  border-color: var(--td-border-strong);
+}
+
+#tasksView.ek-todo-view .td-clear-tile:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+#tasksView.ek-todo-view .td-clear-tile:disabled {
+  opacity: 0.44;
+  cursor: not-allowed;
+}
+
+#tasksView.ek-todo-view .td-clear-badge {
+  font-family: var(--td-font);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 0;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--td-soft);
+  border: 1px solid var(--td-border-strong);
+  color: var(--td-accent-2);
+  line-height: 1.25;
+}
+
+:root[data-theme="dusty-rose"] #tasksView.ek-todo-view .td-clear-badge {
+  color: var(--td-accent);
+}
+
+#tasksView.ek-todo-view .td-clear-action {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--td-accent-2);
+  white-space: nowrap;
+}
+
+:root[data-theme="dusty-rose"] #tasksView.ek-todo-view .td-clear-action {
+  color: var(--td-accent);
+}
+
+/* 3. Quick-Add Input Capsule */
+#tasksView.ek-todo-view .td-add-capsule {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 16px;
+  border-radius: 999px;
+  background: var(--td-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--td-border);
+  margin-bottom: 14px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2), var(--td-rim);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#tasksView.ek-todo-view .td-add-capsule:focus-within {
+  border-color: var(--td-accent);
+  box-shadow: 0 0 0 3px var(--td-soft), 0 10px 24px rgba(0, 0, 0, 0.24);
+}
+
+#tasksView.ek-todo-view .td-add-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 38px;
+  padding: 6px 0 !important;
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--td-text) !important;
+  font-family: var(--td-font);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+#tasksView.ek-todo-view .td-add-input::placeholder {
+  color: var(--td-muted) !important;
+  opacity: 0.9;
+}
+
+#tasksView.ek-todo-view .td-btn-add {
+  appearance: none;
+  border: none !important;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--td-accent) 0%, var(--td-accent-2) 100%) !important;
+  color: var(--td-accent-text) !important;
+  font-family: var(--td-font);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 6px 18px var(--td-glow);
+  transition: transform 0.16s var(--td-spring), box-shadow 0.2s ease;
+}
+
+#tasksView.ek-todo-view .td-btn-add:active {
+  transform: scale(0.95);
+}
+
+/* 4. Compact Filter Row (All / Pending / Completed) */
+#tasksView.ek-todo-view .td-filter-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--td-subcard);
+  border: 1px solid var(--td-border);
+  margin-bottom: 16px;
+}
+
+#tasksView.ek-todo-view .td-filter-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent !important;
+  color: var(--td-muted) !important;
+  font-family: var(--td-font);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 6px;
+  border-radius: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s var(--td-spring), border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#tasksView.ek-todo-view .td-filter-btn.active {
+  background: var(--td-soft) !important;
+  border-color: var(--td-border-strong) !important;
+  color: var(--td-accent-2) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+}
+
+:root[data-theme="dusty-rose"] #tasksView.ek-todo-view .td-filter-btn.active {
+  color: var(--td-accent) !important;
+  background: #ffffff !important;
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--td-accent) 12%, transparent);
+}
+
+/* 5. Frosted Glass Task List Cards & Empty State */
+#tasksView.ek-todo-view .td-task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#tasksView.ek-todo-view .td-task-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  background: var(--td-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--td-border);
+  border-radius: 18px;
+  padding: 13px 12px 13px 14px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2), var(--td-rim);
+  transition: border-color 0.2s ease, background 0.2s ease;
+  animation: ek-td-card-in 0.28s var(--td-spring) both;
+}
+
+@keyframes ek-td-card-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+#tasksView.ek-todo-view .td-task-card.is-done {
+  background: var(--td-glass-done);
+}
+
+#tasksView.ek-todo-view .td-check-btn {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--td-border-strong);
+  background: var(--td-subcard) !important;
+  color: var(--td-accent-text) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.22s var(--td-spring), border-color 0.22s ease, box-shadow 0.22s ease, transform 0.16s var(--td-spring);
+}
+
+#tasksView.ek-todo-view .td-check-btn.is-done {
+  background: linear-gradient(135deg, var(--td-accent), var(--td-accent-2)) !important;
+  border-color: var(--td-accent) !important;
+  box-shadow: 0 0 14px var(--td-glow);
+}
+
+#tasksView.ek-todo-view .td-check-btn.pop {
+  animation: ek-td-check-pop 0.34s var(--td-bounce);
+}
+
+@keyframes ek-td-check-pop {
+  0% { transform: scale(0.75); }
+  55% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+#tasksView.ek-todo-view .td-task-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--td-text);
+  line-height: 1.38;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  transition: color 0.22s ease, opacity 0.22s ease;
+}
+
+#tasksView.ek-todo-view .td-task-card.is-done .td-task-title {
+  color: var(--td-muted);
+  opacity: 0.62;
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--td-accent) 60%, transparent);
+}
+
+#tasksView.ek-todo-view .td-btn-delete {
+  appearance: none;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent !important;
+  color: var(--td-dim) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.14s var(--td-spring);
+}
+
+#tasksView.ek-todo-view .td-btn-delete:hover,
+#tasksView.ek-todo-view .td-btn-delete:active {
+  background: var(--td-danger-soft) !important;
+  border-color: color-mix(in srgb, var(--td-danger) 35%, transparent);
+  color: var(--td-danger) !important;
+}
+
+#tasksView.ek-todo-view .td-empty-state {
+  background: var(--td-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px dashed var(--td-border-strong);
+  border-radius: 22px;
+  padding: 32px 20px;
+  text-align: center;
+  box-shadow: var(--td-rim);
+}
+
+#tasksView.ek-todo-view .td-empty-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  background: var(--td-soft);
+  color: var(--td-accent);
+  margin: 0 auto 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#tasksView.ek-todo-view .td-empty-title {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--td-text);
+}
+
+#tasksView.ek-todo-view .td-empty-sub {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--td-muted);
+  line-height: 1.45;
+}
+
+/* 6. Floating Undo Toast Portal (positioned cleanly above fixed 5-slot dock) */
+#ekTodoToast.ek-todo-portal {
+  position: fixed;
+  bottom: calc(90px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 80;
+  background: color-mix(in srgb, var(--surface-elevated, #0A241B) 94%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid color-mix(in srgb, var(--accent-primary, #34D399) 44%, transparent);
+  color: var(--text-primary, #ECFDF5);
+  font-family: "Plus Jakarta Sans", "Inter", Manrope, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 9px 14px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.56);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  white-space: nowrap;
+  max-width: calc(100vw - 28px);
+}
+
+:root[data-theme="dusty-rose"] #ekTodoToast.ek-todo-portal {
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--accent-primary, #6E2040) 18%, rgba(36, 22, 28, 0.14));
+}
+
+#ekTodoToast.ek-todo-portal.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+#ekTodoToast.ek-todo-portal .td-toast-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-primary, #34D399);
+  flex-shrink: 0;
+}
+
+#ekTodoToast.ek-todo-portal .td-toast-msg {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#ekTodoToast.ek-todo-portal .td-btn-undo {
+  appearance: none;
+  border: 1px solid color-mix(in srgb, var(--accent-primary, #34D399) 46%, transparent);
+  background: color-mix(in srgb, var(--accent-primary, #34D399) 14%, transparent) !important;
+  color: var(--accent-primary, #34D399) !important;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+@media (max-width: 370px) {
+  #tasksView.ek-todo-view .td-bento-grid {
+    gap: 9px;
+  }
+  #tasksView.ek-todo-view .td-ring-container,
+  #tasksView.ek-todo-view .td-ring-svg {
+    width: 86px;
+    height: 86px;
+  }
+  #tasksView.ek-todo-view .td-mini-tile {
+    padding: 12px 12px;
+  }
+  #tasksView.ek-todo-view .td-clear-action {
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #tasksView.ek-todo-view .td-ring-progress,
+  #tasksView.ek-todo-view .td-live-dot,
+  #tasksView.ek-todo-view .td-task-card,
+  #tasksView.ek-todo-view .td-check-btn.pop,
+  #ekTodoToast.ek-todo-portal {
+    transition: none;
+    animation: none;
+  }
+}
