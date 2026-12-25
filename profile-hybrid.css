@@ -1,0 +1,886 @@
+/* ============================================================================
+   EKAVRIT — Hybrid Profile UI ("Glass Accordion" + "Flow Rail")
+   Strictly scoped inside #profilePanel.ek-profile-view so zero global resets
+   or shared card/grid rules leak into Home, Tasks, More, Planner, Community,
+   or Anu AI. All colours derive dynamically from the active EKAVRIT theme.
+   ============================================================================ */
+
+#profilePanel.ek-profile-view {
+  --ep-bg-deep: var(--bg-page, #091512);
+  --ep-bg-mid: var(--bg-page-end, #0D1D18);
+  --ep-accent: var(--accent-primary, #34D399);
+  --ep-accent-2: var(--accent-secondary, #6EE7B7);
+  --ep-accent-text: var(--accent-contrast-text, #062018);
+  --ep-text: var(--text-primary, #ECFDF5);
+  --ep-text-2: var(--text-secondary, #8FB5A8);
+  --ep-muted: var(--text-muted, #8FB5A8);
+  --ep-border: color-mix(in srgb, var(--ep-accent) 22%, var(--border-subtle, rgba(255, 255, 255, 0.1)));
+  --ep-border-strong: color-mix(in srgb, var(--ep-accent) 46%, var(--border-subtle, rgba(255, 255, 255, 0.18)));
+  --ep-card: color-mix(in srgb, var(--surface, #122620) 80%, transparent);
+  --ep-card-solid: var(--surface-elevated, #122620);
+  --ep-subcard: color-mix(in srgb, var(--ep-bg-deep) 44%, var(--surface, #122620));
+  --ep-input-bg: color-mix(in srgb, var(--ep-bg-deep) 68%, var(--surface-elevated, #122620));
+  --ep-accent-soft: color-mix(in srgb, var(--ep-accent) 14%, transparent);
+  --ep-accent-glow: color-mix(in srgb, var(--ep-accent) 26%, transparent);
+  --ep-rim: inset 0 1px 0 color-mix(in srgb, #ffffff 10%, transparent);
+  --ep-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
+  --ep-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ep-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  position: relative;
+  min-height: 100dvh;
+  padding-top: calc(16px + env(safe-area-inset-top));
+  padding-bottom: calc(126px + env(safe-area-inset-bottom));
+  color: var(--ep-text);
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Light theme surface adaptation (Dusty Rose) */
+:root[data-theme="dusty-rose"] #profilePanel.ek-profile-view {
+  --ep-card: color-mix(in srgb, #ffffff 88%, var(--tint-soft, #F7E4E9));
+  --ep-card-solid: #ffffff;
+  --ep-subcard: color-mix(in srgb, var(--tint-soft, #F7E4E9) 62%, #ffffff);
+  --ep-input-bg: color-mix(in srgb, #ffffff 94%, var(--tint-soft, #F7E4E9));
+  --ep-accent-soft: color-mix(in srgb, var(--ep-accent) 10%, transparent);
+  --ep-accent-glow: color-mix(in srgb, var(--ep-accent) 20%, transparent);
+  --ep-border: color-mix(in srgb, var(--ep-accent) 18%, rgba(36, 22, 28, 0.1));
+  --ep-border-strong: color-mix(in srgb, var(--ep-accent) 36%, rgba(36, 22, 28, 0.16));
+  --ep-rim: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --ep-shadow: 0 12px 28px color-mix(in srgb, var(--ep-accent) 12%, rgba(36, 22, 28, 0.08));
+}
+
+#profilePanel.ek-profile-view *,
+#profilePanel.ek-profile-view *::before,
+#profilePanel.ek-profile-view *::after {
+  box-sizing: border-box;
+}
+
+/* Subtle screen-scoped ambient orbs behind the Hybrid Profile cards */
+#profilePanel.ek-profile-view::before,
+#profilePanel.ek-profile-view::after {
+  content: "";
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(72px);
+  opacity: 0.14;
+  pointer-events: none;
+  z-index: 0;
+  background: var(--ep-accent);
+  transition: background 0.35s ease;
+}
+
+#profilePanel.ek-profile-view::before {
+  width: 220px;
+  height: 220px;
+  top: -60px;
+  left: -50px;
+}
+
+#profilePanel.ek-profile-view::after {
+  width: 200px;
+  height: 200px;
+  bottom: 90px;
+  right: -60px;
+  background: var(--ep-accent-2);
+}
+
+#profilePanel.ek-profile-view:not(.active)::before,
+#profilePanel.ek-profile-view:not(.active)::after {
+  display: none;
+}
+
+#profilePanel.ek-profile-view > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Top bar refinement (back button + title + EKAVRIT tag) */
+#profilePanel.ek-profile-view .sub-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  margin: 0 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--ep-border);
+  background: var(--ep-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: var(--ep-accent) !important;
+  font: 700 12.5px/1 Manrope, system-ui, sans-serif;
+  cursor: pointer;
+  box-shadow: var(--ep-rim);
+  transition: transform 0.16s var(--ep-spring), border-color 0.2s, background 0.2s;
+}
+
+#profilePanel.ek-profile-view .sub-back:active {
+  transform: scale(0.96);
+}
+
+#profilePanel.ek-profile-view .screen-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 16px;
+}
+
+#profilePanel.ek-profile-view .screen-head h1 {
+  margin: 0;
+  font-size: clamp(24px, 6vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: var(--ep-text);
+}
+
+#profilePanel.ek-profile-view .ep-brand-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ep-accent);
+  background: var(--ep-accent-soft);
+  border: 1px solid var(--ep-border);
+  padding: 5px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+#profilePanel.ek-profile-view .screen-body {
+  padding: 0;
+}
+
+/* Main Vertical Stack */
+#profilePanel.ek-profile-view .ep-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* 01. Glass Accordion Cards */
+#profilePanel.ek-profile-view .ep-glass-card {
+  background: var(--ep-card);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--ep-border);
+  border-radius: 24px;
+  padding: 16px;
+  box-shadow: var(--ep-shadow), var(--ep-rim);
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* 1. Top Profile Header (Privacy-first: NO Gmail here) */
+#profilePanel.ek-profile-view .ep-header-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+#profilePanel.ek-profile-view .ep-avatar {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--ep-accent), var(--ep-accent-2));
+  color: var(--ep-accent-text);
+  font-size: 22px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 2px solid color-mix(in srgb, var(--ep-accent) 65%, transparent);
+  box-shadow: 0 0 0 3px var(--ep-accent-soft), 0 8px 20px var(--ep-accent-glow);
+}
+
+#profilePanel.ek-profile-view .ep-header-info {
+  flex: 1;
+  min-width: 0;
+}
+
+#profilePanel.ek-profile-view .ep-name {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ep-text);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#profilePanel.ek-profile-view .ep-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--ep-accent-soft);
+  border: 1px solid var(--ep-border);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ep-accent);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#profilePanel.ek-profile-view .ep-logout-btn {
+  appearance: none;
+  border: 1px solid var(--ep-border-strong);
+  background: var(--ep-accent-soft);
+  color: var(--ep-accent);
+  padding: 8px 11px;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s, transform 0.16s var(--ep-spring), border-color 0.2s;
+}
+
+#profilePanel.ek-profile-view .ep-logout-btn:hover {
+  background: var(--ep-accent-glow);
+}
+
+#profilePanel.ek-profile-view .ep-logout-btn:active {
+  transform: scale(0.95);
+}
+
+#profilePanel.ek-profile-view .ep-logout-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Smooth 60fps Accordion Engine (grid-template-rows) */
+#profilePanel.ek-profile-view .ep-acc-trigger {
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--ep-text);
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  border-radius: 10px;
+}
+
+#profilePanel.ek-profile-view .ep-acc-trigger:focus-visible {
+  outline-offset: 4px;
+}
+
+#profilePanel.ek-profile-view .ep-acc-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+#profilePanel.ek-profile-view .ep-acc-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  background: var(--ep-accent-soft);
+  border: 1px solid var(--ep-border);
+  color: var(--ep-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+#profilePanel.ek-profile-view .ep-acc-copy {
+  min-width: 0;
+}
+
+#profilePanel.ek-profile-view .ep-acc-title {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ep-text);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+#profilePanel.ek-profile-view .ep-acc-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ep-muted);
+  line-height: 1.25;
+}
+
+#profilePanel.ek-profile-view .ep-acc-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+#profilePanel.ek-profile-view .ep-acc-arrow {
+  width: 27px;
+  height: 27px;
+  border-radius: 9px;
+  background: var(--ep-accent-soft);
+  border: 1px solid var(--ep-border);
+  color: var(--ep-accent);
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.32s var(--ep-spring), background 0.2s;
+  flex-shrink: 0;
+}
+
+#profilePanel.ek-profile-view .ep-acc-trigger[aria-expanded="true"] .ep-acc-arrow {
+  transform: rotate(180deg);
+  background: var(--ep-accent-glow);
+}
+
+#profilePanel.ek-profile-view .ep-drawer-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.34s var(--ep-spring), opacity 0.24s ease, margin-top 0.3s var(--ep-spring);
+}
+
+#profilePanel.ek-profile-view .ep-drawer-wrap.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 14px;
+}
+
+#profilePanel.ek-profile-view .ep-drawer-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* 2. Edit Your Profile Form */
+#profilePanel.ek-profile-view .ep-form {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding-top: 4px;
+  border-top: 1px solid var(--ep-border);
+}
+
+#profilePanel.ek-profile-view .ep-field:first-child {
+  margin-top: 8px;
+}
+
+#profilePanel.ek-profile-view .ep-label {
+  display: block;
+  margin: 0 0 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ep-text-2);
+}
+
+#profilePanel.ek-profile-view .ep-input,
+#profilePanel.ek-profile-view .ep-select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 13px;
+  border-radius: 13px;
+  background: var(--ep-input-bg) !important;
+  border: 1px solid var(--ep-border) !important;
+  color: var(--ep-text) !important;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  outline: none;
+  box-shadow: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#profilePanel.ek-profile-view .ep-input::placeholder {
+  color: var(--ep-muted) !important;
+  font-weight: 500;
+  opacity: 0.78;
+}
+
+#profilePanel.ek-profile-view .ep-input:focus,
+#profilePanel.ek-profile-view .ep-select:focus {
+  border-color: var(--ep-accent) !important;
+  box-shadow: 0 0 0 3px var(--ep-accent-soft) !important;
+}
+
+#profilePanel.ek-profile-view .ep-select option {
+  background: var(--ep-card-solid);
+  color: var(--ep-text);
+}
+
+#profilePanel.ek-profile-view .ep-field-hint {
+  display: block;
+  margin-top: 5px;
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: var(--ep-muted);
+}
+
+#profilePanel.ek-profile-view .ep-grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+  gap: 10px;
+}
+
+#profilePanel.ek-profile-view .ep-btn-primary {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 4px;
+  padding: 12px 16px;
+  border: 0 !important;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--ep-accent) 0%, var(--ep-accent-2) 100%) !important;
+  color: var(--ep-accent-text) !important;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 8px 22px var(--ep-accent-glow);
+  transition: transform 0.16s var(--ep-spring), filter 0.2s, opacity 0.2s;
+}
+
+#profilePanel.ek-profile-view .ep-btn-primary:active {
+  transform: scale(0.98);
+}
+
+#profilePanel.ek-profile-view .ep-btn-primary:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+/* 03. Flow Rail Track & Nodes */
+#profilePanel.ek-profile-view .ep-flow-rail {
+  position: relative;
+  padding-left: 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#profilePanel.ek-profile-view .ep-flow-rail::before {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: 15px;
+  bottom: 15px;
+  width: 2px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--ep-accent) 0%, var(--ep-border-strong) 72%, color-mix(in srgb, var(--ep-accent) 18%, transparent) 100%);
+  box-shadow: 0 0 10px var(--ep-accent-glow);
+  pointer-events: none;
+}
+
+#profilePanel.ek-profile-view .ep-rail-item {
+  position: relative;
+}
+
+#profilePanel.ek-profile-view .ep-rail-node {
+  position: absolute;
+  left: -36px;
+  top: 14px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ep-bg-deep);
+  border: 2px solid var(--ep-accent);
+  color: var(--ep-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 14px var(--ep-accent-glow);
+  z-index: 2;
+  transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+}
+
+#profilePanel.ek-profile-view .ep-rail-card {
+  background: var(--ep-card);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--ep-border);
+  border-radius: 20px;
+  padding: 13px 12px;
+  box-shadow: var(--ep-shadow), var(--ep-rim);
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* 3. App Theme Colour Badge & 2-Column Swatch Grid */
+#profilePanel.ek-profile-view .ep-theme-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+  padding: 3.5px 9px;
+  border-radius: 999px;
+  background: var(--ep-accent-soft);
+  border: 1px solid var(--ep-border-strong);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ep-accent);
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#profilePanel.ek-profile-view .ep-theme-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ep-accent);
+  box-shadow: 0 0 8px var(--ep-accent);
+  flex-shrink: 0;
+}
+
+#profilePanel.ek-profile-view .ep-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ep-border);
+}
+
+#profilePanel.ek-profile-view .ep-theme-tile {
+  appearance: none;
+  position: relative;
+  border: 1px solid var(--ep-border);
+  background: var(--ep-subcard);
+  color: var(--ep-text);
+  font-family: inherit;
+  padding: 9px;
+  border-radius: 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-align: left;
+  min-width: 0;
+  transition: border-color 0.2s, background 0.2s, transform 0.16s var(--ep-spring), box-shadow 0.2s;
+}
+
+#profilePanel.ek-profile-view .ep-theme-tile:active {
+  transform: scale(0.97);
+}
+
+#profilePanel.ek-profile-view .ep-theme-tile:hover {
+  border-color: var(--ep-border-strong);
+}
+
+#profilePanel.ek-profile-view .ep-theme-tile.active {
+  background: var(--ep-accent-soft);
+  border-color: var(--ep-accent);
+  box-shadow: 0 0 0 1px var(--ep-accent), 0 6px 16px var(--ep-accent-soft);
+}
+
+#profilePanel.ek-profile-view .ep-theme-tile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 6px;
+}
+
+#profilePanel.ek-profile-view .ep-tri-swatches {
+  display: flex;
+  align-items: center;
+}
+
+#profilePanel.ek-profile-view .ep-tri-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--ep-bg-deep) 55%, rgba(0, 0, 0, 0.35));
+  margin-left: -4px;
+  flex-shrink: 0;
+}
+
+#profilePanel.ek-profile-view .ep-tri-dot:first-child {
+  margin-left: 0;
+}
+
+#profilePanel.ek-profile-view .ep-theme-check {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--ep-accent);
+  color: var(--ep-accent-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.2s, transform 0.25s var(--ep-bounce);
+  flex-shrink: 0;
+}
+
+#profilePanel.ek-profile-view .ep-theme-tile.active .ep-theme-check {
+  opacity: 1;
+  transform: scale(1);
+}
+
+#profilePanel.ek-profile-view .ep-theme-name {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ep-text);
+  line-height: 1.22;
+  white-space: normal;
+}
+
+/* 4. About Developer Card */
+#profilePanel.ek-profile-view .ep-dev-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+#profilePanel.ek-profile-view .ep-dev-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ep-accent);
+}
+
+#profilePanel.ek-profile-view .ep-dev-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--ep-accent-soft);
+  border: 1px solid var(--ep-border-strong);
+  color: var(--ep-accent);
+}
+
+#profilePanel.ek-profile-view .ep-dev-name {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ep-text);
+  letter-spacing: -0.02em;
+}
+
+#profilePanel.ek-profile-view .ep-dev-loc {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 4px 0 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ep-muted);
+}
+
+#profilePanel.ek-profile-view .ep-dev-loc svg {
+  color: var(--ep-accent);
+  flex-shrink: 0;
+}
+
+#profilePanel.ek-profile-view .ep-contact-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ep-muted);
+  margin: 0 0 8px;
+}
+
+#profilePanel.ek-profile-view .ep-social-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+#profilePanel.ek-profile-view .ep-social-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--ep-accent-soft);
+  border: 1px solid var(--ep-border-strong);
+  color: var(--ep-text);
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: transform 0.2s var(--ep-bounce), box-shadow 0.2s, background 0.2s;
+}
+
+#profilePanel.ek-profile-view .ep-social-btn:hover {
+  background: var(--ep-accent-glow);
+  box-shadow: 0 8px 20px var(--ep-accent-soft);
+}
+
+#profilePanel.ek-profile-view .ep-social-btn:active {
+  transform: scale(0.96);
+}
+
+#profilePanel.ek-profile-view .ep-social-btn svg {
+  color: var(--ep-accent);
+  flex-shrink: 0;
+}
+
+/* 5. About App & What's New Content */
+#profilePanel.ek-profile-view .ep-drawer-body-bordered {
+  padding-top: 10px;
+  border-top: 1px solid var(--ep-border);
+}
+
+#profilePanel.ek-profile-view .ep-app-desc {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ep-text-2);
+}
+
+#profilePanel.ek-profile-view .ep-app-desc strong {
+  color: var(--ep-text);
+}
+
+#profilePanel.ek-profile-view .ep-feature-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#profilePanel.ek-profile-view .ep-feature-chip {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 4.5px 9.5px;
+  border-radius: 999px;
+  background: var(--ep-accent-soft);
+  border: 1px solid var(--ep-border);
+  color: var(--ep-text);
+}
+
+#profilePanel.ek-profile-view .ep-version-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3.5px 9px;
+  border-radius: 999px;
+  background: var(--ep-accent-soft);
+  border: 1px solid var(--ep-border-strong);
+  color: var(--ep-accent);
+  white-space: nowrap;
+}
+
+#profilePanel.ek-profile-view .ep-whatsnew-title {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ep-text);
+}
+
+#profilePanel.ek-profile-view .ep-updates-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#profilePanel.ek-profile-view .ep-update-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: var(--ep-subcard);
+  border: 1px solid var(--ep-border);
+}
+
+#profilePanel.ek-profile-view .ep-update-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ep-accent);
+  box-shadow: 0 0 8px var(--ep-accent);
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+
+#profilePanel.ek-profile-view .ep-update-heading {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ep-text);
+  margin-bottom: 2px;
+}
+
+#profilePanel.ek-profile-view .ep-update-desc {
+  display: block;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ep-muted);
+}
+
+/* Profile Footer */
+#profilePanel.ek-profile-view .ep-footer {
+  margin-top: 4px;
+  padding: 14px 2px 4px;
+  border-top: 1px solid var(--ep-border);
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--ep-muted);
+}
+
+#profilePanel.ek-profile-view .ep-footer strong {
+  color: var(--ep-text);
+  font-weight: 800;
+}
+
+@media (max-width: 370px) {
+  #profilePanel.ek-profile-view .ep-flow-rail {
+    padding-left: 32px;
+  }
+  #profilePanel.ek-profile-view .ep-flow-rail::before {
+    left: 11px;
+  }
+  #profilePanel.ek-profile-view .ep-rail-node {
+    left: -32px;
+    width: 24px;
+    height: 24px;
+  }
+  #profilePanel.ek-profile-view .ep-theme-badge {
+    max-width: 96px;
+  }
+  #profilePanel.ek-profile-view .ep-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #profilePanel.ek-profile-view .ep-drawer-wrap,
+  #profilePanel.ek-profile-view .ep-acc-arrow,
+  #profilePanel.ek-profile-view .ep-glass-card,
+  #profilePanel.ek-profile-view .ep-rail-card,
+  #profilePanel.ek-profile-view .ep-theme-tile {
+    transition: none;
+  }
+}

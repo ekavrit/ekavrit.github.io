@@ -137,8 +137,8 @@ body:has(#dashboardView.active)::after {
 
 /* 1. Home Header & Glass Action Pills */
 #dashboardView.view.active {
-  padding-top: calc(18px + env(safe-area-inset-top));
-  padding-bottom: 16px;
+  padding-top: calc(22px + env(safe-area-inset-top));
+  padding-bottom: 20px;
 }
 
 #dashboardView .home-greeting {
@@ -147,7 +147,7 @@ body:has(#dashboardView.active)::after {
   justify-content: space-between;
   flex-direction: row;
   gap: 10px;
-  padding: 6px 0 20px;
+  padding: 8px 0 0;
   margin: 0;
 }
 
@@ -261,7 +261,7 @@ body:has(#dashboardView.active)::after {
 /* 2. "Up Next" Hero Liquid Glass Card */
 #dashboardView .upnext-card {
   min-height: 0;
-  margin: 0 0 20px;
+  margin: 20px 0 22px;
   padding: 16px;
   border-radius: 26px;
   background: var(--lg-hero) !important;
@@ -377,8 +377,12 @@ body:has(#dashboardView.active)::after {
 
 /* 3. "YOUR SPACE" Section Label & Tight 2-Column Bento Grid */
 #dashboardView .section-heading.compact {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   padding: 0 2px;
+}
+
+#dashboardView #upNextCard[hidden] + .section-heading.compact {
+  margin-top: 24px;
 }
 
 #dashboardView .section-heading.compact .eyebrow {
@@ -393,7 +397,7 @@ body:has(#dashboardView.active)::after {
 #dashboardView .feature-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 14px;
 }
 
 #dashboardView .feature-card.bento-card {
@@ -545,8 +549,8 @@ body:has(#dashboardView.active)::after {
 }
 
 body:has(#dashboardView.active) footer {
-  margin-top: 8px;
-  padding: 14px 2px 0;
+  margin-top: 22px;
+  padding: 16px 2px 0;
   border-top: 1px solid var(--lg-divider) !important;
   color: var(--lg-muted) !important;
 }
