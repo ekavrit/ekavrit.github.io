@@ -1340,6 +1340,16 @@
     }
   }
   renderMessages();
+  // Browser Back closes Anu's drawer and image preview through their local lifecycle.
+  window.addEventListener("taskora-history-pop", (event) => {
+    const overlays = Array.isArray(event.detail?.state?.overlays) ? event.detail.state.overlays : [];
+    if (!overlays.includes("anuHistoryDrawer")) closeHistoryDrawer();
+    if (!overlays.includes("anuLightbox") && lightbox) {
+      lightbox.hidden = true;
+      if (lightboxImg) lightboxImg.removeAttribute("src");
+    }
+  });
+
   renderHistoryDrawer();
   updateSendState();
   setGate(!!(window.taskoraCloud && window.taskoraCloud.getUser()));

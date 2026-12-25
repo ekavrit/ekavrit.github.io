@@ -87,5 +87,6 @@ $("alarmDismiss").onclick=()=>{stopAlarmSound();if(currentRinging&&!currentRingi
 $("alarmSnooze").onclick=()=>{const a=currentRinging;if(!a)return;stopAlarmSound();currentRinging=null;hideModal("alarmRinging");setTimeout(()=>ring(a),300000)};
 setInterval(checkAlarms,1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){checkAlarms();renderAlarms()}});
 window.addEventListener("taskora-auth-state",async e=>{if(!e.detail?.signedIn)return;try{const remote=await window.taskoraCloud?.loadAlarms?.();if(Array.isArray(remote)&&remote.length){alarms=remote;persistAlarms();renderAlarms()}}catch(err){console.warn("Alarm restore failed",err)}});
+window.addEventListener("taskora-history-pop",event=>{const overlays=Array.isArray(event.detail?.state?.overlays)?event.detail.state.overlays:[];["timerModal","alarmModal","timerComplete","alarmRinging"].forEach(id=>{if(!overlays.includes(id)&&$(id)&&!$(id).hidden){if(id==="alarmRinging"){stopAlarmSound();currentRinging=null}hideModal(id)}})});
 renderTimer();renderAlarms();
 })();

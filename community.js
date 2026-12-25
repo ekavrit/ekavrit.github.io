@@ -1543,6 +1543,17 @@
     });
   });
 
+  // Browser Back restores Community overlays using their owning cleanup functions.
+  window.addEventListener("taskora-history-pop", (event) => {
+    const state = event.detail?.state || {};
+    const overlays = Array.isArray(state.overlays) ? state.overlays : [];
+    if (insideRoomId && !overlays.includes("commRoomOverlay")) closeRoomOverlay(false);
+    if (!overlays.includes("commAskModal")) closeAskModal();
+    if (!overlays.includes("commImgLightbox")) closeLightbox();
+    if (!overlays.includes("commDeleteDialog")) closeDeleteDialog();
+    if (state.nested === "commTabDoubts" || state.nested === "commTabStudy") $(state.nested)?.click();
+  });
+
   // React to Firebase Auth state changes cleanly
   window.addEventListener("taskora-auth-state", () => {
     if (community.classList.contains("active")) {
