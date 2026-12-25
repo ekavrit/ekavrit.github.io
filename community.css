@@ -1,0 +1,1223 @@
+/* ============================================================================
+   EKAVRIT — Community 2-Tab Hub (Doubts & Ask + 6-Digit Group Live Study)
+   Strictly scoped under #communityView.
+   Bound exclusively to Ekavrit's existing CSS theme variables (--lg-*, --accent-*,
+   --surface*, --text-*, --border-subtle, --tint-soft, --danger*).
+   ============================================================================ */
+
+/* Hide global app header only while Community is active so Community's own header shows cleanly */
+body:has(#communityView.active) .topbar {
+  display: none !important;
+}
+
+/* Disable viewRise transform so fixed overlays/modals cover the full viewport cleanly without trapping z-index under bottom-nav */
+#communityView.active {
+  animation: none !important;
+  transform: none !important;
+  position: static !important;
+  z-index: auto !important;
+}
+
+body:has(#communityView.active .comm-room-overlay.open) .bottom-nav,
+body:has(#communityView.active .comm-modal-backdrop.open) .bottom-nav {
+  display: none !important;
+}
+
+/* Theme-mapped local aliases derived purely from Ekavrit's existing CSS variables */
+#communityView {
+  --cm-bg-top: var(--lg-bg-top, color-mix(in srgb, var(--accent-primary) 16%, var(--bg-page)));
+  --cm-bg-bottom: var(--lg-bg-bottom, var(--bg-page-end, var(--bg-page)));
+  --cm-orb-1: var(--lg-orb-1, var(--accent-primary));
+  --cm-orb-2: var(--lg-orb-2, var(--accent-secondary));
+  --cm-orb-opacity: var(--lg-orb-opacity, 0.28);
+
+  --cm-glass: var(--lg-card, color-mix(in srgb, var(--surface) 78%, transparent));
+  --cm-glass-strong: color-mix(in srgb, var(--surface-elevated, var(--surface)) 90%, var(--bg-page));
+  --cm-glass-hover: var(--lg-card-hover, color-mix(in srgb, var(--surface) 90%, transparent));
+  --cm-border: var(--lg-border, var(--border-subtle));
+  --cm-border-strong: var(--lg-border-strong, color-mix(in srgb, var(--accent-primary) 34%, var(--border-subtle)));
+  --cm-highlight: var(--lg-highlight, inset 0 1px 0 color-mix(in srgb, #ffffff 28%, transparent));
+  --cm-shadow: var(--shadow-card, 0 12px 32px rgba(0, 0, 0, 0.22));
+
+  --cm-accent: var(--accent-primary);
+  --cm-accent-2: var(--accent-secondary);
+  --cm-accent-text: var(--lg-badge-text, var(--accent-primary));
+  --cm-accent-soft: var(--lg-badge-bg, var(--tint-soft));
+  --cm-accent-glow: var(--lg-glow, color-mix(in srgb, var(--accent-primary) 38%, transparent));
+  --cm-on-accent: var(--accent-contrast-text, #ffffff);
+
+  --cm-text: var(--lg-text, var(--text-primary));
+  --cm-text-2: var(--lg-text-2, var(--text-secondary));
+  --cm-muted: var(--lg-muted, var(--text-muted));
+
+  --cm-input-bg: color-mix(in srgb, var(--bg-page) 68%, var(--surface-elevated, var(--surface)));
+  --cm-chip-bg: color-mix(in srgb, var(--cm-glass) 82%, transparent);
+  --cm-divider: var(--lg-divider, var(--border-subtle));
+  --cm-danger: var(--danger, #fb7185);
+  --cm-danger-soft: var(--danger-soft, color-mix(in srgb, #fb7185 16%, transparent));
+  --cm-overlay: var(--overlay, rgba(0, 0, 0, 0.62));
+  --cm-success: #22c55e;
+
+  min-height: calc(100dvh - 10px);
+  padding: max(12px, env(safe-area-inset-top)) 0 calc(118px + env(safe-area-inset-bottom, 0px)) !important;
+  color: var(--cm-text) !important;
+  background: transparent !important;
+  overflow-x: clip;
+}
+
+/* Deep OLED Liquid Glass tuning for Dark theme: zero opaque white/grey surfaces */
+:root[data-theme="dark"] #communityView {
+  --cm-glass: rgba(11, 25, 42, 0.72);
+  --cm-glass-strong: rgba(11, 25, 42, 0.94);
+  --cm-glass-hover: rgba(14, 34, 54, 0.84);
+  --cm-input-bg: rgba(7, 17, 30, 0.78);
+  --cm-chip-bg: rgba(15, 35, 58, 0.56);
+  --cm-border: rgba(125, 211, 252, 0.18);
+  --cm-border-strong: rgba(125, 211, 252, 0.34);
+  --cm-highlight: inset 0 1px 0 rgba(186, 230, 253, 0.28);
+  --cm-accent-text: #7dd3fc;
+  --cm-accent-soft: rgba(56, 189, 248, 0.16);
+  --cm-accent-glow: rgba(56, 189, 248, 0.38);
+  --cm-text: #f8fafc;
+  --cm-text-2: #94a3b8;
+  --cm-muted: #7dd3fc;
+  --cm-divider: rgba(125, 211, 252, 0.14);
+  --cm-danger: #fb7185;
+  --cm-danger-soft: rgba(251, 113, 133, 0.16);
+}
+
+/* Fixed backdrop canvas active only while Community screen is visible */
+#communityView .comm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(circle at 20% 8%, var(--cm-bg-top), var(--cm-bg-bottom) 74%);
+  overflow: hidden;
+}
+
+#communityView .comm-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(66px);
+  opacity: var(--cm-orb-opacity);
+}
+
+#communityView .comm-orb-1 {
+  width: 240px;
+  height: 240px;
+  top: -70px;
+  right: -55px;
+  background: var(--cm-orb-1);
+}
+
+#communityView .comm-orb-2 {
+  width: 210px;
+  height: 210px;
+  bottom: 70px;
+  left: -65px;
+  background: var(--cm-orb-2);
+}
+
+#communityView .comm-shell {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+#communityView [hidden] {
+  display: none !important;
+}
+
+/* Shared Glass Surfaces & Buttons */
+#communityView .comm-glass-card {
+  background: var(--cm-glass) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--cm-border) !important;
+  box-shadow: var(--cm-highlight), var(--cm-shadow) !important;
+  border-radius: 22px;
+  color: var(--cm-text) !important;
+}
+
+#communityView .comm-btn-primary {
+  background: linear-gradient(135deg, var(--cm-accent), var(--cm-accent-2)) !important;
+  color: var(--cm-on-accent) !important;
+  border: 0 !important;
+  border-radius: 999px;
+  font: 700 12.5px/1.2 inherit;
+  padding: 10px 16px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 6px 20px -4px var(--cm-accent-glow), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+  transition: transform 0.15s ease, filter 0.18s ease, opacity 0.18s ease;
+  white-space: nowrap;
+}
+
+#communityView .comm-btn-primary:active {
+  transform: scale(0.96);
+}
+
+#communityView .comm-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+#communityView .comm-btn-glass {
+  background: var(--cm-accent-soft) !important;
+  color: var(--cm-text) !important;
+  border: 1px solid var(--cm-border) !important;
+  border-radius: 999px;
+  font: 600 12px/1.2 inherit;
+  padding: 8px 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: transform 0.15s ease, background-color 0.18s ease;
+}
+
+#communityView .comm-btn-glass:active {
+  transform: scale(0.96);
+}
+
+#communityView .comm-btn-full {
+  width: 100%;
+  padding: 12px 16px;
+  font-size: 13px;
+}
+
+/* Form controls scoped cleanly against unified-theme.css !important */
+#communityView input,
+#communityView textarea,
+#communityView select {
+  background: var(--cm-input-bg) !important;
+  color: var(--cm-text) !important;
+  border: 1px solid var(--cm-border) !important;
+  border-radius: 14px;
+  font-family: inherit;
+  outline: none;
+  box-shadow: none;
+}
+
+#communityView input::placeholder,
+#communityView textarea::placeholder {
+  color: var(--cm-text-2) !important;
+  opacity: 0.72 !important;
+}
+
+#communityView input:focus,
+#communityView textarea:focus,
+#communityView select:focus {
+  border-color: var(--cm-accent) !important;
+  box-shadow: 0 0 0 3px var(--cm-accent-soft) !important;
+}
+
+/* 1. Top Header */
+#communityView .comm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0 2px;
+}
+
+#communityView .comm-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+#communityView .comm-back-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  background: var(--cm-glass) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--cm-border) !important;
+  box-shadow: var(--cm-highlight);
+  color: var(--cm-text) !important;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+#communityView .comm-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.35px;
+  line-height: 1.15;
+  color: var(--cm-text) !important;
+}
+
+#communityView .comm-subtitle {
+  margin-top: 2px;
+  font-size: 10.5px;
+  color: var(--cm-text-2) !important;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  line-height: 1.25;
+}
+
+#communityView .comm-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cm-success);
+  box-shadow: 0 0 8px var(--cm-success);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+#communityView .comm-ask-btn {
+  padding: 9px 13px;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+/* Auth / Preview notice pill */
+#communityView .comm-auth-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 13px;
+  border-radius: 15px;
+  background: var(--cm-accent-soft) !important;
+  border: 1px solid var(--cm-border-strong) !important;
+  font-size: 11.5px;
+  color: var(--cm-text) !important;
+}
+
+#communityView .comm-auth-banner span {
+  min-width: 0;
+  line-height: 1.35;
+}
+
+#communityView .comm-status-bar {
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  background: var(--cm-accent-soft) !important;
+  border: 1px solid var(--cm-border) !important;
+  color: var(--cm-text) !important;
+}
+
+#communityView .comm-status-bar.is-error {
+  background: var(--cm-danger-soft) !important;
+  border-color: color-mix(in srgb, var(--cm-danger) 40%, transparent) !important;
+  color: var(--cm-danger) !important;
+}
+
+/* 2. Segmented 2-Tab Switcher */
+#communityView .comm-tab-switcher {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 5px;
+  border-radius: 19px;
+  background: var(--cm-glass) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--cm-border) !important;
+  box-shadow: var(--cm-highlight);
+}
+
+#communityView .comm-seg-tab {
+  min-width: 0;
+  border: 1px solid transparent !important;
+  border-radius: 14px;
+  padding: 9px 9px;
+  background: transparent !important;
+  color: var(--cm-text-2) !important;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: all 0.18s ease;
+}
+
+#communityView .comm-seg-tab.active {
+  background: var(--cm-accent-soft) !important;
+  border-color: var(--cm-border-strong) !important;
+  color: var(--cm-text) !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 22%, transparent);
+}
+
+#communityView .comm-seg-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  min-width: 0;
+}
+
+#communityView .comm-seg-top > span:first-child {
+  white-space: nowrap;
+}
+
+#communityView .comm-seg-badge {
+  font-size: 8px;
+  font-weight: 700;
+  padding: 1.5px 4.5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cm-accent) 22%, transparent);
+  color: var(--cm-accent-text);
+  border: 1px solid var(--cm-border);
+  flex-shrink: 0;
+}
+
+#communityView .comm-seg-sub {
+  font-size: 10px;
+  color: var(--cm-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#communityView .comm-seg-tab.active .comm-seg-sub {
+  color: var(--cm-accent-text);
+}
+
+/* Tab Panes */
+#communityView .comm-pane {
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#communityView .comm-pane.active {
+  display: flex;
+  animation: commFadeIn 0.2s ease;
+}
+
+@keyframes commFadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 3. Tab 1: Doubts & Ask */
+#communityView .comm-search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border-radius: 15px;
+  background: var(--cm-input-bg) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--cm-border) !important;
+}
+
+#communityView .comm-search-box svg {
+  color: var(--cm-text-2);
+  flex-shrink: 0;
+}
+
+#communityView .comm-search-box input {
+  flex: 1;
+  min-width: 0;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 2px 0;
+  font-size: 13px;
+}
+
+#communityView .comm-chip-row {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+#communityView .comm-chip-row::-webkit-scrollbar {
+  display: none;
+}
+
+#communityView .comm-filter-chip {
+  flex: 0 0 auto;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font: 600 11.5px/1.2 inherit;
+  background: var(--cm-chip-bg) !important;
+  color: var(--cm-text-2) !important;
+  border: 1px solid var(--cm-border) !important;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+#communityView .comm-filter-chip.active {
+  background: linear-gradient(135deg, var(--cm-accent), var(--cm-accent-2)) !important;
+  color: var(--cm-on-accent) !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 12px -2px var(--cm-accent-glow);
+}
+
+#communityView .comm-doubt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#communityView .comm-card-pad {
+  padding: 15px;
+}
+
+#communityView .comm-doubt-card {
+  padding: 14px;
+}
+
+#communityView .comm-doubt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+
+#communityView .comm-author-wrap {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+#communityView .comm-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffffff;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+}
+
+#communityView .comm-author-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cm-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#communityView .comm-author-meta {
+  font-size: 10.5px;
+  color: var(--cm-text-2);
+}
+
+#communityView .comm-subject-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: var(--cm-accent-soft);
+  color: var(--cm-accent-text);
+  border: 1px solid var(--cm-border);
+  flex-shrink: 0;
+}
+
+#communityView .comm-doubt-text {
+  font-size: 13.5px;
+  line-height: 1.52;
+  color: var(--cm-text);
+  margin: 0 0 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#communityView .comm-doubt-photo-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0 !important;
+  background: transparent !important;
+  margin-bottom: 10px;
+  cursor: zoom-in;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+#communityView .comm-doubt-photo {
+  width: 100%;
+  max-height: 210px;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1px solid var(--cm-border);
+  display: block;
+}
+
+#communityView .comm-doubt-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#communityView .comm-action-pill {
+  padding: 6px 11px;
+  border-radius: 999px;
+  font: 600 11.5px/1.2 inherit;
+  background: color-mix(in srgb, var(--cm-glass-strong) 45%, transparent) !important;
+  color: var(--cm-text-2) !important;
+  border: 1px solid var(--cm-border) !important;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.16s ease;
+}
+
+#communityView .comm-action-pill.liked {
+  background: var(--cm-accent-soft) !important;
+  color: var(--cm-accent-text) !important;
+  border-color: var(--cm-accent) !important;
+}
+
+#communityView .comm-action-pill.comm-del-btn {
+  margin-left: auto;
+  color: var(--cm-danger) !important;
+  border-color: color-mix(in srgb, var(--cm-danger) 35%, transparent) !important;
+  background: var(--cm-danger-soft) !important;
+}
+
+/* Threaded Inline Replies */
+#communityView .comm-replies-box {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--cm-divider);
+  display: none;
+}
+
+#communityView .comm-replies-box.open {
+  display: block;
+}
+
+#communityView .comm-reply-item {
+  padding: 9px 11px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--cm-input-bg) 60%, transparent);
+  border: 1px solid var(--cm-divider);
+  margin-bottom: 7px;
+}
+
+#communityView .comm-reply-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  margin-bottom: 3px;
+}
+
+#communityView .comm-reply-author {
+  font-weight: 700;
+  color: var(--cm-accent-text);
+}
+
+#communityView .comm-reply-time {
+  color: var(--cm-text-2);
+  font-size: 10px;
+}
+
+#communityView .comm-reply-del {
+  margin-left: auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font: 600 10px/1.2 inherit;
+  color: var(--cm-danger) !important;
+  background: var(--cm-danger-soft) !important;
+  border: 1px solid color-mix(in srgb, var(--cm-danger) 30%, transparent) !important;
+  cursor: pointer;
+}
+
+#communityView .comm-reply-body {
+  font-size: 12.5px;
+  color: var(--cm-text);
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#communityView .comm-reply-form {
+  display: flex;
+  gap: 7px;
+  margin-top: 8px;
+}
+
+#communityView .comm-reply-input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  border-radius: 12px;
+}
+
+#communityView .comm-reply-send {
+  padding: 0 14px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+#communityView .comm-empty-card {
+  padding: 22px 16px;
+  text-align: center;
+  color: var(--cm-text-2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#communityView .comm-load-older {
+  align-self: center;
+  margin-top: 2px;
+}
+
+/* 4. Tab 2: Group Live Study */
+#communityView .comm-card-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--cm-text);
+  margin: 0;
+}
+
+#communityView .comm-card-desc {
+  font-size: 11.5px;
+  color: var(--cm-text-2);
+  margin-top: 3px;
+  line-height: 1.4;
+}
+
+#communityView .comm-code-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 7px;
+  margin: 13px 0 10px;
+}
+
+#communityView .comm-digit-box {
+  width: 100%;
+  height: 48px;
+  border-radius: 13px !important;
+  background: var(--cm-input-bg) !important;
+  border: 1px solid var(--cm-border-strong) !important;
+  color: var(--cm-text) !important;
+  font-size: 20px !important;
+  font-weight: 800 !important;
+  text-align: center;
+  padding: 0 !important;
+}
+
+#communityView .comm-error-msg {
+  font-size: 11.5px;
+  color: var(--cm-danger);
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+#communityView .comm-card-footer-right {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+
+#communityView .comm-text-field {
+  width: 100%;
+  padding: 11px 13px;
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+#communityView .comm-toggle-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 11px 0 12px;
+}
+
+#communityView .comm-opt-chip {
+  padding: 7px 11px;
+  border-radius: 999px;
+  font: 600 11.5px/1.2 inherit;
+  background: var(--cm-chip-bg) !important;
+  color: var(--cm-text-2) !important;
+  border: 1px solid var(--cm-border) !important;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.16s ease;
+}
+
+#communityView .comm-opt-chip.on {
+  background: var(--cm-accent-soft) !important;
+  color: var(--cm-accent-text) !important;
+  border-color: var(--cm-accent) !important;
+}
+
+#communityView .comm-dur-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 13px;
+  font-size: 11.5px;
+  color: var(--cm-text-2);
+  flex-wrap: wrap;
+}
+
+#communityView .comm-dur-btn {
+  padding: 5px 11px;
+  border-radius: 9px;
+  font: 700 11.5px/1.2 inherit;
+  background: var(--cm-input-bg) !important;
+  color: var(--cm-text-2) !important;
+  border: 1px solid var(--cm-border) !important;
+  cursor: pointer;
+}
+
+#communityView .comm-dur-btn.active {
+  background: var(--cm-accent-soft) !important;
+  color: var(--cm-accent-text) !important;
+  border-color: var(--cm-accent) !important;
+}
+
+#communityView .comm-active-room-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+  flex-wrap: wrap;
+}
+
+#communityView .comm-label-muted {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cm-text-2);
+}
+
+#communityView .comm-code-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--cm-accent-soft) !important;
+  border: 1px solid var(--cm-border-strong) !important;
+  color: var(--cm-accent-text) !important;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font: 800 12px/1.2 inherit;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+}
+
+#communityView .comm-members-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 10px 0 12px;
+  scrollbar-width: none;
+}
+
+#communityView .comm-members-row::-webkit-scrollbar {
+  display: none;
+}
+
+#communityView .comm-member-chip {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cm-input-bg) 62%, transparent);
+  border: 1px solid var(--cm-divider);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--cm-text);
+}
+
+#communityView .comm-member-chip .comm-avatar {
+  width: 22px;
+  height: 22px;
+  font-size: 9px;
+}
+
+#communityView .comm-recent-item {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--cm-input-bg) 56%, transparent) !important;
+  border: 1px solid var(--cm-divider) !important;
+  color: var(--cm-text) !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+#communityView .comm-recent-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--cm-text);
+}
+
+#communityView .comm-recent-meta {
+  font-size: 11px;
+  color: var(--cm-text-2);
+  margin-top: 2px;
+}
+
+/* 5. Inside Private Study Room Overlay */
+#communityView .comm-room-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background-color: var(--cm-bg-bottom, #040911);
+  background-image: radial-gradient(circle at 20% 8%, var(--cm-bg-top), var(--cm-bg-bottom) 74%);
+  display: none;
+  flex-direction: column;
+  color: var(--cm-text);
+}
+
+#communityView .comm-room-overlay.open {
+  display: flex;
+  animation: commFadeIn 0.2s ease;
+}
+
+#communityView .comm-room-header {
+  padding: max(14px, env(safe-area-inset-top)) 16px 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--cm-divider);
+  background: var(--cm-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+#communityView .comm-room-title {
+  font-size: 14.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--cm-text);
+}
+
+#communityView .comm-room-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 13px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 680px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+#communityView .comm-timer-card {
+  padding: 16px;
+  text-align: center;
+}
+
+#communityView .comm-timer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+#communityView .comm-timer-digits {
+  font-size: 44px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--cm-text);
+  margin: 6px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+#communityView .comm-timer-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cm-accent) 16%, transparent);
+  overflow: hidden;
+  margin: 10px 0 14px;
+}
+
+#communityView .comm-timer-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--cm-accent-2), var(--cm-accent));
+  transition: width 0.5s linear;
+}
+
+#communityView .comm-timer-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#communityView .comm-room-chat-card {
+  flex: 1;
+  min-height: 250px;
+  display: flex;
+  flex-direction: column;
+  padding: 13px;
+}
+
+#communityView .comm-room-chat-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+#communityView .comm-room-chat-feed {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0;
+  min-height: 120px;
+  max-height: 36dvh;
+}
+
+#communityView .comm-chat-msg {
+  max-width: 86%;
+  padding: 8px 12px;
+  border-radius: 14px;
+  font-size: 12.5px;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+}
+
+#communityView .comm-chat-msg.me {
+  align-self: flex-end;
+  background: linear-gradient(135deg, var(--cm-accent), var(--cm-accent-2));
+  color: var(--cm-on-accent);
+  border-bottom-right-radius: 4px;
+}
+
+#communityView .comm-chat-msg.other {
+  align-self: flex-start;
+  background: color-mix(in srgb, var(--cm-input-bg) 72%, transparent);
+  border: 1px solid var(--cm-divider);
+  color: var(--cm-text);
+  border-bottom-left-radius: 4px;
+}
+
+#communityView .comm-chat-msg.nudge {
+  align-self: center;
+  background: var(--cm-accent-soft);
+  border: 1px solid var(--cm-border);
+  color: var(--cm-accent-text);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+#communityView .comm-chat-sender {
+  font-size: 10px;
+  font-weight: 700;
+  opacity: 0.8;
+  margin-bottom: 2px;
+}
+
+#communityView .comm-silent-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 14px;
+  background: var(--cm-input-bg);
+  border: 1px solid var(--cm-border);
+  flex-wrap: wrap;
+}
+
+#communityView .comm-silent-bar.show {
+  display: flex;
+}
+
+#communityView .comm-nudge-group {
+  display: flex;
+  gap: 6px;
+}
+
+#communityView .comm-nudge-btn {
+  width: 38px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--cm-accent-soft) !important;
+  border: 1px solid var(--cm-border) !important;
+  font-size: 17px;
+  cursor: pointer;
+  padding: 0;
+}
+
+#communityView .comm-chat-disabled {
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--cm-text-2);
+  padding: 9px;
+  border-radius: 12px;
+  background: var(--cm-input-bg);
+  border: 1px solid var(--cm-divider);
+}
+
+/* 6. Ask Doubt Modal Sheet, Delete Confirm & Image Lightbox */
+#communityView .comm-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: var(--cm-overlay);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px 12px max(16px, env(safe-area-inset-bottom));
+}
+
+#communityView .comm-modal-backdrop.open {
+  display: flex;
+}
+
+#communityView .comm-modal-backdrop.center {
+  align-items: center;
+}
+
+#communityView .comm-modal-sheet {
+  width: 100%;
+  max-width: 460px;
+  padding: 17px;
+  border-radius: 24px;
+  background: var(--cm-glass-strong) !important;
+  border: 1px solid var(--cm-border-strong) !important;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.48);
+  color: var(--cm-text);
+  animation: commFadeIn 0.18s ease;
+}
+
+#communityView .comm-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+#communityView .comm-modal-title {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--cm-text);
+  margin: 0;
+}
+
+#communityView .comm-field-label {
+  display: block;
+  font-size: 11.5px;
+  color: var(--cm-text-2);
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+#communityView .comm-photo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 10px 0;
+  flex-wrap: wrap;
+}
+
+#communityView .comm-photo-preview-wrap {
+  position: relative;
+  margin-bottom: 12px;
+}
+
+#communityView .comm-photo-preview-wrap img {
+  width: 100%;
+  max-height: 150px;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1px solid var(--cm-border);
+  display: block;
+}
+
+#communityView .comm-lightbox-img {
+  max-width: 100%;
+  max-height: 78dvh;
+  border-radius: 16px;
+  border: 1px solid var(--cm-border-strong);
+  display: block;
+  margin: 0 auto;
+}
+
+#communityView .comm-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+#communityView .comm-btn-danger {
+  background: var(--cm-danger) !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  border-radius: 999px;
+  padding: 9px 16px;
+  font: 700 12.5px/1.2 inherit;
+  cursor: pointer;
+}
+
+/* Narrow phone tweaks (360px - 412px) */
+@media (max-width: 380px) {
+  #communityView .comm-title {
+    font-size: 18px;
+  }
+  #communityView .comm-ask-btn {
+    padding: 8px 11px;
+    font-size: 11.5px;
+  }
+  #communityView .comm-digit-box {
+    height: 44px;
+    font-size: 18px !important;
+  }
+}

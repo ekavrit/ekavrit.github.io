@@ -1,7 +1,7 @@
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import{initializeAppCheck,ReCaptchaEnterpriseProvider,CustomProvider}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js";
 import{getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signInWithCredential,sendPasswordResetEmail,signOut,updateProfile}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import{getFirestore,doc,getDoc,setDoc,serverTimestamp,collection,addDoc,query,orderBy,limit,onSnapshot,deleteDoc,getDocs,runTransaction}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import{getFirestore,doc,getDoc,setDoc,updateDoc,writeBatch,FieldPath,serverTimestamp,collection,addDoc,query,orderBy,limit,startAfter,onSnapshot,deleteDoc,getDocs,runTransaction,arrayUnion,arrayRemove,deleteField}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import{firebaseConfig,isFirebaseConfigured}from"./firebase-config.js";
 const $=id=>document.getElementById(id),key="taskora-v1",shell=document.querySelector(".app-shell");
 const gate=document.createElement("section");gate.id="authGate";gate.className="auth-gate";gate.hidden=true;
@@ -62,7 +62,253 @@ function buildAiParts(prompt,language,image){
   if(image&&image.base64&&image.mimeType)parts.push({inlineData:{mimeType:String(image.mimeType),data:String(image.base64)}});
   return parts;
 }
-window.taskoraCloud={getUser:()=>userNow,getAiStatus,saveProfile:async(name)=>{if(!userNow||!db)throw Error("Please login first");const clean=String(name||"").trim().slice(0,40);if(!clean)throw Error("Name cannot be empty");await updateProfile(userNow,{displayName:clean});await setDoc(doc(db,"users",userNow.uid,"private","profile"),{displayName:clean,updatedAt:serverTimestamp()},{merge:true});userNow=auth.currentUser;const h=document.getElementById("helloName");if(h)h.textContent="Hello, "+clean+"!";return clean;},sendCommunity:async(text)=>{if(!userNow||!db)throw Error("Login required");const clean=String(text||"").trim();if(!clean||clean.length>500)throw Error("Message must be 1–500 characters");await addDoc(collection(db,"communityMessages"),{uid:userNow.uid,displayName:String(userNow.displayName||userNow.email?.split("@")[0]||"Student").trim().slice(0,40)||"Student",text:clean,createdAt:serverTimestamp()});},watchCommunity:(callback,onError)=>{if(!userNow||!db)throw Error("Login required");return onSnapshot(query(collection(db,"communityMessages"),orderBy("createdAt","desc"),limit(100)),snap=>callback(snap.docs.map(d=>({id:d.id,...d.data()})).reverse()),onError);},deleteCommunity:async(id)=>{if(!userNow||!db)throw Error("Login required");if(typeof id!=="string"||!id.trim())throw Error("Message ID is missing");const ref=doc(db,"communityMessages",id),snap=await getDoc(ref);if(!snap.exists())return true;if(snap.data().uid!==userNow.uid)throw Object.assign(new Error("You can delete only your own message."),{code:"permission-denied"});await deleteDoc(ref);const check=await getDoc(ref);if(check.exists())throw Error("Firebase did not confirm message deletion");return true},loadAlarms:async()=>{if(!userNow||!db)throw Error("Login required");const snap=await getDoc(doc(db,"users",userNow.uid,"private","alarms"));return snap.exists()&&Array.isArray(snap.data().alarms)?snap.data().alarms:[];},saveAlarms:async(alarms)=>{if(!userNow||!db)throw Error("Login required");const safe=Array.isArray(alarms)?alarms.slice(0,100):[];await setDoc(doc(db,"users",userNow.uid,"private","alarms"),{alarms:safe,updatedAt:serverTimestamp()},{merge:true});},askAIStream:async(history,prompt,language,options={})=>{const status=getAiStatus();if(!status.configured)throw Object.assign(new Error("Firebase AI Logic / App Check setup incomplete."),{code:"AI_NOT_CONFIGURED"});if(!userNow||!db)throw Error("Please log in to chat.");await consumeDailyAiQuota();const{primary,fallback}=await ensureAiModels();const chatHistory=sanitizeAiHistory(history);const parts=buildAiParts(prompt,language,options?.image||null);let emitted=false;const runStream=async model=>{let fullText="";const session=model.startChat({history:chatHistory});const streamResult=await session.sendMessageStream(parts);for await(const chunk of streamResult.stream){const chunkText=typeof chunk?.text==="function"?chunk.text():"";if(chunkText){emitted=true;fullText+=chunkText;if(typeof options?.onChunk==="function")options.onChunk(chunkText,fullText);}}if(!fullText&&streamResult.response){const resp=await streamResult.response;fullText=String(resp?.text?.()||"");}return fullText;};try{return await runStream(primary);}catch(primaryError){const detail=String(primaryError?.code||"")+" "+String(primaryError?.message||primaryError);const retryable=!emitted&&/429|resource.?exhausted|requests.?throttled|quota|overload|503|unavailable/i.test(detail);if(!retryable)throw primaryError;console.warn("Gemini 3.8 temporarily unavailable; retrying with Gemini 3.5 Flash-Lite.",primaryError);return await runStream(fallback);}},askAI:async(history,prompt,language)=>{return window.taskoraCloud.askAIStream(history,prompt,language,{});},getIdToken:async()=>{if(!userNow)throw Error("Please log in to chat.");return userNow.getIdToken();},getAiChats:async()=>{if(!userNow||!db)throw Error("Please log in to chat.");const snap=await getDocs(query(collection(db,"users",userNow.uid,"aiChats"),orderBy("updatedAt","desc"),limit(50)));return snap.docs.map(d=>({id:d.id,...d.data()}));},saveAiChat:async(id,title,messages)=>{if(!userNow||!db)throw Error("Please log in to chat.");if(typeof id!=="string"||!id.trim())throw Error("Chat ID is missing.");const safe=(Array.isArray(messages)?messages:[]).slice(-100).map(item=>({role:item.role==="user"?"user":"assistant",text:String(item.text||"").slice(0,4000),createdAt:Number(item.createdAt)||Date.now()}));await setDoc(doc(db,"users",userNow.uid,"aiChats",id),{title:String(title||"Study chat").slice(0,80),messages:safe,updatedAt:serverTimestamp()},{merge:true});},clearAiChats:async()=>{if(!userNow||!db)throw Error("Please log in to chat.");const snap=await getDocs(collection(db,"users",userNow.uid,"aiChats"));await Promise.all(snap.docs.map(item=>deleteDoc(item.ref)));}};
+const COMM_SUBJECTS=["Math","Physics","Chemistry","Biology","English","General"];
+const COMM_COLORS=["#0284c7","#7c3aed","#059669","#db2777","#d97706","#4f46e5"];
+const COMM_NUDGES=["🔥","📚","💪","👏"];
+const COMM_SAFE_IMG_RE=/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+function commUserMeta(u){
+  const displayName=String(u?.displayName||"Student").trim().slice(0,40)||"Student";
+  const initials=displayName.split(/\s+/).map(p=>p[0]||"").join("").toUpperCase().slice(0,2)||"ST";
+  const seed=String(u?.uid||displayName).split("").reduce((a,ch)=>a+ch.charCodeAt(0),0);
+  return{displayName,initials,avatarColor:COMM_COLORS[seed%COMM_COLORS.length]};
+}
+window.taskoraCloud={getUser:()=>userNow,getAiStatus,saveProfile:async(name)=>{if(!userNow||!db)throw Error("Please login first");const clean=String(name||"").trim().slice(0,40);if(!clean)throw Error("Name cannot be empty");await updateProfile(userNow,{displayName:clean});await setDoc(doc(db,"users",userNow.uid,"private","profile"),{displayName:clean,updatedAt:serverTimestamp()},{merge:true});userNow=auth.currentUser;const h=document.getElementById("helloName");if(h)h.textContent="Hello, "+clean+"!";return clean;},sendCommunity:async(text)=>{if(!userNow||!db)throw Error("Login required");const clean=String(text||"").trim();if(!clean||clean.length>500)throw Error("Message must be 1–500 characters");await addDoc(collection(db,"communityMessages"),{uid:userNow.uid,displayName:String(userNow.displayName||"Student").trim().slice(0,40)||"Student",text:clean,createdAt:serverTimestamp()});},watchCommunity:(callback,onError)=>{if(!userNow||!db)throw Error("Login required");return onSnapshot(query(collection(db,"communityMessages"),orderBy("createdAt","desc"),limit(100)),snap=>callback(snap.docs.map(d=>({id:d.id,...d.data()})).reverse()),onError);},deleteCommunity:async(id)=>{if(!userNow||!db)throw Error("Login required");if(typeof id!=="string"||!id.trim())throw Error("Message ID is missing");const ref=doc(db,"communityMessages",id),snap=await getDoc(ref);if(!snap.exists())return true;if(snap.data().uid!==userNow.uid)throw Object.assign(new Error("You can delete only your own message."),{code:"permission-denied"});await deleteDoc(ref);const check=await getDoc(ref);if(check.exists())throw Error("Firebase did not confirm message deletion");return true},
+watchDoubts:(limitCount,callback,onError)=>{
+  if(!userNow||!db)throw Error("Login required");
+  const size=Math.min(Math.max(Number(limitCount)||35,10),100);
+  return onSnapshot(query(collection(db,"community_doubts"),orderBy("createdAt","desc"),limit(size)),snap=>{
+    const items=snap.docs.map(d=>({id:d.id,...d.data()}));
+    const lastDoc=snap.docs.length?snap.docs[snap.docs.length-1]:null;
+    callback(items,{lastDoc,hasMore:snap.docs.length>=size});
+  },onError);
+},
+loadOlderDoubts:async(afterDoc,pageSize=20)=>{
+  if(!userNow||!db)throw Error("Login required");
+  if(!afterDoc)return{items:[],lastDoc:null,hasMore:false};
+  const size=Math.min(Math.max(Number(pageSize)||20,5),40);
+  const snap=await getDocs(query(collection(db,"community_doubts"),orderBy("createdAt","desc"),startAfter(afterDoc),limit(size)));
+  return{items:snap.docs.map(d=>({id:d.id,...d.data()})),lastDoc:snap.docs.length?snap.docs[snap.docs.length-1]:null,hasMore:snap.docs.length>=size};
+},
+createDoubt:async({subject,text,imageData=null})=>{
+  if(!userNow||!db)throw Error("Login required");
+  const cleanSubj=COMM_SUBJECTS.includes(subject)?subject:"General";
+  const cleanText=String(text||"").trim();
+  if(!cleanText||cleanText.length>1000)throw Error("Doubt must be 1–1000 characters.");
+  let safeImage=null;
+  if(imageData){
+    const imgStr=String(imageData);
+    if(!COMM_SAFE_IMG_RE.test(imgStr))throw Error("Unsupported image format.");
+    if(imgStr.length>245000)throw Error("Compressed image is still too large. Please pick a smaller photo.");
+    safeImage=imgStr;
+  }
+  const meta=commUserMeta(userNow);
+  const ref=await addDoc(collection(db,"community_doubts"),{
+    uid:userNow.uid,
+    displayName:meta.displayName,
+    initials:meta.initials,
+    avatarColor:meta.avatarColor,
+    subject:cleanSubj,
+    text:cleanText,
+    imageData:safeImage,
+    helpfulUids:[],
+    helpfulCount:0,
+    replyCount:0,
+    createdAt:serverTimestamp()
+  });
+  return ref.id;
+},
+deleteDoubt:async(id)=>{
+  if(!userNow||!db)throw Error("Login required");
+  if(typeof id!=="string"||!id.trim())throw Error("Doubt ID is missing.");
+  const ref=doc(db,"community_doubts",id),snap=await getDoc(ref);
+  if(!snap.exists())return true;
+  if(snap.data().uid!==userNow.uid)throw Object.assign(new Error("You can delete only your own doubt."),{code:"permission-denied"});
+  await deleteDoc(ref);
+  const check=await getDoc(ref);
+  if(check.exists())throw Error("Firebase did not confirm deletion.");
+  return true;
+},
+toggleDoubtHelpful:async(id)=>{
+  if(!userNow||!db)throw Error("Login required");
+  const ref=doc(db,"community_doubts",id);
+  return await runTransaction(db,async tx=>{
+    const snap=await tx.get(ref);
+    if(!snap.exists())throw Error("Doubt no longer exists.");
+    const list=Array.isArray(snap.data().helpfulUids)?snap.data().helpfulUids:[];
+    const uid=userNow.uid;
+    const has=list.includes(uid);
+    if(!has&&list.length>=500)return{liked:false,count:list.length,limitReached:true};
+    const next=has?list.filter(x=>x!==uid):[...list,uid];
+    tx.update(ref,{helpfulUids:next,helpfulCount:next.length});
+    return{liked:!has,count:next.length,limitReached:false};
+  });
+},
+watchDoubtReplies:(doubtId,callback,onError)=>{
+  if(!userNow||!db)throw Error("Login required");
+  return onSnapshot(query(collection(db,"community_doubts",doubtId,"replies"),orderBy("createdAt","asc"),limit(50)),snap=>{
+    callback(snap.docs.map(d=>({id:d.id,...d.data()})));
+  },onError);
+},
+addDoubtReply:async(doubtId,text)=>{
+  if(!userNow||!db)throw Error("Login required");
+  const cleanText=String(text||"").trim();
+  if(!cleanText||cleanText.length>600)throw Error("Reply must be 1–600 characters.");
+  const doubtRef=doc(db,"community_doubts",doubtId);
+  const replyRef=doc(collection(db,"community_doubts",doubtId,"replies"));
+  const meta=commUserMeta(userNow);
+  await runTransaction(db,async tx=>{
+    const dSnap=await tx.get(doubtRef);
+    if(!dSnap.exists())throw Error("Doubt no longer exists.");
+    const cur=Math.max(0,Number(dSnap.data().replyCount)||0);
+    tx.set(replyRef,{uid:userNow.uid,displayName:meta.displayName,initials:meta.initials,text:cleanText,createdAt:serverTimestamp()});
+    tx.update(doubtRef,{replyCount:cur+1,lastReplyId:replyRef.id,lastReplyOp:"add"});
+  });
+  return replyRef.id;
+},
+deleteDoubtReply:async(doubtId,replyId)=>{
+  if(!userNow||!db)throw Error("Login required");
+  const doubtRef=doc(db,"community_doubts",doubtId);
+  const replyRef=doc(db,"community_doubts",doubtId,"replies",replyId);
+  await runTransaction(db,async tx=>{
+    const rSnap=await tx.get(replyRef);
+    if(!rSnap.exists())return;
+    if(rSnap.data().uid!==userNow.uid)throw Object.assign(new Error("You can delete only your own reply."),{code:"permission-denied"});
+    const dSnap=await tx.get(doubtRef);
+    tx.delete(replyRef);
+    if(dSnap.exists()){
+      const cur=Math.max(0,Number(dSnap.data().replyCount)||0);
+      tx.update(doubtRef,{replyCount:Math.max(0,cur-1),lastReplyId:replyId,lastReplyOp:"delete"});
+    }
+  });
+  const check=await getDoc(replyRef);
+  if(check.exists())throw Error("Firebase did not confirm reply deletion.");
+  return true;
+},
+createStudyRoom:async({name,durationMin=45,pomoEnabled=true,chatEnabled=true,silentFocus=false})=>{
+  if(!userNow||!db)throw Error("Login required");
+  const cleanName=String(name||"").trim().slice(0,40)||"Ekavrit Focus Group";
+  const dur=[25,45,60].includes(Number(durationMin))?Number(durationMin):45;
+  const meta=commUserMeta(userNow);
+  for(let attempt=0;attempt<6;attempt++){
+    const code=String(Math.floor(100000+Math.random()*900000));
+    const codeRef=doc(db,"room_codes",code);
+    const codeSnap=await getDoc(codeRef);
+    if(codeSnap.exists())continue;
+    const roomRef=doc(collection(db,"study_rooms"));
+    const roomId=roomRef.id;
+    const roomData={
+      roomId,
+      code,
+      name:cleanName,
+      hostUid:userNow.uid,
+      hostName:meta.displayName,
+      pomoEnabled:!!pomoEnabled,
+      chatEnabled:!!chatEnabled,
+      silentFocus:!!silentFocus,
+      durationMin:dur,
+      timerDurationSec:dur*60,
+      timerRemainingSec:dur*60,
+      timerRunning:false,
+      timerEndsAt:null,
+      memberUids:[userNow.uid],
+      members:{[userNow.uid]:{name:meta.displayName,initials:meta.initials,color:meta.avatarColor,joinedAt:Date.now()}},
+      createdAt:serverTimestamp(),
+      updatedAt:serverTimestamp()
+    };
+    const batch=writeBatch(db);
+    batch.set(roomRef,roomData);
+    batch.set(codeRef,{roomId,hostUid:userNow.uid,createdAt:serverTimestamp()});
+    try{
+      await batch.commit();
+      return roomData;
+    }catch(err){
+      if(attempt===5||!(err?.code==="permission-denied"||err?.code==="already-exists"))throw err;
+    }
+  }
+  throw Error("Could not generate a unique room code. Please try again.");
+},
+getStudyRoomById:async(roomId)=>{
+  if(!userNow||!db||!roomId)return null;
+  const snap=await getDoc(doc(db,"study_rooms",String(roomId)));
+  return snap.exists()?{roomId:snap.id,...snap.data()}:null;
+},
+joinStudyRoom:async(code)=>{
+  if(!userNow||!db)throw Error("Login required");
+  const clean=String(code||"");
+  if(!/^\d{6}$/.test(clean))throw Error("Enter a valid 6-digit room code.");
+  const codeSnap=await getDoc(doc(db,"room_codes",clean));
+  if(!codeSnap.exists())return null;
+  const roomId=String(codeSnap.data().roomId||"");
+  if(!roomId)return null;
+  const ref=doc(db,"study_rooms",roomId);
+  try{
+    const existing=await getDoc(ref);
+    if(existing.exists())return{roomId:existing.id,...existing.data()};
+    return null;
+  }catch(err){
+    if(err?.code!=="permission-denied")throw err;
+  }
+  const meta=commUserMeta(userNow);
+  try{
+    await updateDoc(ref,
+      "memberUids",arrayUnion(userNow.uid),
+      new FieldPath("members",userNow.uid),{name:meta.displayName,initials:meta.initials,color:meta.avatarColor,joinedAt:Date.now()},
+      "updatedAt",serverTimestamp()
+    );
+  }catch(err){
+    if(err?.code==="permission-denied"||err?.code==="not-found")throw Error("Could not join room. It may be full (max 30 members) or no longer active.");
+    throw err;
+  }
+  const fresh=await getDoc(ref);
+  return fresh.exists()?{roomId:fresh.id,...fresh.data()}:null;
+},
+leaveStudyRoom:async(roomId)=>{
+  if(!userNow||!db||!roomId)return;
+  const ref=doc(db,"study_rooms",String(roomId));
+  const snap=await getDoc(ref);
+  if(!snap.exists())return;
+  const uids=Array.isArray(snap.data().memberUids)?snap.data().memberUids:[];
+  if(!uids.includes(userNow.uid))return;
+  await updateDoc(ref,
+    "memberUids",arrayRemove(userNow.uid),
+    new FieldPath("members",userNow.uid),deleteField(),
+    "updatedAt",serverTimestamp()
+  );
+},
+watchStudyRoom:(roomId,callback,onError)=>{
+  if(!userNow||!db)throw Error("Login required");
+  return onSnapshot(doc(db,"study_rooms",String(roomId)),snap=>{
+    callback(snap.exists()?{roomId:snap.id,...snap.data()}:null);
+  },onError);
+},
+updateStudyRoomState:async(roomId,patch)=>{
+  if(!userNow||!db)throw Error("Login required");
+  const allowed=["pomoEnabled","chatEnabled","silentFocus","durationMin","timerDurationSec","timerRemainingSec","timerRunning","timerEndsAt"];
+  const body={updatedAt:serverTimestamp()};
+  for(const k of allowed){if(Object.prototype.hasOwnProperty.call(patch||{},k))body[k]=patch[k];}
+  await updateDoc(doc(db,"study_rooms",String(roomId)),body);
+},
+watchRoomMessages:(roomId,callback,onError)=>{
+  if(!userNow||!db)throw Error("Login required");
+  return onSnapshot(query(collection(db,"study_rooms",String(roomId),"messages"),orderBy("createdAt","desc"),limit(60)),snap=>{
+    callback(snap.docs.map(d=>({id:d.id,...d.data()})).reverse());
+  },onError);
+},
+sendRoomMessage:async(roomId,{text,type="chat"})=>{
+  if(!userNow||!db)throw Error("Login required");
+  const msgType=type==="nudge"?"nudge":"chat";
+  const cleanText=msgType==="nudge"?String(text||""):String(text||"").trim().slice(0,400);
+  if(msgType==="nudge"&&!COMM_NUDGES.includes(cleanText))throw Error("Invalid focus nudge.");
+  if(!cleanText)throw Error("Message cannot be empty.");
+  const meta=commUserMeta(userNow);
+  await addDoc(collection(db,"study_rooms",String(roomId),"messages"),{
+    uid:userNow.uid,
+    displayName:meta.displayName,
+    text:cleanText,
+    type:msgType,
+    createdAt:serverTimestamp()
+  });
+},loadAlarms:async()=>{if(!userNow||!db)throw Error("Login required");const snap=await getDoc(doc(db,"users",userNow.uid,"private","alarms"));return snap.exists()&&Array.isArray(snap.data().alarms)?snap.data().alarms:[];},saveAlarms:async(alarms)=>{if(!userNow||!db)throw Error("Login required");const safe=Array.isArray(alarms)?alarms.slice(0,100):[];await setDoc(doc(db,"users",userNow.uid,"private","alarms"),{alarms:safe,updatedAt:serverTimestamp()},{merge:true});},askAIStream:async(history,prompt,language,options={})=>{const status=getAiStatus();if(!status.configured)throw Object.assign(new Error("Firebase AI Logic / App Check setup incomplete."),{code:"AI_NOT_CONFIGURED"});if(!userNow||!db)throw Error("Please log in to chat.");await consumeDailyAiQuota();const{primary,fallback}=await ensureAiModels();const chatHistory=sanitizeAiHistory(history);const parts=buildAiParts(prompt,language,options?.image||null);let emitted=false;const runStream=async model=>{let fullText="";const session=model.startChat({history:chatHistory});const streamResult=await session.sendMessageStream(parts);for await(const chunk of streamResult.stream){const chunkText=typeof chunk?.text==="function"?chunk.text():"";if(chunkText){emitted=true;fullText+=chunkText;if(typeof options?.onChunk==="function")options.onChunk(chunkText,fullText);}}if(!fullText&&streamResult.response){const resp=await streamResult.response;fullText=String(resp?.text?.()||"");}return fullText;};try{return await runStream(primary);}catch(primaryError){const detail=String(primaryError?.code||"")+" "+String(primaryError?.message||primaryError);const retryable=!emitted&&/429|resource.?exhausted|requests.?throttled|quota|overload|503|unavailable/i.test(detail);if(!retryable)throw primaryError;console.warn("Gemini 3.8 temporarily unavailable; retrying with Gemini 3.5 Flash-Lite.",primaryError);return await runStream(fallback);}},askAI:async(history,prompt,language)=>{return window.taskoraCloud.askAIStream(history,prompt,language,{});},getIdToken:async()=>{if(!userNow)throw Error("Please log in to chat.");return userNow.getIdToken();},getAiChats:async()=>{if(!userNow||!db)throw Error("Please log in to chat.");const snap=await getDocs(query(collection(db,"users",userNow.uid,"aiChats"),orderBy("updatedAt","desc"),limit(50)));return snap.docs.map(d=>({id:d.id,...d.data()}));},saveAiChat:async(id,title,messages)=>{if(!userNow||!db)throw Error("Please log in to chat.");if(typeof id!=="string"||!id.trim())throw Error("Chat ID is missing.");const safe=(Array.isArray(messages)?messages:[]).slice(-100).map(item=>({role:item.role==="user"?"user":"assistant",text:String(item.text||"").slice(0,4000),createdAt:Number(item.createdAt)||Date.now()}));await setDoc(doc(db,"users",userNow.uid,"aiChats",id),{title:String(title||"Study chat").slice(0,80),messages:safe,updatedAt:serverTimestamp()},{merge:true});},clearAiChats:async()=>{if(!userNow||!db)throw Error("Please log in to chat.");const snap=await getDocs(collection(db,"users",userNow.uid,"aiChats"));await Promise.all(snap.docs.map(item=>deleteDoc(item.ref)));}};
 const showError=s=>$("authError").textContent=s||"";
 function setMode(next){mode=next;const signup=mode==="signup";$("authTitle").textContent=signup?"Create your account":"Welcome back!";$("authSubtitle").textContent=signup?"Create an account to save and sync your study progress.":"Login with your email or Google account.";$("nameWrap").hidden=!signup;$("authName").required=signup;$("authPassword").autocomplete=signup?"new-password":"current-password";$("authSubmit").textContent=signup?"Create account":"Login with email";$("authSwitch").innerHTML=signup?'Already have an account? <button id="switchMode" type="button">Login</button>':'New to EKAVRIT? <button id="switchMode" type="button">Create account</button>';$("switchMode").onclick=()=>{showError("");setMode(signup?"login":"signup")};$("forgotPassword").hidden=signup;showError("")}
 $("switchMode").onclick=()=>setMode("signup");
