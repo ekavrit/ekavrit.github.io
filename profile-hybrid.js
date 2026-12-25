@@ -524,21 +524,11 @@
     renderThemeGrid();
   }
 
-  // Guard: if profilePanel becomes active while logged out (e.g. history popstate), open Login Gate
+  // Profile remains accessible in guest mode; authentication is only needed for cloud sync.
   function enforceLoginGate() {
     const panel = $("profilePanel");
     if (!panel || !panel.classList.contains("active")) return;
-    if (!window.taskoraCloud?.getUser?.()) {
-      panel.classList.remove("active");
-      $("dashboardView")?.classList.add("active");
-      document.querySelectorAll(".nav-item").forEach((b) => {
-        b.classList.toggle("active", b.dataset.nav === "dashboardView");
-      });
-      window.__ekPendingProfileAfterLogin = true;
-      window.dispatchEvent(new Event("taskora-open-login"));
-    } else {
-      refreshProfile();
-    }
+    refreshProfile();
   }
 
   window.ekProfileRefresh = refreshProfile;
