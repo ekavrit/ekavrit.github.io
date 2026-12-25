@@ -4,7 +4,7 @@
   const nav = document.querySelector(".bottom-nav");
   if (!nav) return;
 
-  const primaryOrder = ["dashboardView", "tasksView", "moreView", "timetableView", "profileView"];
+  const primaryOrder = ["dashboardView", "tasksView", "moreView", "timetableView", "profilePanel"];
   let currentView = document.querySelector(".view.active")?.id || "dashboardView";
   let pillFrame = 0;
   let lastPillTarget = "";
