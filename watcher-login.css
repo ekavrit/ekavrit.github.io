@@ -1,0 +1,803 @@
+/* ============================================================================
+   EKAVRIT — Midnight Emerald Glass "Watcher Core" Login Screen
+   Strictly scoped under #authGate.ek-watcher-login so zero styles leak
+   into Home, Tasks, More, Planner, Profile, Community, or Anu AI.
+   Overrides all 6 app theme auth rules inside #authGate only.
+   ============================================================================ */
+
+#authGate.ek-watcher-login {
+  --ek-bg-deep: #030D0A;
+  --ek-bg-mid: #081F18;
+  --ek-card-bg: rgba(10, 30, 24, 0.76);
+  --ek-card-border: rgba(52, 211, 153, 0.18);
+  --ek-emerald: #34D399;
+  --ek-mint: #6EE7B7;
+  --ek-emerald-dark: #10B981;
+  --ek-emerald-soft: rgba(52, 211, 153, 0.14);
+  --ek-shield: #94A3B8;
+  --ek-shield-glow: rgba(148, 163, 184, 0.28);
+  --ek-error: #FB7185;
+  --ek-error-glow: rgba(251, 113, 133, 0.34);
+  --ek-text: #ECFDF5;
+  --ek-muted: rgba(209, 250, 229, 0.66);
+  --ek-input-bg: rgba(4, 16, 12, 0.65);
+  --ek-input-focus-bg: rgba(6, 22, 17, 0.86);
+  --ek-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ek-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 900 !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  max-height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: max(18px, env(safe-area-inset-top)) 16px max(22px, env(safe-area-inset-bottom)) !important;
+  background: linear-gradient(160deg, var(--ek-bg-deep) 0%, #051510 52%, var(--ek-bg-mid) 100%) !important;
+  color: var(--ek-text) !important;
+  font-family: Manrope, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#authGate.ek-watcher-login[hidden] {
+  display: none !important;
+}
+
+#authGate.ek-watcher-login *,
+#authGate.ek-watcher-login *::before,
+#authGate.ek-watcher-login *::after {
+  box-sizing: border-box;
+}
+
+/* Subtle ambient radial orbs & faint geometric orbital rings */
+#authGate.ek-watcher-login .ek-ambient {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+#authGate.ek-watcher-login .ek-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(68px);
+  opacity: 0.2;
+  will-change: transform;
+}
+
+#authGate.ek-watcher-login .ek-orb-1 {
+  width: 280px;
+  height: 280px;
+  top: -85px;
+  left: -65px;
+  background: radial-gradient(circle, #34D399 0%, transparent 72%);
+  animation: ekFloatOrb1 16s ease-in-out infinite alternate;
+}
+
+#authGate.ek-watcher-login .ek-orb-2 {
+  width: 260px;
+  height: 260px;
+  bottom: -85px;
+  right: -55px;
+  background: radial-gradient(circle, #10B981 0%, transparent 72%);
+  animation: ekFloatOrb2 18s ease-in-out infinite alternate;
+}
+
+#authGate.ek-watcher-login .ek-bg-rings {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(560px, 130vw);
+  height: min(560px, 130vw);
+  transform: translate(-50%, -50%);
+  opacity: 0.08;
+  animation: ekSpin 90s linear infinite;
+}
+
+@keyframes ekFloatOrb1 {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(26px, 22px) scale(1.08); }
+}
+
+@keyframes ekFloatOrb2 {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(-24px, -20px) scale(1.06); }
+}
+
+@keyframes ekSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ekCardEnter {
+  from { opacity: 0; transform: translateY(16px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes ekHeadShake {
+  15%, 85% { transform: translateX(-3px); }
+  30%, 70% { transform: translateX(4px); }
+  45%, 55% { transform: translateX(-5px); }
+}
+
+@keyframes ekShimmer {
+  0%   { transform: translateX(-140%) skewX(-22deg); }
+  55%, 100% { transform: translateX(220%) skewX(-22deg); }
+}
+
+@keyframes ekPulseGlow {
+  0%, 100% { box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), 0 0 18px rgba(52, 211, 153, 0.25); }
+  50%      { box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 32px rgba(110, 231, 183, 0.55); }
+}
+
+/* Main Frosted Dark Glass Login Card */
+#authGate.ek-watcher-login .auth-card {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 404px);
+  margin: auto 0;
+  padding: 22px 22px 20px !important;
+  border-radius: 28px !important;
+  background: var(--ek-card-bg) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--ek-card-border) !important;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(209, 250, 229, 0.14) !important;
+  color: var(--ek-text) !important;
+  animation: ekCardEnter 0.52s var(--ek-spring) both;
+}
+
+/* Brand Header */
+#authGate.ek-watcher-login .auth-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+#authGate.ek-watcher-login .brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(52, 211, 153, 0.22), rgba(16, 185, 129, 0.08));
+  border: 1px solid rgba(110, 231, 183, 0.36);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--ek-mint);
+  box-shadow: 0 0 14px rgba(52, 211, 153, 0.18);
+  flex-shrink: 0;
+}
+
+#authGate.ek-watcher-login .auth-brand > div {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+#authGate.ek-watcher-login .auth-brand strong {
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #ffffff !important;
+  line-height: 1.15;
+}
+
+#authGate.ek-watcher-login .auth-brand small {
+  font-size: 10.5px;
+  color: var(--ek-muted) !important;
+  font-weight: 500;
+}
+
+/* ================= Watcher Core Mascot ================= */
+#authGate.ek-watcher-login .ek-mascot-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+#authGate.ek-watcher-login .ek-mascot-stage {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  user-select: none;
+  margin-bottom: 6px;
+  outline: none;
+}
+
+#authGate.ek-watcher-login .ek-mascot-stage:focus-visible .ek-mascot-core {
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.45), 0 10px 26px rgba(0, 0, 0, 0.55);
+}
+
+#authGate.ek-watcher-login .ek-orbit-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+#authGate.ek-watcher-login .ek-orbit-outer {
+  transform-origin: 60px 60px;
+  animation: ekSpin 18s linear infinite;
+  transition: stroke 0.3s ease;
+}
+
+#authGate.ek-watcher-login .ek-orbit-inner {
+  transform-origin: 60px 60px;
+  animation: ekSpin 11s linear infinite reverse;
+  transition: stroke 0.3s ease;
+}
+
+#authGate.ek-watcher-login .ek-orbit-node {
+  transition: fill 0.3s ease;
+}
+
+#authGate.ek-watcher-login .ek-mascot-core {
+  position: relative;
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 24%, #184a39 0%, #082018 58%, #030f0b 100%);
+  border: 1.5px solid rgba(110, 231, 183, 0.4);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.52),
+    0 0 20px rgba(52, 211, 153, 0.22),
+    inset 0 2px 6px rgba(255, 255, 255, 0.14);
+  display: grid;
+  place-items: center;
+  transition: transform 0.22s var(--ek-bounce), border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+#authGate.ek-watcher-login .ek-mascot-stage.is-poked .ek-mascot-core {
+  transform: scale(0.91) rotate(-4deg);
+}
+
+/* Loading State: faster orbit + gentle emerald pulse */
+#authGate.ek-watcher-login .ek-mascot-stage.is-loading .ek-orbit-outer {
+  animation-duration: 2.2s;
+}
+#authGate.ek-watcher-login .ek-mascot-stage.is-loading .ek-orbit-inner {
+  animation-duration: 1.4s;
+}
+#authGate.ek-watcher-login .ek-mascot-stage.is-loading .ek-mascot-core {
+  animation: ekPulseGlow 1.1s ease-in-out infinite;
+}
+
+/* Privacy Mode: muted shield tint */
+#authGate.ek-watcher-login .ek-mascot-stage.privacy-mode .ek-mascot-core {
+  border-color: rgba(148, 163, 184, 0.62);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.54),
+    0 0 22px var(--ek-shield-glow),
+    inset 0 2px 6px rgba(255, 255, 255, 0.12);
+}
+#authGate.ek-watcher-login .ek-mascot-stage.privacy-mode .ek-orbit-outer,
+#authGate.ek-watcher-login .ek-mascot-stage.privacy-mode .ek-orbit-inner {
+  stroke: rgba(148, 163, 184, 0.52);
+}
+#authGate.ek-watcher-login .ek-mascot-stage.privacy-mode .ek-orbit-node {
+  fill: #CBD5E1;
+}
+
+/* Error State: subtle horizontal head-shake + soft rose-red ring tint */
+#authGate.ek-watcher-login .ek-mascot-stage.error-mode .ek-mascot-core {
+  border-color: rgba(251, 113, 133, 0.72);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.54),
+    0 0 24px var(--ek-error-glow);
+  animation: ekHeadShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+#authGate.ek-watcher-login .ek-mascot-stage.error-mode .ek-orbit-outer,
+#authGate.ek-watcher-login .ek-mascot-stage.error-mode .ek-orbit-inner {
+  stroke: rgba(251, 113, 133, 0.56);
+}
+#authGate.ek-watcher-login .ek-mascot-stage.error-mode .ek-orbit-node {
+  fill: #FDA4AF;
+}
+
+/* Visor & Eyes */
+#authGate.ek-watcher-login .ek-visor {
+  position: relative;
+  width: 56px;
+  height: 32px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #020806 0%, #04120D 100%);
+  border: 1px solid rgba(110, 231, 183, 0.22);
+  box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  overflow: hidden;
+}
+
+#authGate.ek-watcher-login .ek-visor::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 7px;
+  right: 7px;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent);
+  pointer-events: none;
+  z-index: 6;
+}
+
+#authGate.ek-watcher-login .ek-eye-socket {
+  position: relative;
+  width: 15px;
+  height: 18px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#authGate.ek-watcher-login .ek-eye-ball {
+  position: relative;
+  width: 13px;
+  height: 16px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 50% 45%, #A7F3D0 0%, #34D399 58%, #10B981 100%);
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.8);
+  transform: translate(var(--ek-px, 0px), var(--ek-py, 0px));
+  transition: transform 0.14s ease-out, background 0.25s ease, box-shadow 0.25s ease, opacity 0.18s ease;
+  will-change: transform;
+}
+
+/* Darker pupil */
+#authGate.ek-watcher-login .ek-eye-ball::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5.5px;
+  height: 7px;
+  border-radius: 999px;
+  background: #022C22;
+  transform: translate(-50%, -46%);
+}
+
+/* Tiny white specular catchlight */
+#authGate.ek-watcher-login .ek-eye-ball::after {
+  content: "";
+  position: absolute;
+  top: 2.5px;
+  left: 2.5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  opacity: 0.94;
+}
+
+#authGate.ek-watcher-login .ek-mascot-stage.error-mode .ek-eye-ball {
+  background: radial-gradient(circle at 50% 45%, #FECDD3 0%, #FB7185 60%, #E11D48 100%);
+  box-shadow: 0 0 10px rgba(251, 113, 133, 0.85);
+}
+
+#authGate.ek-watcher-login .ek-eyelid {
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  height: 56%;
+  background: #03100B;
+  z-index: 4;
+  pointer-events: none;
+  transition: transform 0.13s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s ease;
+  will-change: transform;
+}
+
+#authGate.ek-watcher-login .ek-eyelid-top {
+  top: -1px;
+  border-bottom: 1.5px solid rgba(110, 231, 183, 0.42);
+  border-radius: 0 0 50% 50%;
+  transform: translateY(-108%);
+}
+
+#authGate.ek-watcher-login .ek-eyelid-bottom {
+  bottom: -1px;
+  border-top: 1.5px solid rgba(110, 231, 183, 0.24);
+  border-radius: 50% 50% 0 0;
+  transform: translateY(108%);
+}
+
+/* Blink state */
+#authGate.ek-watcher-login .ek-mascot-stage.is-blinking .ek-eyelid-top,
+#authGate.ek-watcher-login .ek-mascot-stage.is-blinking .ek-eyelid-bottom {
+  transform: translateY(0%);
+}
+
+/* Privacy Mode: closed eyelids with muted shield tint */
+#authGate.ek-watcher-login .ek-mascot-stage.privacy-mode .ek-eyelid-top {
+  transform: translateY(0%);
+  border-bottom-color: rgba(148, 163, 184, 0.78);
+}
+#authGate.ek-watcher-login .ek-mascot-stage.privacy-mode .ek-eyelid-bottom {
+  transform: translateY(0%);
+  border-top-color: rgba(148, 163, 184, 0.42);
+}
+
+/* Peek Mode: left eye stays shut, right eye playfully opens halfway */
+#authGate.ek-watcher-login .ek-mascot-stage.privacy-mode.peek-mode .ek-eye-right .ek-eyelid-top {
+  transform: translateY(-58%);
+  border-bottom-color: rgba(110, 231, 183, 0.7);
+}
+#authGate.ek-watcher-login .ek-mascot-stage.privacy-mode.peek-mode .ek-eye-right .ek-eyelid-bottom {
+  transform: translateY(72%);
+}
+#authGate.ek-watcher-login .ek-mascot-stage.privacy-mode.peek-mode .ek-eye-right .ek-eye-ball {
+  transform: translate(0px, 3px) !important;
+}
+
+/* Success Celebration: happy ^ ^ arcs */
+#authGate.ek-watcher-login .ek-happy-arc {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: scale(0.55);
+  transition: opacity 0.22s ease, transform 0.3s var(--ek-bounce);
+  z-index: 5;
+  pointer-events: none;
+}
+#authGate.ek-watcher-login .ek-mascot-stage.celebrating .ek-eye-ball,
+#authGate.ek-watcher-login .ek-mascot-stage.celebrating .ek-eyelid {
+  opacity: 0;
+}
+#authGate.ek-watcher-login .ek-mascot-stage.celebrating .ek-happy-arc {
+  opacity: 1;
+  transform: scale(1);
+}
+#authGate.ek-watcher-login .ek-mascot-stage.celebrating .ek-mascot-core {
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52), 0 0 32px rgba(110, 231, 183, 0.55);
+}
+
+/* Mascot Status Pill */
+#authGate.ek-watcher-login .ek-mascot-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3.5px 10px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.1);
+  border: 1px solid rgba(110, 231, 183, 0.22);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ek-mint);
+  letter-spacing: 0.02em;
+  transition: all 0.22s ease;
+}
+
+#authGate.ek-watcher-login .ek-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ek-emerald);
+  box-shadow: 0 0 8px var(--ek-emerald);
+}
+
+#authGate.ek-watcher-login .ek-mascot-status.is-privacy {
+  background: rgba(148, 163, 184, 0.14);
+  border-color: rgba(148, 163, 184, 0.35);
+  color: #CBD5E1;
+}
+#authGate.ek-watcher-login .ek-mascot-status.is-privacy .ek-status-dot {
+  background: var(--ek-shield);
+  box-shadow: 0 0 8px var(--ek-shield);
+}
+
+#authGate.ek-watcher-login .ek-mascot-status.is-error {
+  background: rgba(251, 113, 133, 0.14);
+  border-color: rgba(251, 113, 133, 0.35);
+  color: #FECDD3;
+}
+#authGate.ek-watcher-login .ek-mascot-status.is-error .ek-status-dot {
+  background: var(--ek-error);
+  box-shadow: 0 0 8px var(--ek-error);
+}
+
+/* Headings */
+#authGate.ek-watcher-login #authTitle {
+  margin: 0 0 3px !important;
+  text-align: center;
+  font-size: 23px !important;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: #FFFFFF !important;
+}
+
+#authGate.ek-watcher-login #authSubtitle {
+  margin: 0 0 15px !important;
+  text-align: center;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ek-muted) !important;
+}
+
+/* Form Controls */
+#authGate.ek-watcher-login .auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+#authGate.ek-watcher-login .ek-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+#authGate.ek-watcher-login .ek-field[hidden] {
+  display: none !important;
+}
+
+#authGate.ek-watcher-login .auth-form label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #A7F3D0 !important;
+  padding-left: 2px;
+}
+
+#authGate.ek-watcher-login .auth-form input {
+  width: 100%;
+  padding: 12px 13px;
+  border-radius: 13px !important;
+  background: var(--ek-input-bg) !important;
+  border: 1px solid rgba(110, 231, 183, 0.2) !important;
+  color: #FFFFFF !important;
+  font: 500 14px/1.3 inherit;
+  outline: none;
+  box-shadow: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+#authGate.ek-watcher-login .auth-form input::placeholder {
+  color: rgba(209, 250, 229, 0.36) !important;
+  opacity: 1 !important;
+}
+
+#authGate.ek-watcher-login .auth-form input:focus {
+  background: var(--ek-input-focus-bg) !important;
+  border-color: rgba(52, 211, 153, 0.55) !important;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18) !important;
+}
+
+/* Integrated Show / Hide Password Toggle */
+#authGate.ek-watcher-login .ek-pwd-wrap {
+  position: relative;
+  width: 100%;
+}
+
+#authGate.ek-watcher-login .ek-pwd-wrap input {
+  padding-right: 44px;
+}
+
+#authGate.ek-watcher-login .ek-pwd-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border: 0 !important;
+  border-radius: 10px;
+  background: transparent !important;
+  color: rgba(167, 243, 208, 0.72) !important;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+#authGate.ek-watcher-login .ek-pwd-toggle:hover,
+#authGate.ek-watcher-login .ek-pwd-toggle:active {
+  color: #FFFFFF !important;
+  background: rgba(52, 211, 153, 0.14) !important;
+}
+
+/* Primary CTA Button with shimmer sweep */
+#authGate.ek-watcher-login #authSubmit {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  margin-top: 3px;
+  padding: 13px 16px;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, var(--ek-emerald) 0%, var(--ek-emerald-dark) 100%) !important;
+  color: #031710 !important;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.14s ease, filter 0.18s ease, opacity 0.18s ease;
+}
+
+#authGate.ek-watcher-login #authSubmit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.36), transparent);
+  transform: translateX(-140%) skewX(-22deg);
+  animation: ekShimmer 4.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+#authGate.ek-watcher-login #authSubmit:active {
+  transform: scale(0.98);
+}
+
+#authGate.ek-watcher-login #authSubmit:disabled {
+  opacity: 0.72;
+  cursor: wait;
+}
+
+/* Error Message */
+#authGate.ek-watcher-login #authError {
+  min-height: 0;
+  margin: 8px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  color: #FDA4AF !important;
+}
+
+#authGate.ek-watcher-login #authError:empty {
+  display: none;
+}
+
+/* Links & Mode Switch */
+#authGate.ek-watcher-login .ek-links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  margin: 12px 0 10px;
+}
+
+#authGate.ek-watcher-login .auth-link,
+#authGate.ek-watcher-login #switchMode {
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--ek-mint) !important;
+  font: 700 12.5px/1.3 inherit;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
+#authGate.ek-watcher-login .auth-link:hover,
+#authGate.ek-watcher-login #switchMode:hover {
+  text-decoration: underline;
+}
+
+#authGate.ek-watcher-login .auth-link[hidden] {
+  display: none !important;
+}
+
+#authGate.ek-watcher-login #authSwitch {
+  font-size: 12.5px;
+  color: var(--ek-muted) !important;
+  text-align: center;
+}
+
+/* OR Divider */
+#authGate.ek-watcher-login .ek-or-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 11px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: rgba(167, 243, 208, 0.45);
+}
+
+#authGate.ek-watcher-login .ek-or-divider::before,
+#authGate.ek-watcher-login .ek-or-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(110, 231, 183, 0.16);
+}
+
+/* Google Frosted Button */
+#authGate.ek-watcher-login #googleLogin {
+  width: 100%;
+  margin: 0 !important;
+  padding: 12px 14px;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(110, 231, 183, 0.22) !important;
+  color: var(--ek-text) !important;
+  font: 700 13.5px/1.2 inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
+}
+
+#authGate.ek-watcher-login #googleLogin:hover {
+  background: rgba(52, 211, 153, 0.12) !important;
+  border-color: rgba(110, 231, 183, 0.4) !important;
+  box-shadow: 0 0 16px rgba(52, 211, 153, 0.16);
+}
+
+#authGate.ek-watcher-login #googleLogin:active {
+  transform: scale(0.98);
+}
+
+#authGate.ek-watcher-login #googleLogin:disabled {
+  opacity: 0.68;
+  cursor: wait;
+}
+
+/* Footer & Guest Link */
+#authGate.ek-watcher-login .auth-footnote {
+  margin: 13px 0 6px !important;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.4;
+  color: rgba(209, 250, 229, 0.5) !important;
+}
+
+#authGate.ek-watcher-login .auth-card > .auth-link:last-child {
+  display: block;
+  margin: 4px auto 0;
+  font-size: 12px;
+  color: rgba(167, 243, 208, 0.72) !important;
+}
+
+/* Short mobile screens */
+@media (max-height: 700px) {
+  #authGate.ek-watcher-login .auth-card {
+    padding: 16px 18px 14px !important;
+  }
+  #authGate.ek-watcher-login .ek-mascot-stage {
+    width: 88px;
+    height: 88px;
+  }
+  #authGate.ek-watcher-login .ek-mascot-core {
+    width: 64px;
+    height: 64px;
+  }
+  #authGate.ek-watcher-login #authSubtitle {
+    margin-bottom: 10px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #authGate.ek-watcher-login .ek-orb,
+  #authGate.ek-watcher-login .ek-bg-rings,
+  #authGate.ek-watcher-login .ek-orbit-outer,
+  #authGate.ek-watcher-login .ek-orbit-inner,
+  #authGate.ek-watcher-login #authSubmit::after,
+  #authGate.ek-watcher-login .auth-card {
+    animation: none !important;
+  }
+}
