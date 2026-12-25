@@ -410,10 +410,16 @@
       });
     }
 
-    // Logout button -> flush, sign out, return to Watcher Core Login Gate
+    // Header auth button -> Login Gate (guest) or flush/sign out to Login Gate (signed in)
     const logoutBtn = $("ekProfLogout");
     if (logoutBtn) {
       logoutBtn.addEventListener("click", async () => {
+        const user = window.taskoraCloud?.getUser?.();
+        if (!user) {
+          window.__ekPendingProfileAfterLogin = true;
+          window.dispatchEvent(new Event("taskora-open-login"));
+          return;
+        }
         logoutBtn.disabled = true;
         try {
           if (window.taskoraCloud?.logout) {
@@ -501,15 +507,23 @@
     const avatarEl = $("ekProfAvatar");
     const nameEl = $("ekProfName");
     const metaEl = $("ekProfMeta");
+    const logoutBtn = $("ekProfLogout");
 
     if (avatarEl) avatarEl.textContent = (resolvedName.charAt(0) || "S").toUpperCase();
     if (nameEl) nameEl.textContent = resolvedName;
+
+    if (logoutBtn) {
+      const label = user ? "Logout" : "Login";
+      const span = logoutBtn.querySelector("span");
+      if (span) span.textContent = label;
+      logoutBtn.setAttribute("aria-label", label);
+    }
 
     // Privacy rule: NEVER display Gmail in top Profile header
     const parts = [];
     if (studentClass) parts.push(studentClass);
     if (age) parts.push(age + " yrs");
-    if (metaEl) metaEl.textContent = parts.length ? parts.join(" • ") : "Student Profile";
+    if (metaEl) metaEl.textContent = parts.length ? parts.join(" • ") : (user ? "Student Profile" : "Guest Mode");
 
     // Populate editable inputs inside Edit Your Profile ↓ drawer (Gmail visible here)
     const editName = $("ekEditName");

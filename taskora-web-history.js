@@ -83,7 +83,7 @@
     if(!target?.classList.contains("view"))return;
     document.querySelectorAll(".view").forEach(view=>view.classList.toggle("active",view.id===viewId));
     document.querySelectorAll(".nav-item").forEach(button=>{
-      const nav=button.dataset.nav||(button.id==="profileNav"?"profileView":"");
+      const nav=button.dataset.nav||(button.id==="profileNav"?"profilePanel":"");
       button.classList.toggle("active",nav===viewId);
     });
     window.scrollTo({top:0,behavior:"instant"});
