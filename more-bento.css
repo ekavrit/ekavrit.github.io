@@ -1,0 +1,485 @@
+/* ============================================================================
+   EKAVRIT — More ("01 Bento Hub" Glass SaaS)
+   Strictly scoped under #moreView.ek-more-view so ZERO global resets or shared
+   rules leak into Home, Tasks, Planner, Profile, Community, or Anu AI.
+   All colours derive dynamically from EKAVRIT's active theme CSS variables
+   (default: Midnight Emerald) with light-mode contrast tuning for Dusty Rose.
+   ============================================================================ */
+
+#moreView.ek-more-view {
+  --mh-bg: var(--bg-page, #091512);
+  --mh-surface: var(--surface, #122620);
+  --mh-surface-el: var(--surface-elevated, #18342B);
+  --mh-accent: var(--accent-primary, #34D399);
+  --mh-accent-2: var(--accent-secondary, #6EE7B7);
+  --mh-text: var(--text-primary, #F1FAF6);
+  --mh-title: #FFFFFF;
+  --mh-muted: var(--text-muted, rgba(209, 250, 229, 0.64));
+  --mh-glass: color-mix(in srgb, var(--mh-surface) 74%, transparent);
+  --mh-glass-hover: color-mix(in srgb, var(--mh-surface-el) 86%, transparent);
+  --mh-glass-wide: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--mh-accent) 13%, var(--mh-surface)) 0%,
+    color-mix(in srgb, var(--mh-surface) 78%, transparent) 100%
+  );
+  --mh-glass-quote: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--mh-accent) 12%, transparent) 0%,
+    color-mix(in srgb, var(--mh-surface) 78%, transparent) 100%
+  );
+  --mh-badge-bg: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--mh-accent) 22%, transparent),
+    color-mix(in srgb, var(--mh-accent) 8%, transparent)
+  );
+  --mh-badge-border: color-mix(in srgb, var(--mh-accent) 30%, transparent);
+  --mh-badge-glow: 0 6px 16px color-mix(in srgb, var(--mh-accent) 16%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --mh-border: color-mix(in srgb, var(--mh-accent) 17%, var(--border-subtle, rgba(255, 255, 255, 0.1)));
+  --mh-border-strong: color-mix(in srgb, var(--mh-accent) 40%, var(--border-subtle, rgba(255, 255, 255, 0.18)));
+  --mh-soft: color-mix(in srgb, var(--mh-accent) 14%, transparent);
+  --mh-glow: color-mix(in srgb, var(--mh-accent) 34%, transparent);
+  --mh-rim: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --mh-shadow: 0 12px 26px rgba(0, 0, 0, 0.26);
+  --mh-font: "Plus Jakarta Sans", "Inter", Manrope, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mh-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: relative;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: calc(16px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom)) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--mh-text) !important;
+  font-family: var(--mh-font);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 0;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Light-mode surface and contrast tuning (Dusty Rose) */
+:root[data-theme="dusty-rose"] #moreView.ek-more-view {
+  --mh-title: var(--text-primary, #2B1720);
+  --mh-glass: color-mix(in srgb, #FFFFFF 90%, var(--tint-soft, #F7E4E9));
+  --mh-glass-hover: #FFFFFF;
+  --mh-glass-wide: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--mh-accent) 11%, #FFFFFF) 0%,
+    color-mix(in srgb, var(--tint-soft, #F7E4E9) 62%, #FFFFFF) 100%
+  );
+  --mh-glass-quote: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--mh-accent) 9%, #FFFFFF) 0%,
+    color-mix(in srgb, var(--tint-soft, #F7E4E9) 56%, #FFFFFF) 100%
+  );
+  --mh-badge-bg: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--mh-accent) 16%, #FFFFFF),
+    color-mix(in srgb, var(--mh-accent) 6%, #FFFFFF)
+  );
+  --mh-badge-border: color-mix(in srgb, var(--mh-accent) 26%, transparent);
+  --mh-badge-glow: 0 6px 14px color-mix(in srgb, var(--mh-accent) 14%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --mh-border: color-mix(in srgb, var(--mh-accent) 18%, rgba(36, 22, 28, 0.09));
+  --mh-border-strong: color-mix(in srgb, var(--mh-accent) 36%, rgba(36, 22, 28, 0.16));
+  --mh-soft: color-mix(in srgb, var(--mh-accent) 10%, transparent);
+  --mh-glow: color-mix(in srgb, var(--mh-accent) 24%, transparent);
+  --mh-rim: inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --mh-shadow: 0 10px 24px color-mix(in srgb, var(--mh-accent) 10%, rgba(36, 22, 28, 0.08));
+}
+
+#moreView.ek-more-view *,
+#moreView.ek-more-view *::before,
+#moreView.ek-more-view *::after {
+  box-sizing: border-box;
+}
+
+/* Keep legacy DOM nodes alive in place so existing click handlers stay intact */
+#moreView.ek-more-view > .section-heading,
+#moreView.ek-more-view > .more-grid,
+#moreView.ek-more-view > .more-tagline {
+  display: none !important;
+}
+
+/* Subtle screen-scoped ambient theme orbs */
+#moreView.ek-more-view::before,
+#moreView.ek-more-view::after {
+  content: "";
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(76px);
+  opacity: 0.13;
+  pointer-events: none;
+  z-index: 0;
+  background: var(--mh-accent);
+  transition: background 0.35s ease;
+}
+
+#moreView.ek-more-view::before {
+  width: 230px;
+  height: 230px;
+  top: -70px;
+  left: -60px;
+}
+
+#moreView.ek-more-view::after {
+  width: 210px;
+  height: 210px;
+  bottom: 85px;
+  right: -60px;
+  background: var(--mh-accent-2);
+}
+
+#moreView.ek-more-view:not(.active)::before,
+#moreView.ek-more-view:not(.active)::after {
+  display: none;
+}
+
+#moreView.ek-more-view .ek-mh-root {
+  position: relative;
+  z-index: 1;
+}
+
+/* Entrance stagger animation (plays cleanly when #moreView is active) */
+#moreView.ek-more-view.active .mh-stagger {
+  animation: ek-mh-spring-up 0.44s var(--mh-spring) both;
+  animation-delay: calc(var(--mh-i, 0) * 48ms);
+}
+
+@keyframes ek-mh-spring-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 1. Top Header (Crisp high-contrast More title) */
+#moreView.ek-more-view .mh-header {
+  margin-bottom: 20px;
+  padding: 0 2px;
+}
+
+#moreView.ek-more-view .mh-eyebrow {
+  margin: 0 0 4px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--mh-accent);
+  line-height: 1.2;
+}
+
+#moreView.ek-more-view .mh-title {
+  margin: 0 0 4px;
+  font-size: clamp(29px, 8vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--mh-title) !important;
+  line-height: 1.06;
+}
+
+#moreView.ek-more-view .mh-subtitle {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--mh-muted);
+  line-height: 1.35;
+}
+
+/* 2. Asymmetric 2-Column Bento Hub Grid (12px gap) */
+#moreView.ek-more-view .mh-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+#moreView.ek-more-view .mh-tile {
+  appearance: none;
+  position: relative;
+  text-align: left;
+  width: 100%;
+  min-width: 0;
+  background: var(--mh-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--mh-border);
+  border-radius: 22px;
+  padding: 15px;
+  color: var(--mh-text);
+  font-family: var(--mh-font);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: var(--mh-shadow), var(--mh-rim);
+  transition: transform 0.18s var(--mh-spring), border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+#moreView.ek-more-view .mh-tile:hover,
+#moreView.ek-more-view .mh-tile:focus-visible {
+  outline: none;
+  border-color: var(--mh-border-strong);
+  background: var(--mh-glass-hover);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28), 0 0 0 1px color-mix(in srgb, var(--mh-accent) 20%, transparent), var(--mh-rim);
+}
+
+:root[data-theme="dusty-rose"] #moreView.ek-more-view .mh-tile:hover,
+:root[data-theme="dusty-rose"] #moreView.ek-more-view .mh-tile:focus-visible {
+  box-shadow: 0 12px 26px color-mix(in srgb, var(--mh-accent) 16%, rgba(36, 22, 28, 0.08)), var(--mh-rim);
+}
+
+#moreView.ek-more-view .mh-tile:active {
+  transform: scale(0.97);
+}
+
+/* Rounded-square glowing icon badge */
+#moreView.ek-more-view .mh-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--mh-badge-bg);
+  border: 1px solid var(--mh-badge-border);
+  color: var(--mh-accent-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: var(--mh-badge-glow);
+}
+
+:root[data-theme="dusty-rose"] #moreView.ek-more-view .mh-badge {
+  color: var(--mh-accent);
+}
+
+#moreView.ek-more-view .mh-badge svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+#moreView.ek-more-view .mh-tile-title {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--mh-title);
+  line-height: 1.22;
+  margin-bottom: 3px;
+}
+
+#moreView.ek-more-view .mh-tile-sub {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mh-muted);
+  line-height: 1.32;
+}
+
+#moreView.ek-more-view .mh-arrow {
+  width: 16px;
+  height: 16px;
+  color: var(--mh-accent-2);
+  opacity: 0.7;
+  flex-shrink: 0;
+  transition: transform 0.2s var(--mh-spring), opacity 0.2s ease;
+}
+
+:root[data-theme="dusty-rose"] #moreView.ek-more-view .mh-arrow {
+  color: var(--mh-accent);
+}
+
+#moreView.ek-more-view .mh-tile:hover .mh-arrow {
+  opacity: 1;
+  transform: translate(1.5px, -1.5px);
+}
+
+/* Row 1: 2 Tall Hero Cards */
+#moreView.ek-more-view .mh-hero {
+  min-height: 158px;
+}
+
+#moreView.ek-more-view .mh-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+#moreView.ek-more-view .mh-hero-body {
+  min-width: 0;
+}
+
+#moreView.ek-more-view .mh-hero-pill-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 9px;
+}
+
+#moreView.ek-more-view .mh-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3.5px 8.5px;
+  border-radius: 999px;
+  background: var(--mh-soft);
+  border: 1px solid var(--mh-border-strong);
+  color: var(--mh-accent-2);
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+:root[data-theme="dusty-rose"] #moreView.ek-more-view .mh-pill {
+  color: var(--mh-accent);
+}
+
+#moreView.ek-more-view .mh-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mh-accent);
+  box-shadow: 0 0 8px var(--mh-accent);
+  flex-shrink: 0;
+  animation: ek-mh-pulse 2s ease-in-out infinite;
+}
+
+@keyframes ek-mh-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.78); }
+}
+
+/* Row 2: Full-Width Songfy Banner */
+#moreView.ek-more-view .mh-wide {
+  grid-column: span 2;
+  flex-direction: row;
+  align-items: center;
+  gap: 13px;
+  padding: 15px 16px;
+  background: var(--mh-glass-wide);
+  border-color: color-mix(in srgb, var(--mh-accent) 26%, var(--border-subtle, rgba(255, 255, 255, 0.1)));
+}
+
+#moreView.ek-more-view .mh-wide-mid {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#moreView.ek-more-view .mh-eq-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+#moreView.ek-more-view .mh-eq-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mh-accent-2);
+  opacity: 0.86;
+}
+
+:root[data-theme="dusty-rose"] #moreView.ek-more-view .mh-eq-label {
+  color: var(--mh-accent);
+}
+
+#moreView.ek-more-view .mh-eq-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3.5px;
+  height: 22px;
+  padding: 0 2px;
+}
+
+#moreView.ek-more-view .mh-eq-bar {
+  width: 3.5px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--mh-accent-2), var(--mh-accent));
+  box-shadow: 0 0 8px var(--mh-glow);
+  transform-origin: bottom;
+  animation: ek-mh-eq 1.05s ease-in-out infinite alternate;
+}
+
+#moreView.ek-more-view .mh-eq-bar:nth-child(1) { height: 48%; animation-delay: 0s; }
+#moreView.ek-more-view .mh-eq-bar:nth-child(2) { height: 92%; animation-delay: 0.25s; }
+#moreView.ek-more-view .mh-eq-bar:nth-child(3) { height: 62%; animation-delay: 0.45s; }
+#moreView.ek-more-view .mh-eq-bar:nth-child(4) { height: 100%; animation-delay: 0.15s; }
+
+@keyframes ek-mh-eq {
+  0% { transform: scaleY(0.28); opacity: 0.68; }
+  100% { transform: scaleY(1); opacity: 1; }
+}
+
+/* Row 3: 2 Compact Tiles (Notes & Games) */
+#moreView.ek-more-view .mh-compact {
+  min-height: 124px;
+  gap: 14px;
+}
+
+/* Row 4: Full-Width Featured Motivation Card */
+#moreView.ek-more-view .mh-motivation {
+  grid-column: span 2;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 16px;
+  background: var(--mh-glass-quote);
+  border-color: color-mix(in srgb, var(--mh-accent) 26%, var(--border-subtle, rgba(255, 255, 255, 0.1)));
+}
+
+#moreView.ek-more-view .mh-quote {
+  display: block;
+  margin-top: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  font-style: italic;
+  color: var(--mh-accent-2);
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:root[data-theme="dusty-rose"] #moreView.ek-more-view .mh-quote {
+  color: var(--mh-accent);
+}
+
+@media (max-width: 365px) {
+  #moreView.ek-more-view .mh-grid {
+    gap: 10px;
+  }
+  #moreView.ek-more-view .mh-tile {
+    padding: 13px;
+    border-radius: 20px;
+  }
+  #moreView.ek-more-view .mh-tile-title {
+    font-size: 15px;
+  }
+  #moreView.ek-more-view .mh-tile-sub {
+    font-size: 11px;
+  }
+  #moreView.ek-more-view .mh-hero {
+    min-height: 148px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #moreView.ek-more-view.active .mh-stagger,
+  #moreView.ek-more-view .mh-dot,
+  #moreView.ek-more-view .mh-eq-bar {
+    animation: none;
+  }
+  #moreView.ek-more-view .mh-tile,
+  #moreView.ek-more-view .mh-arrow {
+    transition: none;
+  }
+}
