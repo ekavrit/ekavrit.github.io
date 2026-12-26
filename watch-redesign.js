@@ -197,37 +197,7 @@
         </div>
       </div>
       <div class="bp-sheet-body">
-        <div class="bp-picker-card">
-          <div class="bp-step-col">
-            <button type="button" class="bp-step-btn" data-tstep="h" data-dir="1" aria-label="Increase hours">+</button>
-            <input type="number" class="bp-step-input" id="durationHours" value="00" min="0" max="23" aria-label="Hours" />
-            <button type="button" class="bp-step-btn" data-tstep="h" data-dir="-1" aria-label="Decrease hours">−</button>
-            <span class="bp-step-lbl">Hrs</span>
-          </div>
-          <span class="bp-picker-colon" aria-hidden="true">:</span>
-          <div class="bp-step-col">
-            <button type="button" class="bp-step-btn" data-tstep="m" data-dir="1" aria-label="Increase minutes">+</button>
-            <input type="number" class="bp-step-input" id="durationMinutes" value="25" min="0" max="59" aria-label="Minutes" />
-            <button type="button" class="bp-step-btn" data-tstep="m" data-dir="-1" aria-label="Decrease minutes">−</button>
-            <span class="bp-step-lbl">Min</span>
-          </div>
-          <span class="bp-picker-colon" aria-hidden="true">:</span>
-          <div class="bp-step-col">
-            <button type="button" class="bp-step-btn" data-tstep="s" data-dir="1" aria-label="Increase seconds">+</button>
-            <input type="number" class="bp-step-input" id="durationSeconds" value="00" min="0" max="59" aria-label="Seconds" />
-            <button type="button" class="bp-step-btn" data-tstep="s" data-dir="-1" aria-label="Decrease seconds">−</button>
-            <span class="bp-step-lbl">Sec</span>
-          </div>
-        </div>
-        <div>
-          <span class="bp-field-lbl">Quick Presets</span>
-          <div class="bp-quick-chips">
-            <button type="button" class="bp-quick-chip" data-qsec="10">10 sec</button>
-            <button type="button" class="bp-quick-chip" data-qsec="300">5 min</button>
-            <button type="button" class="bp-quick-chip" data-qsec="1500">25 min</button>
-            <button type="button" class="bp-quick-chip" data-qsec="2700">45 min</button>
-          </div>
-        </div>
+        <div id="bpTimerRollerHost"></div>
       </div>
       <div class="bp-sheet-footer">
         <button type="button" class="bp-btn-ghost" data-close-modal="timerModal">Cancel</button>
@@ -253,25 +223,7 @@
         </div>
       </div>
       <div class="bp-sheet-body">
-        <div class="bp-picker-card">
-          <div class="bp-step-col">
-            <button type="button" class="bp-step-btn" data-astep="h" data-dir="1" aria-label="Increase hour">+</button>
-            <input type="number" class="bp-step-input" id="bpAlHour" value="07" min="1" max="12" aria-label="Alarm hour" />
-            <button type="button" class="bp-step-btn" data-astep="h" data-dir="-1" aria-label="Decrease hour">−</button>
-            <span class="bp-step-lbl">Hour</span>
-          </div>
-          <span class="bp-picker-colon" aria-hidden="true">:</span>
-          <div class="bp-step-col">
-            <button type="button" class="bp-step-btn" data-astep="m" data-dir="1" aria-label="Increase minute">+</button>
-            <input type="number" class="bp-step-input" id="bpAlMin" value="00" min="0" max="59" aria-label="Alarm minute" />
-            <button type="button" class="bp-step-btn" data-astep="m" data-dir="-1" aria-label="Decrease minute">−</button>
-            <span class="bp-step-lbl">Min</span>
-          </div>
-          <div class="bp-ampm-col" role="group" aria-label="AM or PM">
-            <button type="button" class="bp-ampm-btn active" data-bp-ampm="AM" aria-pressed="true">AM</button>
-            <button type="button" class="bp-ampm-btn" data-bp-ampm="PM" aria-pressed="false">PM</button>
-          </div>
-        </div>
+        <div id="bpAlarmRollerHost"></div>
 
         <div>
           <label class="bp-field-lbl" for="watchAlarmLabel">Label</label>
@@ -699,45 +651,33 @@
     }
   });
 
+  const timerRoller = window.EkavritRoller?.createDurationRoller
+    ? window.EkavritRoller.createDurationRoller($("bpTimerRollerHost"), {
+        caption: "Set Duration",
+        h: 0,
+        m: 25,
+        s: 0
+      })
+    : null;
+
   function openTimerModal() {
     const secs = customTimerSec || Math.max(60, Math.round(timerTotalMs / 1000));
-    $("durationHours").value = pad2(Math.min(23, Math.floor(secs / 3600)));
-    $("durationMinutes").value = pad2(Math.floor((secs % 3600) / 60));
-    $("durationSeconds").value = pad2(secs % 60);
+    timerRoller?.setSeconds(secs, false, false);
     showModal("timerModal");
+    requestAnimationFrame(() => {
+      timerRoller?.resync();
+      setTimeout(() => timerRoller?.resync(), 60);
+    });
   }
 
   $("bpBtnCustomize").addEventListener("click", openTimerModal);
   $("timerEdit").addEventListener("click", openTimerModal);
 
-  timerModal.querySelectorAll("[data-tstep]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const unit = btn.dataset.tstep;
-      const dir = Number(btn.dataset.dir);
-      const inp = unit === "h" ? $("durationHours") : unit === "m" ? $("durationMinutes") : $("durationSeconds");
-      const max = unit === "h" ? 24 : 60;
-      const next = (clamp(parseInt(inp.value, 10), 0, max - 1) + dir + max) % max;
-      inp.value = pad2(next);
-    });
-  });
-
-  timerModal.querySelectorAll("[data-qsec]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const sec = Number(btn.dataset.qsec);
-      $("durationHours").value = pad2(Math.floor(sec / 3600));
-      $("durationMinutes").value = pad2(Math.floor((sec % 3600) / 60));
-      $("durationSeconds").value = pad2(sec % 60);
-    });
-  });
-
   $("durationSave").addEventListener("click", () => {
-    const h = clamp(parseInt($("durationHours").value, 10), 0, 23);
-    const m = clamp(parseInt($("durationMinutes").value, 10), 0, 59);
-    const s = clamp(parseInt($("durationSeconds").value, 10), 0, 59);
-    const totalSec = h * 3600 + m * 60 + s;
+    const val = timerRoller?.getValue() || { totalSec: 0 };
+    const totalSec = val.totalSec;
     if (totalSec <= 0) {
       toastMsg("Set a duration greater than 0 sec");
-      $("durationSeconds").focus();
       return;
     }
     customTimerSec = totalSec;
@@ -1063,14 +1003,22 @@
     updateHeaderStatus();
   }
 
+  const alarmRoller = window.EkavritRoller?.createClockRoller
+    ? window.EkavritRoller.createClockRoller($("bpAlarmRollerHost"), {
+        caption: "Select Alarm Time",
+        hour12: 7,
+        min: 0,
+        period: "AM"
+      })
+    : null;
+
   function openAlarmEditor(a) {
     stopTunePreview();
     editingAlarmId = a?.id || null;
     $("alarmModalTitle").textContent = a ? "Edit Alarm" : "New Alarm";
     const t = splitTime12(a?.time || "07:00");
-    $("bpAlHour").value = pad2(t.hour12);
-    $("bpAlMin").value = pad2(t.min);
     alAmPm = t.ampm;
+    alarmRoller?.setValue({ hour12: t.hour12, min: t.min, period: t.ampm }, false, false);
     alDays = Array.isArray(a?.days) ? [...a.days] : [];
     selectedTune = clamp(Number(a?.tune) || 0, 0, 3);
     $("watchAlarmLabel").value = a?.name || a?.label || "";
@@ -1078,32 +1026,13 @@
     syncAlarmFormState();
     renderTuneSelection();
     showModal("alarmModal");
+    requestAnimationFrame(() => {
+      alarmRoller?.resync();
+      setTimeout(() => alarmRoller?.resync(), 60);
+    });
   }
 
   alarmFab.addEventListener("click", () => openAlarmEditor(null));
-
-  alarmModal.querySelectorAll("[data-astep]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const unit = btn.dataset.astep;
-      const dir = Number(btn.dataset.dir);
-      if (unit === "h") {
-        let v = clamp(parseInt($("bpAlHour").value, 10), 1, 12) + dir;
-        if (v > 12) v = 1;
-        if (v < 1) v = 12;
-        $("bpAlHour").value = pad2(v);
-      } else {
-        const v = (clamp(parseInt($("bpAlMin").value, 10), 0, 59) + dir + 60) % 60;
-        $("bpAlMin").value = pad2(v);
-      }
-    });
-  });
-
-  alarmModal.querySelectorAll("[data-bp-ampm]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      alAmPm = btn.dataset.bpAmpm;
-      syncAlarmFormState();
-    });
-  });
 
   alarmModal.querySelectorAll("[data-repeat-mode]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -1136,9 +1065,7 @@
   $("alarmForm").addEventListener("submit", (e) => {
     e.preventDefault();
     stopTunePreview();
-    const hour12 = clamp(parseInt($("bpAlHour").value, 10), 1, 12);
-    const min = clamp(parseInt($("bpAlMin").value, 10), 0, 59);
-    const time = toTime24(hour12, min, alAmPm);
+    const time = alarmRoller?.getValue()?.time24 || "07:00";
     const labelText = $("watchAlarmLabel").value.trim();
     const days = [...alDays].sort((a, b) => a - b);
     const a = {

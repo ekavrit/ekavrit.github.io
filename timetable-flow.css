@@ -735,8 +735,8 @@
 #ekTtSheetBackdrop.ek-tt-portal .tt-half-sheet {
   width: 100%;
   max-width: 520px;
-  max-height: 52vh;
-  max-height: 52dvh;
+  max-height: 84vh;
+  max-height: 84dvh;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   background: color-mix(in srgb, var(--tts-bg) 94%, transparent);

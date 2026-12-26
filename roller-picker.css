@@ -1,0 +1,325 @@
+/* ============================================================================
+   EKAVRIT — Unified Reusable Roller Time Picker
+   Strictly scoped under .ek-roller-* classes so ZERO global resets or shared
+   styles leak into other components. Colours bind dynamically to EKAVRIT's
+   active theme CSS variables (default: Midnight Emerald; light tuning for
+   Dusty Rose). Digits use Plus Jakarta Sans with tabular-nums & open zeros.
+   ============================================================================ */
+
+.ek-roller-card,
+.ek-roller-dual-pills {
+  --rk-bg: var(--bg-page, #091512);
+  --rk-surface: var(--surface, #122620);
+  --rk-accent: var(--accent-primary, #34D399);
+  --rk-accent-2: var(--accent-secondary, #A7F3D0);
+  --rk-text: var(--text-primary, #F0FDF8);
+  --rk-active-num: #FFFFFF;
+  --rk-muted: var(--text-muted, rgba(209, 250, 229, 0.64));
+  --rk-dim: color-mix(in srgb, var(--rk-text) 38%, transparent);
+  --rk-card-bg: color-mix(in srgb, var(--rk-bg) 72%, #000000 28%);
+  --rk-stage-bg: color-mix(in srgb, var(--rk-bg) 82%, #000000 18%);
+  --rk-mask: color-mix(in srgb, var(--rk-bg) 90%, #000000 10%);
+  --rk-border: color-mix(in srgb, var(--rk-accent) 18%, var(--border-subtle, rgba(255, 255, 255, 0.1)));
+  --rk-border-strong: color-mix(in srgb, var(--rk-accent) 44%, var(--border-subtle, rgba(255, 255, 255, 0.18)));
+  --rk-soft: color-mix(in srgb, var(--rk-accent) 14%, transparent);
+  --rk-chip-bg: color-mix(in srgb, var(--rk-accent) 7%, transparent);
+  --rk-glow: color-mix(in srgb, var(--rk-accent) 16%, transparent);
+  --rk-font: "Plus Jakarta Sans", "Inter", Manrope, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  box-sizing: border-box;
+  font-family: var(--rk-font);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Light-mode adaptation (Dusty Rose) */
+:root[data-theme="dusty-rose"] .ek-roller-card,
+:root[data-theme="dusty-rose"] .ek-roller-dual-pills {
+  --rk-active-num: var(--text-primary, #2B1720);
+  --rk-card-bg: color-mix(in srgb, var(--tint-soft, #F7E4E9) 56%, #FFFFFF);
+  --rk-stage-bg: #FFFFFF;
+  --rk-mask: #FFFFFF;
+  --rk-border: color-mix(in srgb, var(--rk-accent) 20%, rgba(36, 22, 28, 0.1));
+  --rk-border-strong: color-mix(in srgb, var(--rk-accent) 42%, rgba(36, 22, 28, 0.16));
+  --rk-soft: color-mix(in srgb, var(--rk-accent) 11%, transparent);
+  --rk-chip-bg: color-mix(in srgb, var(--rk-accent) 7%, #FFFFFF);
+  --rk-glow: color-mix(in srgb, var(--rk-accent) 14%, transparent);
+}
+
+.ek-roller-card *,
+.ek-roller-card *::before,
+.ek-roller-card *::after,
+.ek-roller-dual-pills * {
+  box-sizing: border-box;
+}
+
+.ek-roller-card {
+  background: var(--rk-card-bg);
+  border: 1px solid var(--rk-border);
+  border-radius: 20px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.ek-roller-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 3px;
+}
+
+.ek-roller-caption {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rk-muted);
+}
+
+.ek-roller-pill {
+  font-family: var(--rk-font);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 0;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--rk-accent-2);
+  background: var(--rk-soft);
+  border: 1px solid var(--rk-border-strong);
+  padding: 3.5px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+:root[data-theme="dusty-rose"] .ek-roller-pill {
+  color: var(--rk-accent);
+}
+
+.ek-roller-labels {
+  display: grid;
+  grid-template-columns: 1fr 14px 1fr 1fr;
+  text-align: center;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rk-dim);
+  margin-bottom: -4px;
+}
+.ek-roller-labels.is-duration {
+  grid-template-columns: 1fr 14px 1fr 14px 1fr;
+}
+
+.ek-roller-stage {
+  position: relative;
+  height: 156px;
+  display: grid;
+  grid-template-columns: 1fr 14px 1fr 1fr;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 15px;
+  background: var(--rk-stage-bg);
+  border: 1px solid var(--rk-border);
+}
+.ek-roller-stage.is-duration {
+  grid-template-columns: 1fr 14px 1fr 14px 1fr;
+}
+
+/* Center horizontal selection band */
+.ek-roller-band {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 50%;
+  height: 44px;
+  transform: translateY(-50%);
+  border-radius: 12px;
+  background: var(--rk-soft);
+  border-top: 1px solid var(--rk-border-strong);
+  border-bottom: 1px solid var(--rk-border-strong);
+  box-shadow: 0 0 18px var(--rk-glow);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Top & bottom fade masks */
+.ek-roller-stage::before,
+.ek-roller-stage::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 48px;
+  pointer-events: none;
+  z-index: 3;
+}
+.ek-roller-stage::before {
+  top: 0;
+  background: linear-gradient(180deg, var(--rk-mask) 0%, transparent 100%);
+}
+.ek-roller-stage::after {
+  bottom: 0;
+  background: linear-gradient(0deg, var(--rk-mask) 0%, transparent 100%);
+}
+
+.ek-roller-wheel {
+  position: relative;
+  z-index: 2;
+  height: 156px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  padding: 56px 0; /* (156 - 44) / 2 so first & last items center cleanly */
+}
+.ek-roller-wheel::-webkit-scrollbar {
+  display: none;
+}
+
+.ek-roller-item {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  scroll-snap-align: center;
+  font-family: var(--rk-font);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 0;
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--rk-muted);
+  opacity: 0.62;
+  transform: scale(0.9);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: color 0.14s ease, transform 0.14s ease, opacity 0.14s ease;
+}
+
+.ek-roller-item.is-selected {
+  color: var(--rk-active-num);
+  font-size: 26px;
+  font-weight: 800;
+  opacity: 1;
+  transform: scale(1);
+}
+
+.ek-roller-item.is-ampm {
+  font-size: 15px;
+}
+.ek-roller-item.is-ampm.is-selected {
+  font-size: 18px;
+  color: var(--rk-accent-2);
+}
+:root[data-theme="dusty-rose"] .ek-roller-item.is-ampm.is-selected {
+  color: var(--rk-accent);
+}
+
+.ek-roller-colon {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--rk-accent);
+  pointer-events: none;
+}
+
+/* 1-Tap Quick Jump Chips */
+.ek-roller-chips {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.ek-roller-chip {
+  appearance: none;
+  padding: 7.5px 2px;
+  border-radius: 10px;
+  border: 1px solid var(--rk-border) !important;
+  background: var(--rk-chip-bg) !important;
+  color: var(--rk-muted) !important;
+  font-family: var(--rk-font);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  white-space: nowrap;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ek-roller-chip.active {
+  background: var(--rk-soft) !important;
+  border-color: var(--rk-accent) !important;
+  color: var(--rk-accent-2) !important;
+  box-shadow: 0 0 10px var(--rk-glow);
+}
+:root[data-theme="dusty-rose"] .ek-roller-chip.active {
+  color: var(--rk-accent) !important;
+}
+
+/* Dual-pill Start / End switcher for Timetable */
+.ek-roller-dual-pills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ek-roller-dual-btn {
+  appearance: none;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1.5px solid var(--rk-border) !important;
+  background: var(--rk-card-bg) !important;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ek-roller-dual-btn.active {
+  background: var(--rk-soft) !important;
+  border-color: var(--rk-accent) !important;
+  box-shadow: 0 0 14px var(--rk-glow);
+}
+
+.ek-roller-dual-lbl {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rk-muted);
+}
+.ek-roller-dual-btn.active .ek-roller-dual-lbl {
+  color: var(--rk-accent-2);
+}
+:root[data-theme="dusty-rose"] .ek-roller-dual-btn.active .ek-roller-dual-lbl {
+  color: var(--rk-accent);
+}
+
+.ek-roller-dual-val {
+  font-family: var(--rk-font);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--rk-active-num);
+  line-height: 1.2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ek-roller-item,
+  .ek-roller-chip,
+  .ek-roller-dual-btn {
+    transition: none;
+  }
+}

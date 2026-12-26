@@ -180,12 +180,47 @@
     });
   }
 
+  let ttStart24 = "14:00";
+  let ttEnd24 = "15:30";
+  let ttActiveSlot = "start";
+  let ttRoller = null;
+
+  function fmtTtPill(time24) {
+    if (window.EkavritRoller?.fmt12Natural) return window.EkavritRoller.fmt12Natural(time24);
+    const [rawH, rawM] = String(time24 || "00:00").split(":").map(Number);
+    const h = Number.isFinite(rawH) ? rawH : 0;
+    const m = Number.isFinite(rawM) ? rawM : 0;
+    const ap = h >= 12 ? "PM" : "AM";
+    return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${ap}`;
+  }
+
+  function syncTtPills() {
+    const startValEl = $("ekTtStartVal");
+    const endValEl = $("ekTtEndVal");
+    const startBtn = $("ekTtStartPill");
+    const endBtn = $("ekTtEndPill");
+    if (startValEl) startValEl.textContent = fmtTtPill(ttStart24);
+    if (endValEl) endValEl.textContent = fmtTtPill(ttEnd24);
+    if (startBtn) {
+      startBtn.classList.toggle("active", ttActiveSlot === "start");
+      startBtn.setAttribute("aria-pressed", String(ttActiveSlot === "start"));
+    }
+    if (endBtn) {
+      endBtn.classList.toggle("active", ttActiveSlot === "end");
+      endBtn.setAttribute("aria-pressed", String(ttActiveSlot === "end"));
+    }
+  }
+
+  function switchTtSlot(slot, smooth = true) {
+    ttActiveSlot = slot === "end" ? "end" : "start";
+    syncTtPills();
+    ttRoller?.setTime24(ttActiveSlot === "end" ? ttEnd24 : ttStart24, smooth, false);
+  }
+
   function openSheet(session = null) {
     if (!backdrop) return;
     const titleEl = $("ekTtSheetTitle");
     const inpTitle = $("ekTtTitle");
-    const inpStart = $("ekTtStart");
-    const inpEnd = $("ekTtEnd");
     const saveBtn = $("ekTtSaveBtn");
 
     if (session) {
@@ -194,8 +229,8 @@
       if (titleEl) titleEl.textContent = "Edit Schedule";
       if (saveBtn) saveBtn.textContent = "Save Changes";
       if (inpTitle) inpTitle.value = session.title || "";
-      if (inpStart) inpStart.value = session.start || "09:00";
-      if (inpEnd) inpEnd.value = session.end || "10:00";
+      ttStart24 = session.start || "09:00";
+      ttEnd24 = session.end || "10:00";
       setCategory(sessionCategory(session));
       setRepeat(session.repeat === "daily");
     } else {
@@ -204,14 +239,22 @@
       if (titleEl) titleEl.textContent = "New Schedule";
       if (saveBtn) saveBtn.textContent = "Save Schedule";
       if (inpTitle) inpTitle.value = "";
-      if (inpStart) inpStart.value = "14:00";
-      if (inpEnd) inpEnd.value = "15:30";
+      ttStart24 = "14:00";
+      ttEnd24 = "15:30";
       setCategory("Study");
       setRepeat(false);
     }
 
+    ttActiveSlot = "start";
+    syncTtPills();
+    ttRoller?.setTime24(ttStart24, false, false);
+
     backdrop.classList.add("open");
     backdrop.setAttribute("aria-hidden", "false");
+    requestAnimationFrame(() => {
+      ttRoller?.resync();
+      setTimeout(() => ttRoller?.resync(), 60);
+    });
     setTimeout(() => inpTitle?.focus(), 180);
   }
 
@@ -424,16 +467,18 @@
             <input id="ekTtTitle" type="text" maxlength="120" class="tt-field-input" placeholder="e.g., Physics, Breakfast, Math" required />
           </div>
 
-          <div class="tt-time-grid">
-            <div>
-              <label class="tt-field-label" for="ekTtStart">Start Time</label>
-              <input id="ekTtStart" type="time" class="tt-field-input" value="14:00" required />
-            </div>
-            <div>
-              <label class="tt-field-label" for="ekTtEnd">End Time</label>
-              <input id="ekTtEnd" type="time" class="tt-field-input" value="15:30" required />
-            </div>
+          <div class="ek-roller-dual-pills" role="group" aria-label="Select start or end time">
+            <button type="button" class="ek-roller-dual-btn active" id="ekTtStartPill" aria-pressed="true">
+              <span class="ek-roller-dual-lbl">Start Time</span>
+              <span class="ek-roller-dual-val" id="ekTtStartVal">2:00 PM</span>
+            </button>
+            <button type="button" class="ek-roller-dual-btn" id="ekTtEndPill" aria-pressed="false">
+              <span class="ek-roller-dual-lbl">End Time</span>
+              <span class="ek-roller-dual-val" id="ekTtEndVal">3:30 PM</span>
+            </button>
           </div>
+
+          <div id="ekTtRollerHost"></div>
 
           <div>
             <label class="tt-field-label">Category</label>
@@ -460,6 +505,23 @@
     `;
     document.body.append(backdrop);
 
+    if (window.EkavritRoller?.createClockRoller) {
+      ttRoller = window.EkavritRoller.createClockRoller($("ekTtRollerHost"), {
+        showHeader: false,
+        hour12: 2,
+        min: 0,
+        period: "PM",
+        onChange: (val) => {
+          if (ttActiveSlot === "end") ttEnd24 = val.time24;
+          else ttStart24 = val.time24;
+          syncTtPills();
+        }
+      });
+    }
+
+    $("ekTtStartPill")?.addEventListener("click", () => switchTtSlot("start", true));
+    $("ekTtEndPill")?.addEventListener("click", () => switchTtSlot("end", true));
+
     $("ekTtPrevMonth")?.addEventListener("click", () => shiftMonth(-1));
     $("ekTtNextMonth")?.addEventListener("click", () => shiftMonth(1));
     fab.addEventListener("click", () => openSheet(null));
@@ -477,8 +539,8 @@
     $("ekTtForm")?.addEventListener("submit", (e) => {
       e.preventDefault();
       const title = ($("ekTtTitle")?.value || "").trim();
-      const start = $("ekTtStart")?.value || "";
-      const end = $("ekTtEnd")?.value || "";
+      const start = ttStart24;
+      const end = ttEnd24;
 
       if (!title) {
         notify("Please enter a subject/title");
