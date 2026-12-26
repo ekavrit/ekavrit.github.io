@@ -1,0 +1,958 @@
+/* ============================================================================
+   EKAVRIT — Notes ("Studio Notebook × Glass Canvas" Glass SaaS)
+   Strictly scoped under:
+     #notesPanel.ek-notes-view
+     #ekNotesFab.ek-notes-fab
+     #ekNotesCanvas.ek-notes-portal
+     #ekNotesToast.ek-notes-toast
+   Zero global resets or shared rules leak into other EKAVRIT screens.
+   All colours derive dynamically from active theme CSS variables
+   (default: Midnight Emerald) with light-mode contrast tuning for Dusty Rose.
+   ============================================================================ */
+
+#notesPanel.ek-notes-view,
+#ekNotesFab.ek-notes-fab,
+#ekNotesCanvas.ek-notes-portal,
+#ekNotesToast.ek-notes-toast {
+  --ns-bg: var(--bg-page, #091512);
+  --ns-bg-end: var(--bg-page-end, #0D1D18);
+  --ns-surface: var(--surface, #122620);
+  --ns-surface-el: var(--surface-elevated, #18342B);
+  --ns-accent: var(--accent-primary, #34D399);
+  --ns-accent-2: var(--accent-secondary, #A7F3D0);
+  --ns-accent-strong: color-mix(in srgb, var(--ns-accent) 78%, #042F2E);
+  --ns-accent-text: var(--accent-contrast-text, #031710);
+  --ns-text: var(--text-primary, #F8FAFC);
+  --ns-title: #FFFFFF;
+  --ns-muted: var(--text-muted, #94A3B8);
+  --ns-dim: color-mix(in srgb, var(--ns-text) 46%, transparent);
+  --ns-glass: color-mix(in srgb, var(--ns-surface) 74%, transparent);
+  --ns-glass-el: color-mix(in srgb, var(--ns-surface-el) 86%, transparent);
+  --ns-recess: color-mix(in srgb, var(--ns-bg) 74%, #000000 26%);
+  --ns-canvas-bg: linear-gradient(170deg, color-mix(in srgb, var(--ns-bg) 96%, #000000 4%) 0%, var(--ns-bg-end) 100%);
+  --ns-toolbar-bg: color-mix(in srgb, var(--ns-bg) 94%, var(--ns-surface) 6%);
+  --ns-border: color-mix(in srgb, var(--ns-accent) 16%, var(--border-subtle, rgba(255, 255, 255, 0.1)));
+  --ns-border-strong: color-mix(in srgb, var(--ns-accent) 40%, var(--border-subtle, rgba(255, 255, 255, 0.18)));
+  --ns-soft: color-mix(in srgb, var(--ns-accent) 14%, transparent);
+  --ns-glow: color-mix(in srgb, var(--ns-accent) 30%, transparent);
+  --ns-rim: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --ns-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+  --ns-danger: #FB7185;
+  --ns-danger-soft: rgba(251, 113, 133, 0.14);
+  --ns-font: "Plus Jakarta Sans", "Inter", Manrope, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ns-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ns-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Light-mode surface and contrast tuning (Dusty Rose) */
+:root[data-theme="dusty-rose"] #notesPanel.ek-notes-view,
+:root[data-theme="dusty-rose"] #ekNotesFab.ek-notes-fab,
+:root[data-theme="dusty-rose"] #ekNotesCanvas.ek-notes-portal,
+:root[data-theme="dusty-rose"] #ekNotesToast.ek-notes-toast {
+  --ns-title: var(--text-primary, #2B1720);
+  --ns-accent-strong: color-mix(in srgb, var(--ns-accent) 88%, #2B1720);
+  --ns-accent-text: #FFFFFF;
+  --ns-glass: color-mix(in srgb, #FFFFFF 90%, var(--tint-soft, #F7E4E9));
+  --ns-glass-el: #FFFFFF;
+  --ns-recess: color-mix(in srgb, var(--tint-soft, #F7E4E9) 56%, #FFFFFF);
+  --ns-canvas-bg: linear-gradient(170deg, #FFFFFF 0%, var(--tint-soft, #F9EFF2) 100%);
+  --ns-toolbar-bg: rgba(255, 255, 255, 0.96);
+  --ns-border: color-mix(in srgb, var(--ns-accent) 18%, rgba(36, 22, 28, 0.1));
+  --ns-border-strong: color-mix(in srgb, var(--ns-accent) 40%, rgba(36, 22, 28, 0.16));
+  --ns-soft: color-mix(in srgb, var(--ns-accent) 11%, transparent);
+  --ns-glow: color-mix(in srgb, var(--ns-accent) 24%, transparent);
+  --ns-rim: inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --ns-shadow: 0 10px 24px color-mix(in srgb, var(--ns-accent) 10%, rgba(36, 22, 28, 0.08));
+  --ns-danger: #BE123C;
+  --ns-danger-soft: rgba(190, 18, 60, 0.1);
+}
+
+#notesPanel.ek-notes-view {
+  position: relative;
+  min-height: 0;
+  padding: calc(14px + env(safe-area-inset-top)) 0 calc(115px + env(safe-area-inset-bottom)) !important;
+  background: transparent !important;
+  color: var(--ns-text) !important;
+  font-family: var(--ns-font);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 0;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#notesPanel.ek-notes-view *,
+#notesPanel.ek-notes-view *::before,
+#notesPanel.ek-notes-view *::after,
+#ekNotesCanvas.ek-notes-portal *,
+#ekNotesCanvas.ek-notes-portal *::before,
+#ekNotesCanvas.ek-notes-portal *::after,
+#ekNotesToast.ek-notes-toast * {
+  box-sizing: border-box;
+}
+
+/* Hide legacy Notes DOM nodes while keeping underlying hooks live */
+#notesPanel.ek-notes-view > .sub-back,
+#notesPanel.ek-notes-view > .screen-head,
+#notesPanel.ek-notes-view > .screen-body {
+  display: none !important;
+}
+
+/* Subtle top ambient radial glow on main Notes screen */
+#notesPanel.ek-notes-view::before {
+  content: "";
+  position: fixed;
+  top: -90px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 340px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--ns-accent) 18%, transparent) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+#notesPanel.ek-notes-view:not(.active)::before {
+  display: none;
+}
+
+#notesPanel.ek-notes-view .sn-root {
+  position: relative;
+  z-index: 1;
+}
+
+/* 1. Top Bar & Header */
+#notesPanel.ek-notes-view .sn-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+#notesPanel.ek-notes-view .sn-back-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7.5px 14px;
+  border-radius: 999px;
+  background: var(--ns-glass) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--ns-border) !important;
+  color: var(--ns-accent) !important;
+  font-family: var(--ns-font);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--ns-rim);
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+}
+#notesPanel.ek-notes-view .sn-back-pill:active {
+  transform: scale(0.95);
+}
+
+#notesPanel.ek-notes-view .sn-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+#notesPanel.ek-notes-view .sn-eyebrow {
+  margin: 0 0 4px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ns-accent);
+  line-height: 1.2;
+}
+
+#notesPanel.ek-notes-view .sn-title {
+  margin: 0;
+  font-size: clamp(28px, 7.6vw, 31px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--ns-title) !important;
+  line-height: 1.05;
+}
+
+#notesPanel.ek-notes-view .sn-count-pill {
+  font-family: var(--ns-font);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ns-accent-2);
+  background: var(--ns-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--ns-border);
+  padding: 5.5px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+:root[data-theme="dusty-rose"] #notesPanel.ek-notes-view .sn-count-pill {
+  color: var(--ns-accent);
+}
+
+/* 2. Search & Density Toggle Row */
+#notesPanel.ek-notes-view .sn-search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+#notesPanel.ek-notes-view .sn-search-box {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 10px 0 14px;
+  height: 44px;
+  border-radius: 15px;
+  background: var(--ns-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--ns-border);
+  box-shadow: var(--ns-rim);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+#notesPanel.ek-notes-view .sn-search-box:focus-within {
+  border-color: var(--ns-accent);
+  box-shadow: 0 0 0 3px var(--ns-soft);
+}
+
+#notesPanel.ek-notes-view .sn-search-icon {
+  color: var(--ns-muted);
+  flex-shrink: 0;
+}
+
+#notesPanel.ek-notes-view .sn-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 8px 0 !important;
+  color: var(--ns-title) !important;
+  font-family: var(--ns-font);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+#notesPanel.ek-notes-view .sn-search-input::placeholder {
+  color: var(--ns-muted) !important;
+}
+
+#notesPanel.ek-notes-view .sn-search-clear {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  border: none !important;
+  background: color-mix(in srgb, var(--ns-muted) 22%, transparent) !important;
+  color: var(--ns-title) !important;
+  font-size: 14px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+#notesPanel.ek-notes-view .sn-search-clear[hidden] {
+  display: none !important;
+}
+
+#notesPanel.ek-notes-view .sn-density-btn {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 15px;
+  border: 1px solid var(--ns-border) !important;
+  background: var(--ns-glass) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: var(--ns-accent) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: var(--ns-rim);
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+}
+#notesPanel.ek-notes-view .sn-density-btn:active {
+  transform: scale(0.94);
+}
+
+/* 3. Category Filter Pills */
+#notesPanel.ek-notes-view .sn-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 1px 1px 3px;
+  margin-bottom: 16px;
+  scrollbar-width: none;
+}
+#notesPanel.ek-notes-view .sn-filter-row::-webkit-scrollbar {
+  display: none;
+}
+
+#notesPanel.ek-notes-view .sn-filter-pill {
+  appearance: none;
+  border: 1px solid var(--ns-border) !important;
+  background: var(--ns-glass) !important;
+  color: var(--ns-muted) !important;
+  font-family: var(--ns-font);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7.5px 15px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.2s var(--ns-spring);
+}
+#notesPanel.ek-notes-view .sn-filter-pill.active {
+  background: var(--ns-accent) !important;
+  border-color: var(--ns-accent) !important;
+  color: var(--ns-accent-text) !important;
+  font-weight: 800;
+  box-shadow: 0 5px 16px var(--ns-glow);
+}
+
+/* 4. Studio Notebook Stacked Card List */
+#notesPanel.ek-notes-view .sn-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#notesPanel.ek-notes-view .sn-list.is-compact {
+  gap: 9px;
+}
+
+#notesPanel.ek-notes-view .sn-card {
+  position: relative;
+  background: var(--ns-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--ns-border);
+  border-radius: 20px;
+  padding: 15px 15px 14px 21px;
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--ns-shadow), var(--ns-rim);
+  transition: transform 0.18s var(--ns-spring), border-color 0.2s ease, background 0.2s ease;
+}
+#notesPanel.ek-notes-view .sn-card:hover {
+  border-color: var(--ns-border-strong);
+  background: var(--ns-glass-el);
+}
+#notesPanel.ek-notes-view .sn-card:active {
+  transform: scale(0.985);
+}
+#notesPanel.ek-notes-view .sn-card.is-pinned {
+  border-color: var(--ns-border-strong);
+  box-shadow: var(--ns-shadow), 0 0 20px color-mix(in srgb, var(--ns-accent) 10%, transparent);
+}
+
+#notesPanel.ek-notes-view .sn-list.is-compact .sn-card {
+  padding: 11px 14px 11px 19px;
+  gap: 5px;
+  border-radius: 17px;
+}
+#notesPanel.ek-notes-view .sn-list.is-compact .sn-preview {
+  -webkit-line-clamp: 1;
+}
+
+/* 4px glowing vertical left colour spine */
+#notesPanel.ek-notes-view .sn-spine {
+  position: absolute;
+  left: 0;
+  top: 11px;
+  bottom: 11px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+}
+
+#notesPanel.ek-notes-view .sn-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#notesPanel.ek-notes-view .sn-meta-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+#notesPanel.ek-notes-view .sn-cat-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2.5px 9px;
+  border-radius: 999px;
+  background: var(--ns-soft);
+  border: 1px solid var(--ns-border);
+  color: var(--ns-accent-2);
+  white-space: nowrap;
+}
+:root[data-theme="dusty-rose"] #notesPanel.ek-notes-view .sn-cat-pill {
+  color: var(--ns-accent);
+}
+
+#notesPanel.ek-notes-view .sn-time {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ns-dim);
+  white-space: nowrap;
+}
+
+#notesPanel.ek-notes-view .sn-pin-btn {
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 9px;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--ns-dim) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.18s var(--ns-spring);
+}
+#notesPanel.ek-notes-view .sn-pin-btn.active {
+  background: var(--ns-soft) !important;
+  border-color: var(--ns-border-strong) !important;
+  color: var(--ns-accent) !important;
+  box-shadow: 0 0 12px var(--ns-glow);
+}
+
+#notesPanel.ek-notes-view .sn-card-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ns-title);
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+#notesPanel.ek-notes-view .sn-preview {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ns-muted);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+#notesPanel.ek-notes-view .sn-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  margin-top: 2px;
+  border-top: 1px solid color-mix(in srgb, var(--ns-border) 55%, transparent);
+}
+
+#notesPanel.ek-notes-view .sn-word-pill {
+  font-family: var(--ns-font);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ns-dim);
+  background: var(--ns-recess);
+  border: 1px solid var(--ns-border);
+  padding: 2.5px 8px;
+  border-radius: 7px;
+}
+
+#notesPanel.ek-notes-view .sn-edit-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ns-dim);
+  opacity: 0.82;
+}
+
+/* 5. Centered Empty State (never overlapped by FAB) */
+#notesPanel.ek-notes-view .sn-empty {
+  background: var(--ns-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1.5px dashed var(--ns-border-strong);
+  border-radius: 22px;
+  padding: 40px 24px;
+  text-align: center;
+  margin: 12px 0 42px;
+  box-shadow: var(--ns-rim);
+}
+
+#notesPanel.ek-notes-view .sn-empty-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 16px;
+  background: var(--ns-soft);
+  color: var(--ns-accent);
+  margin: 0 auto 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#notesPanel.ek-notes-view .sn-empty-title {
+  margin: 0 0 5px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ns-title);
+}
+
+#notesPanel.ek-notes-view .sn-empty-sub {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ns-muted);
+  line-height: 1.45;
+}
+
+/* 6. Floating "+" FAB (Root portal above 5-slot bottom nav) */
+#ekNotesFab.ek-notes-fab {
+  position: fixed;
+  right: 20px;
+  bottom: calc(94px + env(safe-area-inset-bottom));
+  z-index: 60;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border-radius: 50%;
+  border: none !important;
+  background: linear-gradient(135deg, var(--ns-accent) 0%, var(--ns-accent-strong) 100%) !important;
+  color: var(--ns-accent-text) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 12px 28px var(--ns-glow), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+  transition: transform 0.18s var(--ns-spring), box-shadow 0.2s ease;
+}
+#ekNotesFab.ek-notes-fab[hidden] {
+  display: none !important;
+}
+#ekNotesFab.ek-notes-fab:active {
+  transform: scale(0.92);
+}
+@media (min-width: 700px) {
+  #ekNotesFab.ek-notes-fab {
+    right: max(20px, calc((100vw - 560px) / 2 + 20px));
+  }
+}
+
+/* 7. Glass Canvas Full-Screen Editor Overlay (Root Portal, z-index: 9999) */
+#ekNotesCanvas.ek-notes-portal {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
+  background: var(--ns-canvas-bg) !important;
+  display: flex !important;
+  flex-direction: column;
+  font-family: var(--ns-font);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 0;
+  color: var(--ns-text);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(24px);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.32s var(--ns-spring);
+}
+#ekNotesCanvas.ek-notes-portal[hidden] {
+  display: none !important;
+}
+#ekNotesCanvas.ek-notes-portal.open {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+#ekNotesCanvas.ek-notes-portal .gc-ambient {
+  position: absolute;
+  top: -80px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 340px;
+  height: 220px;
+  border-radius: 50%;
+  opacity: 0.18;
+  filter: blur(48px);
+  pointer-events: none;
+  z-index: 0;
+  transition: background 0.3s ease;
+}
+
+#ekNotesCanvas.ek-notes-portal .gc-header {
+  position: relative;
+  z-index: 2;
+  padding: calc(14px + env(safe-area-inset-top)) 16px 12px;
+  border-bottom: 1px solid var(--ns-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+#ekNotesCanvas.ek-notes-portal .gc-head-left,
+#ekNotesCanvas.ek-notes-portal .gc-head-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#ekNotesCanvas.ek-notes-portal .gc-circle-btn {
+  appearance: none;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--ns-border) !important;
+  background: var(--ns-glass) !important;
+  color: var(--ns-title) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+}
+#ekNotesCanvas.ek-notes-portal .gc-circle-btn:active {
+  transform: scale(0.92);
+}
+#ekNotesCanvas.ek-notes-portal .gc-circle-btn.is-pinned {
+  background: var(--ns-soft) !important;
+  border-color: var(--ns-accent) !important;
+  color: var(--ns-accent) !important;
+  box-shadow: 0 0 14px var(--ns-glow);
+}
+#ekNotesCanvas.ek-notes-portal .gc-circle-btn.is-danger {
+  color: var(--ns-danger) !important;
+  border-color: color-mix(in srgb, var(--ns-danger) 35%, transparent) !important;
+  background: var(--ns-danger-soft) !important;
+}
+#ekNotesCanvas.ek-notes-portal .gc-circle-btn[hidden] {
+  display: none !important;
+}
+
+#ekNotesCanvas.ek-notes-portal .gc-status {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ns-muted);
+}
+
+#ekNotesCanvas.ek-notes-portal .gc-save-btn {
+  appearance: none;
+  border: none !important;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--ns-accent) 0%, var(--ns-accent-strong) 100%) !important;
+  color: var(--ns-accent-text) !important;
+  font-family: var(--ns-font);
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 18px var(--ns-glow);
+  transition: transform 0.15s var(--ns-spring);
+}
+#ekNotesCanvas.ek-notes-portal .gc-save-btn:active {
+  transform: scale(0.95);
+}
+
+/* Inline Meta Strip: Category pills + 5 Accent Colour Dots */
+#ekNotesCanvas.ek-notes-portal .gc-meta-strip {
+  position: relative;
+  z-index: 2;
+  padding: 11px 16px;
+  border-bottom: 1px solid color-mix(in srgb, var(--ns-border) 65%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+#ekNotesCanvas.ek-notes-portal .gc-cats {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#ekNotesCanvas.ek-notes-portal .gc-cat-btn {
+  appearance: none;
+  border: 1px solid var(--ns-border) !important;
+  background: var(--ns-recess) !important;
+  color: var(--ns-muted) !important;
+  font-family: var(--ns-font);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 5.5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+#ekNotesCanvas.ek-notes-portal .gc-cat-btn.active {
+  background: var(--ns-soft) !important;
+  border-color: var(--ns-accent) !important;
+  color: var(--ns-accent-2) !important;
+}
+:root[data-theme="dusty-rose"] #ekNotesCanvas.ek-notes-portal .gc-cat-btn.active {
+  color: var(--ns-accent) !important;
+}
+
+#ekNotesCanvas.ek-notes-portal .gc-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#ekNotesCanvas.ek-notes-portal .gc-dot-btn {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.18s var(--ns-bounce), border-color 0.18s ease, box-shadow 0.18s ease;
+}
+#ekNotesCanvas.ek-notes-portal .gc-dot-btn.active {
+  transform: scale(1.22);
+  border-color: #FFFFFF;
+  box-shadow: 0 0 12px currentColor;
+}
+:root[data-theme="dusty-rose"] #ekNotesCanvas.ek-notes-portal .gc-dot-btn.active {
+  border-color: #2B1720;
+}
+
+/* Distraction-Free Writing Area */
+#ekNotesCanvas.ek-notes-portal .gc-writing {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px 14px;
+  overflow-y: auto;
+  gap: 12px;
+  scrollbar-width: none;
+}
+#ekNotesCanvas.ek-notes-portal .gc-writing::-webkit-scrollbar {
+  display: none;
+}
+
+#ekNotesCanvas.ek-notes-portal .gc-title-input {
+  width: 100%;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 2px 0 !important;
+  color: var(--ns-title) !important;
+  font-family: var(--ns-font) !important;
+  font-size: 24px !important;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  outline: none !important;
+}
+#ekNotesCanvas.ek-notes-portal .gc-title-input::placeholder {
+  color: var(--ns-dim) !important;
+}
+
+#ekNotesCanvas.ek-notes-portal .gc-divider {
+  height: 1px;
+  width: 100%;
+  flex-shrink: 0;
+  transition: background 0.3s ease;
+}
+
+#ekNotesCanvas.ek-notes-portal .gc-body-input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 240px;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  color: var(--ns-text) !important;
+  font-family: var(--ns-font) !important;
+  font-size: 15.5px !important;
+  font-weight: 400;
+  line-height: 1.75;
+  resize: none;
+  outline: none !important;
+}
+#ekNotesCanvas.ek-notes-portal .gc-body-input::placeholder {
+  color: var(--ns-dim) !important;
+}
+
+/* Sticky Bottom Formatting & Live Stats Bar */
+#ekNotesCanvas.ek-notes-portal .gc-toolbar {
+  position: relative;
+  z-index: 2;
+  padding: 10px 14px max(16px, env(safe-area-inset-bottom));
+  background: var(--ns-toolbar-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--ns-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+#ekNotesCanvas.ek-notes-portal .gc-fmt-scroll {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+}
+#ekNotesCanvas.ek-notes-portal .gc-fmt-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+#ekNotesCanvas.ek-notes-portal .gc-fmt-chip {
+  appearance: none;
+  border: 1px solid var(--ns-border) !important;
+  background: var(--ns-soft) !important;
+  color: var(--ns-accent-2) !important;
+  font-family: var(--ns-font);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 6.5px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+:root[data-theme="dusty-rose"] #ekNotesCanvas.ek-notes-portal .gc-fmt-chip {
+  color: var(--ns-accent) !important;
+}
+#ekNotesCanvas.ek-notes-portal .gc-fmt-chip:active {
+  transform: scale(0.94);
+}
+
+#ekNotesCanvas.ek-notes-portal .gc-stats-pill {
+  font-family: var(--ns-font);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ns-muted);
+  background: var(--ns-recess);
+  border: 1px solid var(--ns-border);
+  padding: 5.5px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* 8. Floating Undo Toast Portal (above bottom nav) */
+#ekNotesToast.ek-notes-toast {
+  position: fixed;
+  bottom: calc(92px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 10000;
+  background: color-mix(in srgb, var(--ns-surface-el) 94%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--ns-border-strong);
+  color: var(--ns-title);
+  font-family: var(--ns-font);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 9px 14px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.56);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease, transform 0.28s var(--ns-spring);
+  white-space: nowrap;
+  max-width: calc(100vw - 28px);
+}
+#ekNotesToast.ek-notes-toast.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+#ekNotesToast.ek-notes-toast .gc-toast-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ns-accent);
+  flex-shrink: 0;
+}
+
+#ekNotesToast.ek-notes-toast .gc-toast-msg {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#ekNotesToast.ek-notes-toast .gc-btn-undo {
+  appearance: none;
+  border: 1px solid var(--ns-border-strong) !important;
+  background: var(--ns-soft) !important;
+  color: var(--ns-accent-2) !important;
+  font-family: var(--ns-font);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3.5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+:root[data-theme="dusty-rose"] #ekNotesToast.ek-notes-toast .gc-btn-undo {
+  color: var(--ns-accent) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #notesPanel.ek-notes-view .sn-card,
+  #ekNotesCanvas.ek-notes-portal,
+  #ekNotesToast.ek-notes-toast,
+  #ekNotesFab.ek-notes-fab {
+    transition: none;
+  }
+}
