@@ -173,11 +173,11 @@
 
   function setRepeat(daily) {
     repeatDaily = !!daily;
-    const btn = $("ekTtRepeat");
-    if (!btn) return;
-    btn.classList.toggle("active", repeatDaily);
-    btn.setAttribute("aria-pressed", String(repeatDaily));
-    btn.textContent = repeatDaily ? "Daily ↻" : "Once";
+    backdrop?.querySelectorAll(".tt-repeat-opt").forEach((btn) => {
+      const active = (btn.dataset.ttRepeat === "daily") === repeatDaily;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
   }
 
   function openSheet(session = null) {
@@ -443,7 +443,14 @@
                 <button type="button" class="tt-tag-btn" data-tt-cat="Break" aria-pressed="false">Break</button>
                 <button type="button" class="tt-tag-btn" data-tt-cat="Revision" aria-pressed="false">Revision</button>
               </div>
-              <button type="button" class="tt-repeat-toggle" id="ekTtRepeat" aria-pressed="false">Once</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="tt-field-label">Repeat</label>
+            <div class="tt-repeat-chips" role="group" aria-label="Schedule repeat">
+              <button type="button" class="tt-repeat-opt active" data-tt-repeat="none" aria-pressed="true">Today</button>
+              <button type="button" class="tt-repeat-opt" data-tt-repeat="daily" aria-pressed="false">Every Day</button>
             </div>
           </div>
 
@@ -463,7 +470,9 @@
     backdrop.querySelectorAll(".tt-tag-btn").forEach((btn) => {
       btn.addEventListener("click", () => setCategory(btn.dataset.ttCat));
     });
-    $("ekTtRepeat")?.addEventListener("click", () => setRepeat(!repeatDaily));
+    backdrop.querySelectorAll(".tt-repeat-opt").forEach((btn) => {
+      btn.addEventListener("click", () => setRepeat(btn.dataset.ttRepeat === "daily"));
+    });
 
     $("ekTtForm")?.addEventListener("submit", (e) => {
       e.preventDefault();
