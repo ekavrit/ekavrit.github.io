@@ -322,36 +322,44 @@
     if (roomMsgsUnsub) { roomMsgsUnsub(); roomMsgsUnsub = null; }
   }
 
+  function resetCommunityStateOnLogout() {
+    cleanupCloudListeners();
+    clearInterval(timerTick);
+    timerTick = null;
+    liveDoubts = [];
+    olderDoubts = [];
+    lastCursorDoc = null;
+    hasMoreDoubts = false;
+    openReplyIds.clear();
+    repliesCache.clear();
+    activeRoomId = "";
+    activeRoomCode = "";
+    activeRoomData = null;
+    insideRoomId = null;
+    insideRoomData = null;
+    roomMessages = [];
+    pendingDelete = null;
+    closeRoomOverlay(false);
+    closeAskModal();
+    closeLightbox();
+    closeDeleteDialog();
+    setLiveBadge("Signed out");
+    setStatus("");
+    renderDoubts();
+    renderStudyTab();
+  }
+
   function activateDataMode() {
     cleanupCloudListeners();
     const signedIn = isCloudSignedIn();
-    const banner = $("commAuthBanner");
-    if (banner) banner.hidden = signedIn;
+    if (!signedIn) {
+      resetCommunityStateOnLogout();
+      return;
+    }
 
     const savedPtr = readJson(scopedKey("ekavrit_comm_active_room"), null);
     activeRoomId = savedPtr?.roomId || "";
     activeRoomCode = savedPtr?.code || "";
-
-    if (!signedIn) {
-      setLiveBadge("Preview mode");
-      liveDoubts = loadPreviewDoubts();
-      olderDoubts = [];
-      hasMoreDoubts = false;
-      lastCursorDoc = null;
-      repliesCache.clear();
-      liveDoubts.forEach((d) => repliesCache.set(d.id, Array.isArray(d._replies) ? d._replies : []));
-      const previewRooms = loadPreviewRooms();
-      if (activeRoomCode && previewRooms[activeRoomCode]) {
-        activeRoomData = previewRooms[activeRoomCode];
-      } else {
-        activeRoomData = null;
-        activeRoomCode = "";
-        activeRoomId = "";
-      }
-      renderDoubts();
-      renderStudyTab();
-      return;
-    }
 
     if (!window.taskoraCloud?.watchDoubts) {
       setLiveBadge("Connecting…");
@@ -939,11 +947,7 @@
     const recentList = $("commRecentRoomsList");
     if (!recentList) return;
     recentList.replaceChildren();
-    const recents = getRecentRooms().filter((r) => r.code !== activeRoomData?.code);
-    if (!recents.length && !isCloudSignedIn()) {
-      const pRooms = Object.values(loadPreviewRooms()).filter((r) => r.code !== activeRoomData?.code);
-      pRooms.forEach((r) => recents.push({ roomId: r.roomId, code: r.code, name: r.name, durationMin: r.durationMin || 45, silentFocus: !!r.silentFocus }));
-    }
+    const recents = isCloudSignedIn() ? getRecentRooms().filter((r) => r.code !== activeRoomData?.code) : [];
     if (!recents.length) {
       const empty = document.createElement("p");
       empty.className = "comm-card-desc";
@@ -1323,7 +1327,6 @@
   /* ================= Event Wiring ================= */
   $("communityHomeBtn")?.addEventListener("click", openCommunity, true);
   $("commBackBtn")?.addEventListener("click", goBack);
-  $("commLoginBtn")?.addEventListener("click", () => window.dispatchEvent(new Event("taskora-open-login")));
   $("commTabDoubts")?.addEventListener("click", () => switchTab("doubts"));
   $("commTabStudy")?.addEventListener("click", () => switchTab("study"));
 
@@ -1555,15 +1558,12 @@
   });
 
   // React to Firebase Auth state changes cleanly
-  window.addEventListener("taskora-auth-state", () => {
-    if (community.classList.contains("active")) {
+  window.addEventListener("taskora-auth-state", (event) => {
+    const signedIn = !!event.detail?.signedIn && isCloudSignedIn();
+    if (!signedIn) {
+      resetCommunityStateOnLogout();
+    } else if (community.classList.contains("active")) {
       activateDataMode();
-    } else if (!isCloudSignedIn()) {
-      cleanupCloudListeners();
-      activeRoomId = "";
-      activeRoomCode = "";
-      activeRoomData = null;
-      closeRoomOverlay(false);
     }
   });
 

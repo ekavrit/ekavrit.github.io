@@ -16,7 +16,6 @@
   const tile = document.querySelector("[data-ai-agent-tile]");
   if (!view) return;
 
-  const gate = $("aiLoginGate");
   const chat = $("aiChatArea");
   const setupNotice = $("anuSetupNotice");
   const setupDetail = $("anuSetupDetail");
@@ -585,18 +584,30 @@
     if (setupNotice) setupNotice.hidden = true;
   }
 
+  function resetAiStateOnLogout() {
+    cachedCloudChats = [];
+    currentMessages = [];
+    currentChatId = "";
+    pendingImage = null;
+    sending = false;
+    closeHistoryDrawer();
+    if (messagesBox) messagesBox.innerHTML = "";
+    if (welcome) welcome.hidden = false;
+    if (typing) typing.hidden = true;
+    clearAttachment();
+    updateSendState();
+    renderHistoryDrawer();
+  }
+
   function setGate(signedIn) {
     const status = getAiStatus();
+    if (chat) chat.hidden = false;
     if (!status.loading && !status.configured) {
       showSetupNotice(status);
-      gate.hidden = true;
-      chat.hidden = false;
       if (statusText) statusText.textContent = "Setup preview • Sample KaTeX";
       return;
     }
     hideSetupNotice();
-    gate.hidden = !!signedIn;
-    chat.hidden = !signedIn;
     if (signedIn) {
       if (statusText) statusText.textContent = "Online • EKAVRIT Study Assistant";
       if (!currentChatId) {
@@ -882,7 +893,8 @@
 
     const api = window.taskoraCloud;
     if (!api || !api.getUser()) {
-      setGate(false);
+      showToast("Please sign in to continue.");
+      window.dispatchEvent(new Event("taskora-open-login"));
       return;
     }
     if (localStorage.getItem(PRIVACY_KEY) !== "accepted") {
@@ -1262,10 +1274,6 @@
     });
   }
 
-  if ($("aiLoginButton")) {
-    $("aiLoginButton").addEventListener("click", () => window.dispatchEvent(new Event("taskora-open-login")));
-  }
-
   if ($("aiBackButton")) {
     $("aiBackButton").addEventListener("click", () => {
       closeHistoryDrawer();
@@ -1288,8 +1296,7 @@
   window.addEventListener("taskora-auth-state", event => {
     const signedIn = !!event.detail && !!event.detail.signedIn;
     if (!signedIn) {
-      cachedCloudChats = [];
-      renderHistoryDrawer();
+      resetAiStateOnLogout();
     }
     setGate(signedIn);
   });

@@ -55,8 +55,10 @@
     return !!a && !!b && a.viewId===b.viewId && a.modal===b.modal && a.nested===b.nested &&
       JSON.stringify(a.overlays||[])===JSON.stringify(b.overlays||[]);
   }
+  const authLocked = () => document.body.classList.contains("auth-locked");
+  const loginState = () => ({view:"login",viewId:"authGate",modal:null,overlays:[],nested:null,ekAuthGate:true,ekavritHistory:true,ekavritIndex:BASE_INDEX});
   function pushSnapshot(next) {
-    if (restoring || sameState(lastSnapshot,next)) return;
+    if (restoring || authLocked() || sameState(lastSnapshot,next)) return;
     if (sameState(history.state,next)) { lastSnapshot=next; return; }
     historyIndex=Math.max(historyIndex,Number(history.state?.ekavritIndex)||BASE_INDEX)+1;
     history.pushState({...next,ekavritHistory:true,ekavritIndex:historyIndex},"");
@@ -64,7 +66,7 @@
   }
   function syncFromDom() {
     scheduled=false;
-    if(restoring)return;
+    if(restoring||authLocked())return;
     const next=snapshot();
     const previousOverlays=lastSnapshot?.overlays||[];
     const dismissed=previousOverlays.some(id=>!next.overlays.includes(id));
@@ -74,7 +76,7 @@
     pushSnapshot(next);
   }
   function scheduleSync() {
-    if(restoring||scheduled)return;
+    if(restoring||scheduled||authLocked())return;
     scheduled=true;
     queueMicrotask(syncFromDom);
   }
@@ -89,6 +91,12 @@
     window.scrollTo({top:0,behavior:"instant"});
   }
   function restoreHistoryState(state) {
+    if (authLocked() || state?.ekAuthGate) {
+      historyIndex = BASE_INDEX;
+      lastSnapshot = null;
+      history.replaceState(loginState(), "");
+      return;
+    }
     restoring=true;
     historyIndex=Math.max(BASE_INDEX,Number(state?.ekavritIndex)||BASE_INDEX);
     const viewId=state?.viewId||(state?.view==="home"?"dashboardView":null)||"dashboardView";
@@ -113,18 +121,31 @@
     requestAnimationFrame(()=>{lastSnapshot=snapshot();restoring=false});
   }
 
-  // Preserve the existing URL/path and establish the requested Home base entry.
+  // Preserve the existing URL/path and establish the appropriate base entry.
   const initial={view:"home",viewId:"dashboardView",modal:null,overlays:[],nested:null,ekavritHistory:true,ekavritIndex:BASE_INDEX};
-  history.replaceState(initial,"");
+  history.replaceState(authLocked()?loginState():initial,"");
   historyIndex=BASE_INDEX;
-  lastSnapshot=snapshot();
+  lastSnapshot=authLocked()?null:snapshot();
 
   const observer=new MutationObserver(scheduleSync);
   observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:["class","hidden","aria-hidden","style"]});
   window.addEventListener("popstate",event=>restoreHistoryState(event.state||initial));
+  window.addEventListener("taskora-auth-unlocked",()=>{
+    historyIndex=BASE_INDEX;
+    history.replaceState(initial,"");
+    lastSnapshot=snapshot();
+  });
+  window.addEventListener("taskora-auth-state",event=>{
+    if(!event.detail?.signedIn){
+      historyIndex=BASE_INDEX;
+      lastSnapshot=null;
+      history.replaceState(loginState(),"");
+    }
+  });
 
   // Existing in-app Back controls consume the same entry when one exists.
   document.addEventListener("click",event=>{
+    if(authLocked())return;
     const backControl=event.target.closest("[data-back],[data-screen-back],.sub-back,#aiBackButton,#commBackBtn,[data-history-back]");
     if(!backControl||backControl.disabled)return;
     const index=Number(history.state?.ekavritIndex);
