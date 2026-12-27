@@ -1,0 +1,1068 @@
+/* ============================================================================
+   EKAVRIT — Play Zone (6-in-1 Games Hub)
+   Games: Tic-Tac-Toe Pro (Neon Arcade + Anu Bot/2P), 2048 Merge, Memory Flip,
+          Math Blitz (45s Sprint), Classic Nokia 3310 Snake, Pattern Pulse.
+   Strictly scoped under:
+     #gamePanel.ek-pz-view
+     #ekPzToast.ek-pz-toast
+   Zero global resets or shared rules leak into other EKAVRIT screens.
+   All colours derive dynamically from active theme CSS variables
+   (default: Midnight Emerald) with light-mode contrast tuning for Dusty Rose.
+   ============================================================================ */
+
+#gamePanel.ek-pz-view,
+#ekPzToast.ek-pz-toast {
+  --pz-bg: var(--bg-page, #07130f);
+  --pz-bg-2: var(--bg-page-end, #0d1f19);
+  --pz-surface: var(--surface, #10241d);
+  --pz-surface-2: var(--surface-elevated, #17332a);
+  --pz-accent: var(--accent-primary, #34d399);
+  --pz-accent-strong: color-mix(in srgb, var(--pz-accent) 76%, #059669);
+  --pz-accent-text: var(--accent-contrast-text, #041d15);
+  --pz-text: var(--text-primary, #ecfdf5);
+  --pz-text-2: color-mix(in srgb, var(--pz-text) 78%, transparent);
+  --pz-muted: var(--text-muted, #8fb5a8);
+  --pz-glass: color-mix(in srgb, var(--pz-surface) 78%, transparent);
+  --pz-glass-el: color-mix(in srgb, var(--pz-surface-2) 88%, transparent);
+  --pz-cell: color-mix(in srgb, var(--pz-surface-2) 86%, var(--pz-bg) 14%);
+  --pz-cell-hover: color-mix(in srgb, var(--pz-accent) 12%, var(--pz-surface-2));
+  --pz-soft: color-mix(in srgb, var(--pz-accent) 15%, transparent);
+  --pz-glow: color-mix(in srgb, var(--pz-accent) 34%, transparent);
+  --pz-border: color-mix(in srgb, var(--pz-accent) 18%, var(--border-subtle, rgba(255, 255, 255, 0.1)));
+  --pz-border-strong: color-mix(in srgb, var(--pz-accent) 44%, var(--border-subtle, rgba(255, 255, 255, 0.18)));
+  --pz-shadow: 0 14px 34px rgba(0, 0, 0, 0.34);
+  --pz-btn-bg: linear-gradient(135deg, var(--pz-accent) 0%, var(--pz-accent-strong) 100%);
+  --pz-arcade-bg: color-mix(in srgb, var(--pz-bg) 86%, #000000 14%);
+  --pz-arcade-cell: color-mix(in srgb, var(--pz-surface) 88%, #000000 12%);
+  --pz-arcade-o-bg: rgba(255, 255, 255, 0.08);
+  --pz-x: #facc15;
+  --pz-x-glow: rgba(250, 204, 21, 0.58);
+  --pz-o: #ffffff;
+  --pz-o-glow: rgba(255, 255, 255, 0.52);
+  --pz-win-x-bg: rgba(250, 204, 21, 0.14);
+  --pz-badge-x-bg: rgba(250, 204, 21, 0.16);
+  --pz-badge-o-bg: rgba(255, 255, 255, 0.14);
+  --pz-danger: #fb7185;
+  --pz-tile-2-bg: #1e4235;
+  --pz-tile-2-fg: #d1fae5;
+  --pz-tile-4-bg: #225444;
+  --pz-tile-4-fg: #ecfdf5;
+  --pz-font: "Plus Jakarta Sans", "Inter", Manrope, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --pz-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --pz-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Light-mode tuning for EKAVRIT's Dusty Rose theme */
+:root[data-theme="dusty-rose"] #gamePanel.ek-pz-view,
+:root[data-theme="dusty-rose"] #ekPzToast.ek-pz-toast {
+  --pz-accent-strong: color-mix(in srgb, var(--pz-accent) 88%, #24161c);
+  --pz-accent-text: #ffffff;
+  --pz-glass: color-mix(in srgb, #ffffff 92%, var(--tint-soft, #f7e4e9));
+  --pz-glass-el: #ffffff;
+  --pz-cell: color-mix(in srgb, var(--tint-soft, #f7e4e9) 70%, #ffffff);
+  --pz-cell-hover: color-mix(in srgb, var(--pz-accent) 12%, #ffffff);
+  --pz-soft: color-mix(in srgb, var(--pz-accent) 11%, transparent);
+  --pz-glow: color-mix(in srgb, var(--pz-accent) 26%, transparent);
+  --pz-border: color-mix(in srgb, var(--pz-accent) 20%, rgba(36, 22, 28, 0.1));
+  --pz-border-strong: color-mix(in srgb, var(--pz-accent) 44%, rgba(36, 22, 28, 0.18));
+  --pz-shadow: 0 10px 26px color-mix(in srgb, var(--pz-accent) 10%, rgba(36, 22, 28, 0.08));
+  --pz-arcade-bg: #1c0f15;
+  --pz-arcade-cell: #28161f;
+  --pz-arcade-o-bg: #321c27;
+  --pz-win-x-bg: #1c1910;
+  --pz-badge-x-bg: #1c1910;
+  --pz-badge-o-bg: #24161c;
+  --pz-danger: #be123c;
+  --pz-tile-2-bg: #f7e4e9;
+  --pz-tile-2-fg: #3b1725;
+  --pz-tile-4-bg: #edd0da;
+  --pz-tile-4-fg: #2b101b;
+}
+
+#gamePanel.ek-pz-view {
+  position: relative;
+  min-height: 0;
+  padding: calc(14px + env(safe-area-inset-top)) 0 calc(115px + env(safe-area-inset-bottom)) !important;
+  background: transparent !important;
+  color: var(--pz-text) !important;
+  font-family: var(--pz-font);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 0;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#gamePanel.ek-pz-view *,
+#gamePanel.ek-pz-view *::before,
+#gamePanel.ek-pz-view *::after,
+#ekPzToast.ek-pz-toast * {
+  box-sizing: border-box;
+}
+
+/* Hide legacy Tic-Tac-Toe panel markup while keeping Back hook alive */
+#gamePanel.ek-pz-view > .sub-back,
+#gamePanel.ek-pz-view > .section-heading,
+#gamePanel.ek-pz-view > .game-wrap {
+  display: none !important;
+}
+
+#gamePanel.ek-pz-view .pz-shell {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 0 2px;
+}
+
+/* Top Utility Bar */
+#gamePanel.ek-pz-view .pz-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+#gamePanel.ek-pz-view .pz-back-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7.5px 14px;
+  border-radius: 999px;
+  background: var(--pz-glass-el);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--pz-border-strong);
+  color: var(--pz-text);
+  font-family: var(--pz-font);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.14s var(--pz-spring), background 0.18s ease, border-color 0.18s ease;
+}
+
+#gamePanel.ek-pz-view .pz-back-pill svg {
+  color: var(--pz-accent);
+  flex-shrink: 0;
+}
+
+#gamePanel.ek-pz-view .pz-back-pill:active {
+  transform: scale(0.95);
+}
+
+#gamePanel.ek-pz-view .pz-sound-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--pz-border-strong);
+  background: var(--pz-soft);
+  color: var(--pz-accent);
+  font-family: var(--pz-font);
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.14s var(--pz-spring), background 0.18s ease, border-color 0.18s ease;
+}
+
+#gamePanel.ek-pz-view .pz-sound-pill:active {
+  transform: scale(0.95);
+}
+
+#gamePanel.ek-pz-view .pz-sound-pill.muted {
+  background: var(--pz-glass);
+  border-color: var(--pz-border);
+  color: var(--pz-muted);
+}
+
+/* Header */
+#gamePanel.ek-pz-view .pz-header {
+  margin-bottom: 16px;
+}
+
+#gamePanel.ek-pz-view .pz-eyebrow {
+  margin: 0 0 3px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pz-accent);
+}
+
+#gamePanel.ek-pz-view .pz-title {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  color: var(--pz-text);
+}
+
+#gamePanel.ek-pz-view .pz-sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--pz-muted);
+}
+
+/* View Switching */
+#gamePanel.ek-pz-view .pz-hub,
+#gamePanel.ek-pz-view .pz-arena {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: ekPzFadeSlide 0.25s var(--pz-spring);
+}
+
+#gamePanel.ek-pz-view .pz-hub[hidden],
+#gamePanel.ek-pz-view .pz-arena[hidden] {
+  display: none !important;
+}
+
+@keyframes ekPzFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ekPzPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ============================================================================
+   1. PLAY ZONE 6-GAME HUB GRID
+   ============================================================================ */
+#gamePanel.ek-pz-view .pz-stats-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-radius: 22px;
+  background: var(--pz-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--pz-border);
+  box-shadow: var(--pz-shadow);
+}
+
+#gamePanel.ek-pz-view .pz-stat-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#gamePanel.ek-pz-view .pz-stat-block.right {
+  text-align: right;
+}
+
+#gamePanel.ek-pz-view .pz-stat-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--pz-muted);
+}
+
+#gamePanel.ek-pz-view .pz-stat-val {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--pz-accent);
+}
+
+#gamePanel.ek-pz-view .pz-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+#gamePanel.ek-pz-view .pz-game-card {
+  appearance: none;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px;
+  min-height: 158px;
+  border-radius: 22px;
+  background: var(--pz-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--pz-border);
+  box-shadow: var(--pz-shadow);
+  text-align: left;
+  color: inherit;
+  font-family: var(--pz-font);
+  cursor: pointer;
+  transition: transform 0.16s var(--pz-spring), border-color 0.18s ease, background 0.18s ease;
+  overflow: hidden;
+}
+
+#gamePanel.ek-pz-view .pz-game-card:hover {
+  border-color: var(--pz-border-strong);
+  background: var(--pz-glass-el);
+}
+
+#gamePanel.ek-pz-view .pz-game-card:active {
+  transform: scale(0.97);
+}
+
+#gamePanel.ek-pz-view .pz-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+#gamePanel.ek-pz-view .pz-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--pz-soft);
+  border: 1px solid var(--pz-border-strong);
+  color: var(--pz-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+#gamePanel.ek-pz-view .pz-best-chip {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--pz-soft);
+  color: var(--pz-accent);
+  white-space: nowrap;
+}
+
+#gamePanel.ek-pz-view .pz-card-title {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--pz-text);
+  margin-bottom: 3px;
+}
+
+#gamePanel.ek-pz-view .pz-card-desc {
+  font-size: 11.8px;
+  color: var(--pz-muted);
+  line-height: 1.35;
+}
+
+#gamePanel.ek-pz-view .pz-style-tag {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--pz-text-2);
+}
+
+/* ============================================================================
+   2. SHARED ARENA CONTAINER & CONTROLS
+   ============================================================================ */
+#gamePanel.ek-pz-view .pz-arena-card {
+  background: var(--pz-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--pz-border);
+  border-radius: 26px;
+  padding: 18px 15px;
+  box-shadow: var(--pz-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  position: relative;
+  overflow: hidden;
+}
+
+#gamePanel.ek-pz-view .pz-hud {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#gamePanel.ek-pz-view .pz-hud-pill {
+  flex: 1;
+  min-width: 0;
+  background: var(--pz-cell);
+  border: 1px solid var(--pz-border);
+  border-radius: 15px;
+  padding: 8px 10px;
+  text-align: center;
+}
+
+#gamePanel.ek-pz-view .pz-hud-pill.is-x {
+  border-color: rgba(250, 204, 21, 0.42);
+}
+
+#gamePanel.ek-pz-view .pz-hud-pill.is-o {
+  border-color: var(--pz-border-strong);
+}
+
+#gamePanel.ek-pz-view .pz-hud-pill span {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pz-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#gamePanel.ek-pz-view .pz-hud-pill span.bx {
+  display: inline-block;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  background: var(--pz-badge-x-bg);
+  color: var(--pz-x);
+}
+
+#gamePanel.ek-pz-view .pz-hud-pill span.bo {
+  display: inline-block;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  background: var(--pz-badge-o-bg);
+  color: #ffffff;
+}
+
+#gamePanel.ek-pz-view .pz-hud-pill strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--pz-text);
+  margin-top: 2px;
+  line-height: 1.15;
+}
+
+#gamePanel.ek-pz-view .pz-status-line {
+  width: 100%;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--pz-text);
+  text-align: center;
+  min-height: 22px;
+  padding: 8px 12px;
+  border-radius: 13px;
+  background: var(--pz-cell);
+  border: 1px solid var(--pz-border);
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+#gamePanel.ek-pz-view .pz-status-line.win-x {
+  background: var(--pz-win-x-bg);
+  border-color: var(--pz-x);
+  color: var(--pz-x);
+}
+
+#gamePanel.ek-pz-view .pz-status-line.win-o {
+  background: var(--pz-arcade-bg);
+  border-color: var(--pz-accent);
+  color: #ffffff;
+}
+
+#gamePanel.ek-pz-view .pz-status-line.draw {
+  background: var(--pz-soft);
+  border-color: var(--pz-accent);
+  color: var(--pz-accent);
+}
+
+#gamePanel.ek-pz-view .pz-controls-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#gamePanel.ek-pz-view .pz-btn-primary {
+  appearance: none;
+  padding: 12px 24px;
+  border-radius: 999px;
+  border: none;
+  background: var(--pz-btn-bg);
+  color: var(--pz-accent-text);
+  font-family: var(--pz-font);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 22px var(--pz-glow);
+  transition: transform 0.14s var(--pz-spring);
+}
+
+#gamePanel.ek-pz-view .pz-btn-primary:active {
+  transform: scale(0.95);
+}
+
+#gamePanel.ek-pz-view .pz-btn-secondary {
+  appearance: none;
+  padding: 11px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--pz-border);
+  background: var(--pz-cell);
+  color: var(--pz-text);
+  font-family: var(--pz-font);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.14s var(--pz-spring), border-color 0.16s ease;
+}
+
+#gamePanel.ek-pz-view .pz-btn-secondary:active {
+  transform: scale(0.95);
+}
+
+#gamePanel.ek-pz-view .pz-segmented {
+  display: flex;
+  width: 100%;
+  background: var(--pz-cell);
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--pz-border);
+  gap: 4px;
+}
+
+#gamePanel.ek-pz-view .pz-seg-btn {
+  appearance: none;
+  flex: 1;
+  padding: 8.5px 10px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--pz-muted);
+  font-family: var(--pz-font);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+#gamePanel.ek-pz-view .pz-seg-btn.active {
+  background: var(--pz-btn-bg);
+  color: var(--pz-accent-text);
+  font-weight: 800;
+  box-shadow: 0 4px 12px var(--pz-glow);
+}
+
+#gamePanel.ek-pz-view .pz-how-to {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 16px;
+  background: var(--pz-glass);
+  border: 1px dashed var(--pz-border-strong);
+  font-size: 12px;
+  color: var(--pz-muted);
+  line-height: 1.45;
+  text-align: center;
+}
+
+/* ============================================================================
+   3. GAME 1: TIC-TAC-TOE PRO (NEON ARCADE + ANU BOT / 2P + SVG WIN LINE)
+   ============================================================================ */
+#gamePanel.ek-pz-view .pz-ttt-cabinet {
+  position: relative;
+  width: min(296px, calc(100vw - 68px));
+  height: min(296px, calc(100vw - 68px));
+  padding: 11px;
+  border-radius: 26px;
+  background: var(--pz-arcade-bg);
+  border: 2px solid var(--pz-border-strong);
+  box-shadow: 0 0 30px var(--pz-soft), 0 16px 34px rgba(0, 0, 0, 0.4);
+}
+
+#gamePanel.ek-pz-view .pz-ttt-board {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+#gamePanel.ek-pz-view .pz-ttt-cell {
+  appearance: none;
+  border-radius: 17px;
+  border: 1.5px solid var(--pz-border);
+  background: var(--pz-arcade-cell);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--pz-font);
+  font-size: clamp(34px, 11vw, 46px);
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.14s var(--pz-spring), background 0.18s ease, border-color 0.18s ease;
+}
+
+#gamePanel.ek-pz-view .pz-ttt-cell:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+#gamePanel.ek-pz-view .pz-ttt-cell.is-x {
+  color: var(--pz-x);
+  text-shadow: 0 0 18px var(--pz-x-glow);
+  background: rgba(250, 204, 21, 0.12);
+  border-color: rgba(250, 204, 21, 0.46);
+}
+
+#gamePanel.ek-pz-view .pz-ttt-cell.is-o {
+  color: var(--pz-o);
+  text-shadow: 0 0 18px var(--pz-o-glow);
+  background: var(--pz-arcade-o-bg);
+  border-color: rgba(255, 255, 255, 0.46);
+}
+
+#gamePanel.ek-pz-view .pz-ttt-cell span {
+  display: inline-block;
+  animation: ekPzPopIn 0.22s var(--pz-bounce);
+}
+
+#gamePanel.ek-pz-view .pz-win-svg {
+  position: absolute;
+  inset: 11px;
+  width: calc(100% - 22px);
+  height: calc(100% - 22px);
+  pointer-events: none;
+  z-index: 5;
+}
+
+#gamePanel.ek-pz-view .pz-win-stroke {
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+  transition: stroke-dashoffset 0.46s var(--pz-spring);
+}
+
+#gamePanel.ek-pz-view .pz-win-stroke.animate {
+  stroke-dashoffset: 0;
+}
+
+/* ============================================================================
+   4. GAME 2: 2048 MERGE
+   ============================================================================ */
+#gamePanel.ek-pz-view .pz-2048-board {
+  width: 100%;
+  max-width: 316px;
+  aspect-ratio: 1 / 1;
+  background: var(--pz-surface-2);
+  border: 1px solid var(--pz-border);
+  border-radius: 22px;
+  padding: 10px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  touch-action: none;
+}
+
+#gamePanel.ek-pz-view .pz-2048-cell {
+  border-radius: 13px;
+  background: var(--pz-cell);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--pz-font);
+  font-weight: 800;
+  font-size: clamp(17px, 5vw, 23px);
+  transition: background 0.14s ease, transform 0.14s ease;
+}
+
+#gamePanel.ek-pz-view .pz-2048-cell.pop {
+  animation: ekPzPopIn 0.18s var(--pz-spring);
+}
+
+#gamePanel.ek-pz-view .pz-tile-0 { color: transparent; }
+#gamePanel.ek-pz-view .pz-tile-2 { background: var(--pz-tile-2-bg); color: var(--pz-tile-2-fg); }
+#gamePanel.ek-pz-view .pz-tile-4 { background: var(--pz-tile-4-bg); color: var(--pz-tile-4-fg); }
+#gamePanel.ek-pz-view .pz-tile-8 { background: #10b981; color: #042117; }
+#gamePanel.ek-pz-view .pz-tile-16 { background: #34d399; color: #042117; }
+#gamePanel.ek-pz-view .pz-tile-32 { background: #2dd4bf; color: #042422; }
+#gamePanel.ek-pz-view .pz-tile-64 { background: #38bdf8; color: #072235; }
+#gamePanel.ek-pz-view .pz-tile-128 { background: #818cf8; color: #ffffff; font-size: 18px; }
+#gamePanel.ek-pz-view .pz-tile-256 { background: #a78bfa; color: #ffffff; font-size: 18px; }
+#gamePanel.ek-pz-view .pz-tile-512 { background: #f472b6; color: #ffffff; font-size: 18px; }
+#gamePanel.ek-pz-view .pz-tile-1024 { background: #fbbf24; color: #241803; font-size: 15px; }
+#gamePanel.ek-pz-view .pz-tile-2048 { background: #f59e0b; color: #ffffff; font-size: 15px; box-shadow: 0 0 18px rgba(245, 158, 11, 0.55); }
+
+/* ============================================================================
+   5. GAME 3: MEMORY FLIP
+   ============================================================================ */
+#gamePanel.ek-pz-view .pz-memory-grid {
+  width: 100%;
+  max-width: 316px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  perspective: 700px;
+}
+
+#gamePanel.ek-pz-view .pz-mem-card {
+  appearance: none;
+  aspect-ratio: 1 / 1;
+  position: relative;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  padding: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.36s var(--pz-spring);
+}
+
+#gamePanel.ek-pz-view .pz-mem-card.flipped,
+#gamePanel.ek-pz-view .pz-mem-card.matched {
+  transform: rotateY(180deg);
+}
+
+#gamePanel.ek-pz-view .pz-mem-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 15px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--pz-border);
+}
+
+#gamePanel.ek-pz-view .pz-mem-front {
+  background: var(--pz-cell);
+  color: var(--pz-accent);
+  font-family: var(--pz-font);
+  font-weight: 800;
+  font-size: 20px;
+}
+
+#gamePanel.ek-pz-view .pz-mem-back {
+  background: var(--pz-glass-el);
+  transform: rotateY(180deg);
+  font-size: 26px;
+}
+
+#gamePanel.ek-pz-view .pz-mem-card.matched .pz-mem-back {
+  background: var(--pz-soft);
+  border-color: var(--pz-accent);
+  box-shadow: 0 0 14px var(--pz-glow);
+}
+
+/* ============================================================================
+   6. GAME 4: MATH BLITZ (45s STUDY SPRINT)
+   ============================================================================ */
+#gamePanel.ek-pz-view .pz-blitz-track {
+  width: 100%;
+  height: 8px;
+  background: var(--pz-cell);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+#gamePanel.ek-pz-view .pz-blitz-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--pz-accent-strong), var(--pz-accent));
+  border-radius: 999px;
+  transition: width 0.1s linear;
+}
+
+#gamePanel.ek-pz-view .pz-blitz-box {
+  width: 100%;
+  padding: 24px 16px;
+  border-radius: 22px;
+  background: var(--pz-cell);
+  border: 1px solid var(--pz-border);
+  text-align: center;
+}
+
+#gamePanel.ek-pz-view .pz-blitz-badge {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--pz-soft);
+  color: var(--pz-accent);
+  margin-bottom: 10px;
+}
+
+#gamePanel.ek-pz-view .pz-blitz-eq {
+  font-size: clamp(27px, 8vw, 36px);
+  font-weight: 800;
+  color: var(--pz-text);
+  letter-spacing: -0.02em;
+}
+
+#gamePanel.ek-pz-view .pz-blitz-opts {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+#gamePanel.ek-pz-view .pz-blitz-opt {
+  appearance: none;
+  padding: 15px 12px;
+  border-radius: 17px;
+  border: 1px solid var(--pz-border);
+  background: var(--pz-cell);
+  color: var(--pz-text);
+  font-family: var(--pz-font);
+  font-size: 20px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s var(--pz-spring), background 0.15s ease, border-color 0.15s ease;
+}
+
+#gamePanel.ek-pz-view .pz-blitz-opt:active {
+  transform: scale(0.95);
+}
+
+#gamePanel.ek-pz-view .pz-blitz-opt.correct {
+  background: var(--pz-accent);
+  color: var(--pz-accent-text);
+  border-color: var(--pz-accent);
+}
+
+#gamePanel.ek-pz-view .pz-blitz-opt.wrong {
+  background: rgba(251, 113, 133, 0.22);
+  border-color: var(--pz-danger);
+  color: var(--pz-danger);
+}
+
+/* ============================================================================
+   7. GAME 5: CLASSIC NOKIA 3310 SNAKE (RETRO LCD + D-PAD + SPEED MODES)
+   ============================================================================ */
+#gamePanel.ek-pz-view .pz-nokia-bezel {
+  width: 100%;
+  max-width: 316px;
+  padding: 12px 12px 14px;
+  border-radius: 22px;
+  background: #1f2724;
+  border: 2px solid #35423d;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55), 0 10px 24px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#gamePanel.ek-pz-view .pz-nokia-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #a8b8b1;
+  text-transform: uppercase;
+}
+
+#gamePanel.ek-pz-view .pz-nokia-lcd {
+  width: 100%;
+  background: #9bbc0f;
+  border-radius: 10px;
+  padding: 6px;
+  border: 2px solid #2b3c14;
+  box-shadow: inset 0 3px 8px rgba(15, 56, 15, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+#gamePanel.ek-pz-view .pz-nokia-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 4px;
+  border-bottom: 2px solid #0f380f;
+  font-size: 11px;
+  font-weight: 800;
+  color: #0f380f;
+  letter-spacing: 0.04em;
+}
+
+#gamePanel.ek-pz-view .pz-snake-wrap {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #9bbc0f;
+  position: relative;
+  touch-action: none;
+}
+
+#gamePanel.ek-pz-view .pz-snake-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: #9bbc0f;
+  image-rendering: pixelated;
+}
+
+#gamePanel.ek-pz-view .pz-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  grid-template-rows: repeat(2, 48px);
+  gap: 8px;
+  justify-content: center;
+  margin-top: 2px;
+}
+
+#gamePanel.ek-pz-view .pz-dpad-btn {
+  appearance: none;
+  border-radius: 15px;
+  border: 1px solid var(--pz-border-strong);
+  background: var(--pz-cell);
+  color: var(--pz-accent);
+  font-size: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  transition: transform 0.1s ease, background 0.12s ease;
+}
+
+#gamePanel.ek-pz-view .pz-dpad-btn:active {
+  transform: scale(0.9);
+  background: var(--pz-soft);
+}
+
+#gamePanel.ek-pz-view .pz-dpad-up { grid-column: 2; grid-row: 1; }
+#gamePanel.ek-pz-view .pz-dpad-left { grid-column: 1; grid-row: 2; }
+#gamePanel.ek-pz-view .pz-dpad-down { grid-column: 2; grid-row: 2; }
+#gamePanel.ek-pz-view .pz-dpad-right { grid-column: 3; grid-row: 2; }
+
+#gamePanel.ek-pz-view .pz-speed-box {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--pz-border-strong);
+}
+
+#gamePanel.ek-pz-view .pz-speed-lbl {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--pz-muted);
+  text-align: center;
+}
+
+/* ============================================================================
+   8. GAME 6: PATTERN PULSE (SIMON MEMORY PADS)
+   ============================================================================ */
+#gamePanel.ek-pz-view .pz-simon-grid {
+  width: 100%;
+  max-width: 274px;
+  aspect-ratio: 1 / 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+#gamePanel.ek-pz-view .pz-simon-pad {
+  appearance: none;
+  border-radius: 24px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  opacity: 0.72;
+  transition: transform 0.12s var(--pz-spring), opacity 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+}
+
+#gamePanel.ek-pz-view .pz-simon-pad[data-pad="0"] { background: #10b981; border-color: rgba(52, 211, 153, 0.48); }
+#gamePanel.ek-pz-view .pz-simon-pad[data-pad="1"] { background: #0ea5e9; border-color: rgba(56, 189, 248, 0.48); }
+#gamePanel.ek-pz-view .pz-simon-pad[data-pad="2"] { background: #f59e0b; border-color: rgba(251, 191, 36, 0.48); }
+#gamePanel.ek-pz-view .pz-simon-pad[data-pad="3"] { background: #f43f5e; border-color: rgba(251, 113, 133, 0.48); }
+
+#gamePanel.ek-pz-view .pz-simon-pad.lit {
+  opacity: 1;
+  transform: scale(0.96);
+  filter: brightness(1.25);
+}
+
+#gamePanel.ek-pz-view .pz-simon-pad[data-pad="0"].lit { box-shadow: 0 0 28px rgba(52, 211, 153, 0.85); }
+#gamePanel.ek-pz-view .pz-simon-pad[data-pad="1"].lit { box-shadow: 0 0 28px rgba(56, 189, 248, 0.85); }
+#gamePanel.ek-pz-view .pz-simon-pad[data-pad="2"].lit { box-shadow: 0 0 28px rgba(251, 191, 36, 0.85); }
+#gamePanel.ek-pz-view .pz-simon-pad[data-pad="3"].lit { box-shadow: 0 0 28px rgba(251, 113, 133, 0.85); }
+
+/* Floating Toast Portal */
+#ekPzToast.ek-pz-toast {
+  position: fixed;
+  bottom: calc(92px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 10045;
+  background: var(--pz-surface-2);
+  border: 1px solid var(--pz-border-strong);
+  color: var(--pz-text);
+  font-family: var(--pz-font);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 9px 16px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  max-width: 92vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: transform 0.24s var(--pz-spring), opacity 0.2s ease;
+}
+
+#ekPzToast.ek-pz-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+#ekPzToast.ek-pz-toast .pz-toast-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pz-accent);
+  flex-shrink: 0;
+}
+
+@media (max-width: 360px) {
+  #gamePanel.ek-pz-view .pz-grid {
+    gap: 10px;
+  }
+  #gamePanel.ek-pz-view .pz-game-card {
+    padding: 13px;
+    min-height: 148px;
+  }
+  #gamePanel.ek-pz-view .pz-card-title {
+    font-size: 14.5px;
+  }
+}

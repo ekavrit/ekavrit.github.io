@@ -733,7 +733,7 @@
 
   function init() {
     buildSongfy();
-    buildTicTacToe();
+    // #gamePanel is now owned by play-zone.js (6-in-1 Play Zone Hub).
     buildMotivation();
   }
 
