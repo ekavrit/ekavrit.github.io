@@ -1,0 +1,1173 @@
+/* ============================================================================
+   EKAVRIT — Songfy ("Vinyl Studio"), Tic-Tac-Toe ("Neon Arcade"),
+             Motivation ("Spotlight Aura — Today + Yesterday Only")
+   Strictly scoped under:
+     #songfyPanel.ek-songfy-view
+     #gamePanel.ek-ttt-view
+     #motivationPanel.ek-motivation-view
+     #ekExtrasToast.ek-extras-toast
+   Zero global resets or shared rules leak into other EKAVRIT screens.
+   All colours derive dynamically from active theme CSS variables
+   (default: Midnight Emerald) with light-mode contrast tuning for Dusty Rose.
+   ============================================================================ */
+
+#songfyPanel.ek-songfy-view,
+#gamePanel.ek-ttt-view,
+#motivationPanel.ek-motivation-view,
+#ekExtrasToast.ek-extras-toast {
+  --mx-bg: var(--bg-page, #050d0a);
+  --mx-bg-end: var(--bg-page-end, #0a1f17);
+  --mx-surface: var(--surface, #0e221a);
+  --mx-surface-el: var(--surface-elevated, #122c22);
+  --mx-accent: var(--accent-primary, #34d399);
+  --mx-accent-2: var(--accent-secondary, #10b981);
+  --mx-accent-strong: color-mix(in srgb, var(--mx-accent) 76%, #065f46);
+  --mx-accent-text: var(--accent-contrast-text, #031911);
+  --mx-text: var(--text-primary, #f3fdf8);
+  --mx-muted: var(--text-muted, rgba(214, 248, 232, 0.68));
+  --mx-dim: color-mix(in srgb, var(--mx-text) 46%, transparent);
+  --mx-glass: color-mix(in srgb, var(--mx-surface) 76%, transparent);
+  --mx-glass-el: color-mix(in srgb, var(--mx-surface-el) 88%, transparent);
+  --mx-deep: color-mix(in srgb, var(--mx-bg) 78%, #000000 22%);
+  --mx-time-bg: color-mix(in srgb, var(--mx-bg) 82%, #000000 18%);
+  --mx-time-text: #ffffff;
+  --mx-time-total: color-mix(in srgb, #ffffff 74%, transparent);
+  --mx-border: color-mix(in srgb, var(--mx-accent) 20%, var(--border-subtle, rgba(255, 255, 255, 0.1)));
+  --mx-border-strong: color-mix(in srgb, var(--mx-accent) 44%, var(--border-subtle, rgba(255, 255, 255, 0.18)));
+  --mx-soft: color-mix(in srgb, var(--mx-accent) 14%, transparent);
+  --mx-glow: color-mix(in srgb, var(--mx-accent) 34%, transparent);
+  --mx-arcade-bg: color-mix(in srgb, var(--mx-bg) 86%, #000000 14%);
+  --mx-cell-bg: color-mix(in srgb, var(--mx-surface) 88%, #000000 12%);
+  --mx-cell-o-bg: rgba(255, 255, 255, 0.08);
+  --mx-badge-o-bg: rgba(255, 255, 255, 0.14);
+  --mx-badge-x-bg: rgba(250, 204, 21, 0.16);
+  --mx-win-x-bg: rgba(250, 204, 21, 0.14);
+  --mx-aura-bg: color-mix(in srgb, var(--mx-bg) 84%, #000000 16%);
+  --mx-aura-accent: var(--mx-accent);
+  --mx-aura-glow: var(--mx-glow);
+  --mx-x: #facc15;
+  --mx-x-glow: rgba(250, 204, 21, 0.58);
+  --mx-o: #ffffff;
+  --mx-o-glow: rgba(255, 255, 255, 0.52);
+  --mx-btn-bg: linear-gradient(135deg, var(--mx-accent), var(--mx-accent-strong));
+  --mx-font: "Plus Jakarta Sans", "Inter", Manrope, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mx-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --mx-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Light-mode tuning for EKAVRIT's Dusty Rose theme */
+:root[data-theme="dusty-rose"] #songfyPanel.ek-songfy-view,
+:root[data-theme="dusty-rose"] #gamePanel.ek-ttt-view,
+:root[data-theme="dusty-rose"] #motivationPanel.ek-motivation-view,
+:root[data-theme="dusty-rose"] #ekExtrasToast.ek-extras-toast {
+  --mx-accent-strong: color-mix(in srgb, var(--mx-accent) 88%, #24161c);
+  --mx-accent-text: #ffffff;
+  --mx-glass: color-mix(in srgb, #ffffff 92%, var(--tint-soft, #f7e4e9));
+  --mx-glass-el: #ffffff;
+  --mx-deep: color-mix(in srgb, var(--tint-soft, #f7e4e9) 62%, #ffffff);
+  --mx-time-bg: #24161c;
+  --mx-time-text: #ffffff;
+  --mx-time-total: rgba(255, 255, 255, 0.78);
+  --mx-border: color-mix(in srgb, var(--mx-accent) 20%, rgba(36, 22, 28, 0.1));
+  --mx-border-strong: color-mix(in srgb, var(--mx-accent) 44%, rgba(36, 22, 28, 0.18));
+  --mx-soft: color-mix(in srgb, var(--mx-accent) 12%, transparent);
+  --mx-glow: color-mix(in srgb, var(--mx-accent) 28%, transparent);
+  --mx-arcade-bg: #1c0f15;
+  --mx-cell-bg: #28161f;
+  --mx-cell-o-bg: #321c27;
+  --mx-badge-o-bg: #24161c;
+  --mx-badge-x-bg: #1c1910;
+  --mx-win-x-bg: #1c1910;
+  --mx-aura-bg: #170a10;
+  --mx-aura-accent: #f4a4c0;
+  --mx-aura-glow: rgba(244, 164, 192, 0.34);
+}
+
+#songfyPanel.ek-songfy-view,
+#gamePanel.ek-ttt-view,
+#motivationPanel.ek-motivation-view {
+  position: relative;
+  min-height: 0;
+  padding: calc(14px + env(safe-area-inset-top)) 0 calc(115px + env(safe-area-inset-bottom)) !important;
+  background: transparent !important;
+  color: var(--mx-text) !important;
+  font-family: var(--mx-font);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 0;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#songfyPanel.ek-songfy-view *,
+#songfyPanel.ek-songfy-view *::before,
+#songfyPanel.ek-songfy-view *::after,
+#gamePanel.ek-ttt-view *,
+#gamePanel.ek-ttt-view *::before,
+#gamePanel.ek-ttt-view *::after,
+#motivationPanel.ek-motivation-view *,
+#motivationPanel.ek-motivation-view *::before,
+#motivationPanel.ek-motivation-view *::after,
+#ekExtrasToast.ek-extras-toast * {
+  box-sizing: border-box;
+}
+
+/* Hide legacy inner markup while keeping audio & event hooks alive in DOM */
+#songfyPanel.ek-songfy-view > .sub-back,
+#songfyPanel.ek-songfy-view > .screen-head,
+#songfyPanel.ek-songfy-view > .screen-body,
+#gamePanel.ek-ttt-view > .sub-back,
+#gamePanel.ek-ttt-view > .section-heading,
+#gamePanel.ek-ttt-view > .game-wrap,
+#motivationPanel.ek-motivation-view > .sub-back,
+#motivationPanel.ek-motivation-view > .screen-head,
+#motivationPanel.ek-motivation-view > .screen-body {
+  display: none !important;
+}
+
+/* Shared Layout & Header */
+#songfyPanel.ek-songfy-view .mx-shell,
+#gamePanel.ek-ttt-view .mx-shell,
+#motivationPanel.ek-motivation-view .mx-shell {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 0 2px;
+}
+
+#songfyPanel.ek-songfy-view .mx-top-row,
+#gamePanel.ek-ttt-view .mx-top-row,
+#motivationPanel.ek-motivation-view .mx-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+#songfyPanel.ek-songfy-view .mx-back-pill,
+#gamePanel.ek-ttt-view .mx-back-pill,
+#motivationPanel.ek-motivation-view .mx-back-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7.5px 14px;
+  border-radius: 999px;
+  background: var(--mx-glass-el);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--mx-border-strong);
+  color: var(--mx-text);
+  font-family: var(--mx-font);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.15s var(--mx-spring), background 0.18s ease, border-color 0.18s ease;
+}
+
+#songfyPanel.ek-songfy-view .mx-back-pill svg,
+#gamePanel.ek-ttt-view .mx-back-pill svg,
+#motivationPanel.ek-motivation-view .mx-back-pill svg {
+  color: var(--mx-accent);
+  flex-shrink: 0;
+}
+
+#songfyPanel.ek-songfy-view .mx-back-pill:active,
+#gamePanel.ek-ttt-view .mx-back-pill:active,
+#motivationPanel.ek-motivation-view .mx-back-pill:active {
+  transform: scale(0.95);
+}
+
+#songfyPanel.ek-songfy-view .mx-eyebrow,
+#gamePanel.ek-ttt-view .mx-eyebrow,
+#motivationPanel.ek-motivation-view .mx-eyebrow {
+  margin: 0 0 3px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--mx-accent);
+}
+
+#songfyPanel.ek-songfy-view .mx-title,
+#gamePanel.ek-ttt-view .mx-title,
+#motivationPanel.ek-motivation-view .mx-title {
+  margin: 0;
+  font-size: 29px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--mx-text);
+  line-height: 1.06;
+}
+
+#songfyPanel.ek-songfy-view .mx-sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mx-muted);
+}
+
+/* ============================================================================
+   1. SONGFY — "VINYL STUDIO" UI
+   ============================================================================ */
+#songfyPanel.ek-songfy-view .sf-vinyl-deck {
+  margin-top: 16px;
+  background: var(--mx-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--mx-border);
+  border-radius: 28px;
+  padding: 22px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.28);
+}
+
+#songfyPanel.ek-songfy-view .sf-turntable-wrap {
+  position: relative;
+  width: 218px;
+  height: 214px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#songfyPanel.ek-songfy-view .sf-platter {
+  width: 204px;
+  height: 204px;
+  border-radius: 50%;
+  padding: 6px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0.48));
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#songfyPanel.ek-songfy-view .sf-disc {
+  position: relative;
+  width: 192px;
+  height: 192px;
+  border-radius: 50%;
+  background:
+    conic-gradient(
+      from 35deg,
+      transparent 0deg,
+      rgba(255, 255, 255, 0.1) 25deg,
+      transparent 58deg,
+      transparent 180deg,
+      rgba(255, 255, 255, 0.08) 210deg,
+      transparent 245deg
+    ),
+    repeating-radial-gradient(circle at center, #151918 0px, #151918 2px, #090c0b 3px, #090c0b 5px);
+  border: 1.5px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: ekSfSpin360 7s linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+
+#songfyPanel.ek-songfy-view .sf-disc.is-playing {
+  animation-play-state: running;
+}
+
+@keyframes ekSfSpin360 {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+#songfyPanel.ek-songfy-view .sf-center-label {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, var(--mx-accent) 0%, var(--mx-accent-strong) 100%);
+  color: var(--mx-accent-text);
+  border: 2.5px solid rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 18px var(--mx-glow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 6px;
+  position: relative;
+}
+
+#songfyPanel.ek-songfy-view .sf-lbl-title {
+  font-size: 8.5px;
+  font-weight: 800;
+  line-height: 1.15;
+  max-width: 66px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-bottom: 11px;
+}
+
+#songfyPanel.ek-songfy-view .sf-lbl-artist {
+  font-size: 7.5px;
+  font-weight: 700;
+  opacity: 0.88;
+  max-width: 64px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 11px;
+}
+
+#songfyPanel.ek-songfy-view .sf-spindle {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #060908;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+}
+
+/* Pivoting Metallic Tonearm */
+#songfyPanel.ek-songfy-view .sf-tonearm {
+  position: absolute;
+  top: 4px;
+  right: 0;
+  width: 20px;
+  height: 112px;
+  transform-origin: 10px 10px;
+  transform: rotate(-28deg);
+  transition: transform 0.55s var(--mx-spring);
+  pointer-events: none;
+  z-index: 5;
+}
+
+#songfyPanel.ek-songfy-view .sf-tonearm.is-playing {
+  transform: rotate(9deg);
+}
+
+#songfyPanel.ek-songfy-view .sf-arm-pivot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #e5e7eb, #4b5563);
+  border: 2px solid var(--mx-accent);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+#songfyPanel.ek-songfy-view .sf-arm-rod {
+  width: 3.5px;
+  height: 82px;
+  background: linear-gradient(90deg, #9ca3af, #f3f4f6, #6b7280);
+  margin: -3px auto 0;
+  border-radius: 2px;
+}
+
+#songfyPanel.ek-songfy-view .sf-arm-cartridge {
+  width: 11px;
+  height: 17px;
+  background: var(--mx-accent);
+  border: 1.5px solid #06100c;
+  border-radius: 3px;
+  margin: -2px auto 0;
+  box-shadow: 0 0 10px var(--mx-glow);
+}
+
+#songfyPanel.ek-songfy-view .sf-now-meta {
+  text-align: center;
+}
+
+#songfyPanel.ek-songfy-view .sf-now-title {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--mx-text);
+}
+
+#songfyPanel.ek-songfy-view .sf-now-artist {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--mx-muted);
+  margin-top: 2px;
+}
+
+#songfyPanel.ek-songfy-view .sf-error {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #fb7185;
+  text-align: center;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: rgba(251, 113, 133, 0.14);
+  border: 1px solid rgba(251, 113, 133, 0.35);
+}
+
+#songfyPanel.ek-songfy-view .sf-error[hidden] {
+  display: none !important;
+}
+
+/* High-Contrast Scrubber & Dark Timestamp Pills */
+#songfyPanel.ek-songfy-view .sf-scrubber-box {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#songfyPanel.ek-songfy-view .sf-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: rgba(128, 128, 128, 0.28);
+  outline: none;
+  cursor: pointer;
+}
+
+#songfyPanel.ek-songfy-view .sf-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--mx-accent);
+  border: 2.5px solid var(--mx-bg);
+  box-shadow: 0 0 12px var(--mx-glow);
+  cursor: pointer;
+}
+
+#songfyPanel.ek-songfy-view .sf-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--mx-accent);
+  border: 2.5px solid var(--mx-bg);
+  box-shadow: 0 0 12px var(--mx-glow);
+  cursor: pointer;
+}
+
+#songfyPanel.ek-songfy-view .sf-time-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#songfyPanel.ek-songfy-view .sf-time-chip {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3.5px 9.5px;
+  border-radius: 8px;
+  background: var(--mx-time-bg);
+  border: 1px solid var(--mx-border);
+  color: var(--mx-time-text);
+  line-height: 1.2;
+}
+
+#songfyPanel.ek-songfy-view .sf-time-chip.total {
+  color: var(--mx-time-total);
+}
+
+/* Transport Controls */
+#songfyPanel.ek-songfy-view .sf-transport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+}
+
+#songfyPanel.ek-songfy-view .sf-ctrl-btn {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--mx-border);
+  background: var(--mx-deep);
+  color: var(--mx-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s var(--mx-spring), border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+}
+
+#songfyPanel.ek-songfy-view .sf-ctrl-btn:active {
+  transform: scale(0.92);
+}
+
+#songfyPanel.ek-songfy-view .sf-ctrl-btn.is-active {
+  border-color: var(--mx-accent);
+  background: var(--mx-soft);
+  color: var(--mx-accent);
+}
+
+#songfyPanel.ek-songfy-view .sf-play-main {
+  appearance: none;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  border: none;
+  background: var(--mx-btn-bg);
+  color: var(--mx-accent-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 10px 26px var(--mx-glow);
+  transition: transform 0.16s var(--mx-spring);
+}
+
+#songfyPanel.ek-songfy-view .sf-play-main:active {
+  transform: scale(0.92);
+}
+
+/* 3-Track Crate List */
+#songfyPanel.ek-songfy-view .sf-crate {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#songfyPanel.ek-songfy-view .sf-crate-row {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--mx-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--mx-border);
+  color: var(--mx-text);
+  font-family: var(--mx-font);
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.15s var(--mx-spring);
+}
+
+#songfyPanel.ek-songfy-view .sf-crate-row:active {
+  transform: scale(0.985);
+}
+
+#songfyPanel.ek-songfy-view .sf-crate-row.active {
+  border-color: var(--mx-accent);
+  background: var(--mx-glass-el);
+  box-shadow: 0 6px 18px var(--mx-soft);
+}
+
+#songfyPanel.ek-songfy-view .sf-crate-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+#songfyPanel.ek-songfy-view .sf-crate-idx {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--mx-deep);
+  border: 1px solid var(--mx-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--mx-muted);
+  flex-shrink: 0;
+}
+
+#songfyPanel.ek-songfy-view .sf-crate-row.active .sf-crate-idx {
+  background: var(--mx-soft);
+  border-color: var(--mx-accent);
+  color: var(--mx-accent);
+}
+
+#songfyPanel.ek-songfy-view .sf-eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+#songfyPanel.ek-songfy-view .sf-eq span {
+  width: 2.5px;
+  border-radius: 2px;
+  background: var(--mx-accent);
+  animation: ekSfEqBar 0.75s ease-in-out infinite alternate;
+}
+
+#songfyPanel.ek-songfy-view .sf-eq span:nth-child(1) {
+  height: 55%;
+  animation-delay: 0s;
+}
+
+#songfyPanel.ek-songfy-view .sf-eq span:nth-child(2) {
+  height: 100%;
+  animation-delay: 0.2s;
+}
+
+#songfyPanel.ek-songfy-view .sf-eq span:nth-child(3) {
+  height: 70%;
+  animation-delay: 0.4s;
+}
+
+#songfyPanel.ek-songfy-view .sf-eq.paused span {
+  animation-play-state: paused;
+  opacity: 0.55;
+}
+
+@keyframes ekSfEqBar {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+#songfyPanel.ek-songfy-view .sf-crate-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--mx-text);
+}
+
+#songfyPanel.ek-songfy-view .sf-crate-artist {
+  font-size: 11.5px;
+  color: var(--mx-muted);
+  margin-top: 1px;
+}
+
+#songfyPanel.ek-songfy-view .sf-crate-dur {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mx-muted);
+  flex-shrink: 0;
+}
+
+#songfyPanel.ek-songfy-view .sf-crate-row.active .sf-crate-dur {
+  color: var(--mx-accent);
+}
+
+#songfyPanel.ek-songfy-view .sf-attribution {
+  margin: 16px 0 0;
+  text-align: center;
+  font-size: 11px;
+  color: var(--mx-dim);
+  line-height: 1.45;
+}
+
+/* ============================================================================
+   2. TIC-TAC-TOE — "NEON ARCADE" UI
+   ============================================================================ */
+#gamePanel.ek-ttt-view .ttt-voice-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--mx-border-strong);
+  background: var(--mx-soft);
+  color: var(--mx-accent);
+  font-family: var(--mx-font);
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.15s var(--mx-spring), background 0.18s ease, border-color 0.18s ease;
+}
+
+#gamePanel.ek-ttt-view .ttt-voice-pill:active {
+  transform: scale(0.95);
+}
+
+#gamePanel.ek-ttt-view .ttt-voice-pill.muted {
+  background: var(--mx-glass);
+  border-color: var(--mx-border);
+  color: var(--mx-muted);
+}
+
+#gamePanel.ek-ttt-view .ttt-scoreboard {
+  margin: 14px 0 12px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+#gamePanel.ek-ttt-view .ttt-score-card {
+  background: var(--mx-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--mx-border);
+  border-radius: 16px;
+  padding: 10px 8px;
+  text-align: center;
+}
+
+#gamePanel.ek-ttt-view .ttt-score-card.is-x {
+  border-color: rgba(250, 204, 21, 0.4);
+}
+
+#gamePanel.ek-ttt-view .ttt-score-card.is-o {
+  border-color: var(--mx-border-strong);
+}
+
+#gamePanel.ek-ttt-view .ttt-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2.5px 9px;
+  border-radius: 999px;
+  margin-bottom: 4px;
+  white-space: nowrap;
+}
+
+#gamePanel.ek-ttt-view .ttt-badge.bx {
+  background: var(--mx-badge-x-bg);
+  color: var(--mx-x);
+}
+
+#gamePanel.ek-ttt-view .ttt-badge.bo {
+  background: var(--mx-badge-o-bg);
+  color: #ffffff;
+}
+
+#gamePanel.ek-ttt-view .ttt-badge.bd {
+  background: var(--mx-soft);
+  color: var(--mx-accent);
+}
+
+#gamePanel.ek-ttt-view .ttt-score-num {
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--mx-text);
+  line-height: 1.1;
+}
+
+#gamePanel.ek-ttt-view .ttt-turn-banner {
+  text-align: center;
+  font-size: 14.5px;
+  font-weight: 800;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--mx-glass);
+  border: 1px solid var(--mx-border);
+  color: var(--mx-text);
+  margin-bottom: 16px;
+  transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+}
+
+#gamePanel.ek-ttt-view .ttt-turn-banner.win-x {
+  background: var(--mx-win-x-bg);
+  border-color: var(--mx-x);
+  color: var(--mx-x);
+}
+
+#gamePanel.ek-ttt-view .ttt-turn-banner.win-o {
+  background: var(--mx-arcade-bg);
+  border-color: var(--mx-accent);
+  color: #ffffff;
+}
+
+#gamePanel.ek-ttt-view .ttt-turn-banner.draw {
+  background: var(--mx-soft);
+  border-color: var(--mx-accent);
+  color: var(--mx-accent);
+}
+
+#gamePanel.ek-ttt-view .ttt-cabinet {
+  position: relative;
+  width: min(296px, calc(100vw - 44px));
+  height: min(296px, calc(100vw - 44px));
+  margin: 0 auto 18px;
+  padding: 11px;
+  border-radius: 26px;
+  background: var(--mx-arcade-bg);
+  border: 2px solid var(--mx-border-strong);
+  box-shadow: 0 0 32px var(--mx-soft), 0 18px 36px rgba(0, 0, 0, 0.42);
+}
+
+#gamePanel.ek-ttt-view .ttt-grid {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+#gamePanel.ek-ttt-view .ttt-cell {
+  appearance: none;
+  border-radius: 17px;
+  border: 1.5px solid var(--mx-border);
+  background: var(--mx-cell-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mx-font);
+  font-size: clamp(36px, 12vw, 48px);
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.14s var(--mx-spring), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#gamePanel.ek-ttt-view .ttt-cell:hover:not(:disabled) {
+  border-color: var(--mx-accent);
+  box-shadow: inset 0 0 14px var(--mx-soft);
+}
+
+#gamePanel.ek-ttt-view .ttt-cell:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+#gamePanel.ek-ttt-view .ttt-cell.is-x {
+  color: var(--mx-x);
+  text-shadow: 0 0 18px var(--mx-x-glow);
+  background: rgba(250, 204, 21, 0.12);
+  border-color: rgba(250, 204, 21, 0.44);
+}
+
+#gamePanel.ek-ttt-view .ttt-cell.is-o {
+  color: var(--mx-o);
+  text-shadow: 0 0 18px var(--mx-o-glow);
+  background: var(--mx-cell-o-bg);
+  border-color: rgba(255, 255, 255, 0.46);
+}
+
+#gamePanel.ek-ttt-view .ttt-cell span {
+  display: inline-block;
+  animation: ekTttPop 0.24s var(--mx-bounce);
+}
+
+@keyframes ekTttPop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.14);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+#gamePanel.ek-ttt-view .ttt-win-svg {
+  position: absolute;
+  inset: 11px;
+  width: calc(100% - 22px);
+  height: calc(100% - 22px);
+  pointer-events: none;
+  z-index: 5;
+}
+
+#gamePanel.ek-ttt-view .ttt-win-stroke {
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+  transition: stroke-dashoffset 0.48s var(--mx-spring);
+}
+
+#gamePanel.ek-ttt-view .ttt-win-stroke.animate {
+  stroke-dashoffset: 0;
+}
+
+#gamePanel.ek-ttt-view .ttt-actions {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 10px;
+}
+
+#gamePanel.ek-ttt-view .ttt-btn-primary {
+  appearance: none;
+  padding: 13px 16px;
+  border: none;
+  border-radius: 16px;
+  background: var(--mx-btn-bg);
+  color: var(--mx-accent-text);
+  font-family: var(--mx-font);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 22px var(--mx-glow);
+  transition: transform 0.15s var(--mx-spring);
+}
+
+#gamePanel.ek-ttt-view .ttt-btn-primary:active {
+  transform: scale(0.96);
+}
+
+#gamePanel.ek-ttt-view .ttt-btn-secondary {
+  appearance: none;
+  padding: 13px 12px;
+  border-radius: 16px;
+  border: 1px solid var(--mx-border);
+  background: var(--mx-glass);
+  color: var(--mx-muted);
+  font-family: var(--mx-font);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease, transform 0.15s var(--mx-spring);
+}
+
+#gamePanel.ek-ttt-view .ttt-btn-secondary:hover {
+  color: var(--mx-text);
+  border-color: var(--mx-border-strong);
+}
+
+#gamePanel.ek-ttt-view .ttt-btn-secondary:active {
+  transform: scale(0.96);
+}
+
+/* ============================================================================
+   3. MOTIVATION — "SPOTLIGHT AURA" UI (TODAY + YESTERDAY ONLY)
+   ============================================================================ */
+#motivationPanel.ek-motivation-view .mot-date-pill {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--mx-accent);
+  background: var(--mx-soft);
+  border: 1px solid var(--mx-border-strong);
+  padding: 6px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+#motivationPanel.ek-motivation-view .mot-spotlight-card {
+  position: relative;
+  margin-top: 16px;
+  background: var(--mx-aura-bg);
+  border: 1px solid var(--mx-border-strong);
+  border-radius: 28px;
+  padding: 24px 20px 22px;
+  overflow: hidden;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.4), 0 0 34px var(--mx-soft);
+  color: #f4fbf8;
+}
+
+#motivationPanel.ek-motivation-view .mot-spotlight-beam {
+  position: absolute;
+  top: -65px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 290px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--mx-aura-glow) 0%, transparent 72%);
+  filter: blur(22px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+#motivationPanel.ek-motivation-view .mot-giant-mark {
+  position: absolute;
+  top: 6px;
+  right: 18px;
+  font-size: 96px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--mx-aura-accent);
+  opacity: 0.16;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#motivationPanel.ek-motivation-view .mot-spotlight-inner {
+  position: relative;
+  z-index: 2;
+}
+
+#motivationPanel.ek-motivation-view .mot-today-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mx-aura-accent);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid color-mix(in srgb, var(--mx-aura-accent) 44%, rgba(255, 255, 255, 0.16));
+  padding: 4.5px 11px;
+  border-radius: 999px;
+  margin-bottom: 16px;
+}
+
+#motivationPanel.ek-motivation-view .mot-hero-quote {
+  margin: 0 0 16px;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.36;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+}
+
+#motivationPanel.ek-motivation-view .mot-hero-author {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--mx-aura-accent);
+}
+
+#motivationPanel.ek-motivation-view .mot-hero-role {
+  font-size: 12px;
+  color: rgba(236, 253, 245, 0.68);
+  margin-top: 2px;
+}
+
+#motivationPanel.ek-motivation-view .mot-btn-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+#motivationPanel.ek-motivation-view .mot-action-btn {
+  appearance: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.18s var(--mx-bounce), background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+#motivationPanel.ek-motivation-view .mot-action-btn:active {
+  transform: scale(0.88);
+}
+
+#motivationPanel.ek-motivation-view .mot-action-btn.liked {
+  color: #fb7185;
+  border-color: rgba(251, 113, 133, 0.52);
+  background: rgba(251, 113, 133, 0.18);
+  animation: ekMotHeart 0.34s var(--mx-bounce);
+}
+
+@keyframes ekMotHeart {
+  0% {
+    transform: scale(0.8);
+  }
+  60% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Strictly Yesterday-Only Single Card */
+#motivationPanel.ek-motivation-view .mot-yest-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 22px 2px 10px;
+}
+
+#motivationPanel.ek-motivation-view .mot-yest-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--mx-text);
+}
+
+#motivationPanel.ek-motivation-view .mot-yest-date {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--mx-muted);
+}
+
+#motivationPanel.ek-motivation-view .mot-yest-card {
+  background: var(--mx-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--mx-border);
+  border-radius: 20px;
+  padding: 16px 17px;
+}
+
+#motivationPanel.ek-motivation-view .mot-yest-quote {
+  margin: 0 0 8px;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--mx-text);
+}
+
+#motivationPanel.ek-motivation-view .mot-yest-author {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mx-accent);
+}
+
+#motivationPanel.ek-motivation-view .mot-fade-in {
+  animation: ekMotFade 0.34s var(--mx-spring);
+}
+
+@keyframes ekMotFade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Floating Toast Portal */
+#ekExtrasToast.ek-extras-toast {
+  position: fixed;
+  bottom: calc(92px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 10040;
+  background: var(--mx-surface-el);
+  border: 1px solid var(--mx-border-strong);
+  color: var(--mx-text);
+  font-family: var(--mx-font);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 9px 15px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  transition: transform 0.26s var(--mx-spring), opacity 0.22s ease;
+}
+
+#ekExtrasToast.ek-extras-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+#ekExtrasToast.ek-extras-toast .mx-toast-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mx-accent);
+  flex-shrink: 0;
+}
