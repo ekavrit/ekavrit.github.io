@@ -295,7 +295,7 @@
                   </span>
                 </span>
                 <span class="ep-acc-right">
-                  <span class="ep-version-pill">v1.5 · Latest</span>
+                  <span class="ep-version-pill">v2.0.0 · Latest</span>
                   <span class="ep-acc-arrow" aria-hidden="true">↓</span>
                 </span>
               </button>
