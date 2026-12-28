@@ -1,0 +1,399 @@
+/* ============================================================================
+   EKAVRIT — "Curved Notch" 5-Item Bottom Navigation & Directional Swap Stage
+   Strictly scoped under .ek-curved-nav*, .ek-stage*, and .ek-page* so zero
+   styles leak into existing cards, forms, modals, or screen layouts.
+   Drives 100% of colours from EKAVRIT's active 6-theme CSS variables.
+   ============================================================================ */
+
+/* Override legacy dock box cleanly while keeping .bottom-nav / .nav-item hooks */
+.bottom-nav.ek-curved-nav,
+:root[data-theme] .bottom-nav.ek-curved-nav,
+:root[data-theme="dark"] .bottom-nav.ek-curved-nav,
+:root[data-theme="dusty-rose"] .bottom-nav.ek-curved-nav,
+#moreView.active ~ .bottom-nav.ek-curved-nav {
+  /* Dynamic theme-adaptive tokens (fallback: Midnight Emerald) */
+  --ek-cn-accent: var(--accent-primary, #34D399);
+  --ek-cn-accent-2: var(--accent-secondary, #10B981);
+  --ek-cn-accent-bright: color-mix(in srgb, var(--ek-cn-accent) 72%, #FFFFFF);
+  --ek-cn-fill: color-mix(in srgb, var(--ek-cn-accent) 6%, color-mix(in srgb, var(--bg-page, #040b08) 68%, var(--nav-bg, #0a1d16)));
+  --ek-cn-stroke: color-mix(in srgb, var(--ek-cn-accent) 22%, var(--border-subtle, rgba(255, 255, 255, 0.14)));
+  --ek-cn-glow: color-mix(in srgb, var(--ek-cn-accent) 46%, transparent);
+  --ek-cn-orb-icon: var(--accent-contrast-text, #031B12);
+  --ek-cn-muted: var(--text-secondary, #86A89B);
+  --ek-cn-shadow: rgba(0, 0, 0, 0.54);
+  --ek-cn-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ek-cn-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  position: fixed !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  transform: translateX(-50%) !important;
+  width: min(520px, calc(100% - 24px)) !important;
+  height: 68px !important;
+  min-height: 68px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: block !important;
+  overflow: visible !important;
+  isolation: isolate;
+  z-index: 20 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  -webkit-tap-highlight-color: transparent;
+  font-family: "Plus Jakarta Sans", Manrope, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Subtle light-surface tuning for Dusty Rose (EKAVRIT's light theme) */
+:root[data-theme="dusty-rose"] .bottom-nav.ek-curved-nav {
+  --ek-cn-fill: rgba(255, 250, 252, 0.98);
+  --ek-cn-stroke: color-mix(in srgb, var(--accent-primary, #6E2040) 20%, rgba(110, 32, 64, 0.08));
+  --ek-cn-accent-bright: var(--accent-secondary, #98546D);
+  --ek-cn-glow: color-mix(in srgb, var(--accent-primary, #6E2040) 34%, transparent);
+  --ek-cn-orb-icon: #FFFFFF;
+  --ek-cn-muted: var(--text-secondary, #7D4E60);
+  --ek-cn-shadow: rgba(65, 22, 42, 0.16);
+}
+
+/* Disable legacy pill glide pseudo-element */
+.bottom-nav.ek-curved-nav::before,
+.bottom-nav.ek-curved-nav::after,
+.bottom-nav.ek-curved-nav.ekavrit-pill-ready::before {
+  display: none !important;
+  content: none !important;
+}
+
+/* Hide Curved Notch bar behind Login Gate, Anu AI, legacy Calc, and full-screen editors/modals */
+body.auth-locked .bottom-nav.ek-curved-nav,
+body:has(#ekNotesCanvas.ek-notes-portal:not([hidden])) .bottom-nav.ek-curved-nav,
+body:has(#ekCalcWorkspace.ek-calc-portal.open) .bottom-nav.ek-curved-nav,
+body:has(#alarmModal.ek-watch-portal:not([hidden])) .bottom-nav.ek-curved-nav,
+body:has(#timerModal.ek-watch-portal:not([hidden])) .bottom-nav.ek-curved-nav,
+body:has(#timerComplete.ek-watch-portal:not([hidden])) .bottom-nav.ek-curved-nav,
+body:has(#alarmRinging.ek-watch-portal:not([hidden])) .bottom-nav.ek-curved-nav,
+body:has(#communityView.active .comm-room-overlay.open) .bottom-nav.ek-curved-nav,
+body:has(#communityView.active .comm-modal-backdrop.open) .bottom-nav.ek-curved-nav,
+body:has(#anu-ai-screen.active) .bottom-nav.ek-curved-nav,
+body:has(#calculatorView.active:not(.ek-calc-view)) .bottom-nav.ek-curved-nav {
+  display: none !important;
+}
+
+/* 1:1 Pixel SVG Concave Valley Layer */
+.ek-curved-nav .ek-notch-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+  filter: drop-shadow(0 12px 26px var(--ek-cn-shadow));
+}
+
+.ek-curved-nav .ek-bar-path {
+  fill: var(--ek-cn-fill);
+  stroke: var(--ek-cn-stroke);
+  stroke-width: 1.25;
+  transition: fill 0.28s ease, stroke 0.28s ease;
+}
+
+.ek-curved-nav .ek-valley-glow-path {
+  fill: none;
+  stroke: url(#ekCurvedValleyGrad);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+
+/* Floating Glowing Active Orb (52px x 52px, centered cleanly inside concave valley) */
+.ek-curved-nav .ek-active-orb {
+  position: absolute;
+  top: -20px;
+  left: 0;
+  width: 52px;
+  height: 52px;
+  margin-left: -26px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ek-cn-orb-icon);
+  background: linear-gradient(145deg, var(--ek-cn-accent-bright) 0%, var(--ek-cn-accent) 48%, var(--ek-cn-accent-2) 100%);
+  box-shadow:
+    0 8px 24px var(--ek-cn-glow),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.42);
+  will-change: transform;
+  opacity: 0;
+  transition: opacity 0.16s ease, background 0.28s ease, color 0.22s ease;
+}
+
+.ek-curved-nav.is-ready .ek-active-orb {
+  opacity: 1;
+}
+
+.ek-curved-nav .ek-orb-icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  line-height: 0;
+}
+
+.ek-curved-nav .ek-orb-icon-wrap svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+  stroke: currentColor;
+  fill: none;
+}
+
+.ek-curved-nav .ek-orb-icon-wrap.is-popping {
+  animation: ekCurvedOrbPop 0.28s var(--ek-cn-bounce);
+}
+
+@keyframes ekCurvedOrbPop {
+  0%   { transform: scale(0.55); opacity: 0.35; }
+  70%  { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* 5-Tab Equal Slot Flex Row (preserves .nav-item, data-nav, #profileNav, <small>) */
+.ek-curved-nav .ek-nav-items {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  height: 100%;
+  padding: 0 8px;
+  box-sizing: border-box;
+}
+
+.ek-curved-nav .nav-item,
+:root[data-theme] .ek-curved-nav .nav-item,
+:root[data-theme="dark"] .ek-curved-nav .nav-item,
+:root[data-theme="dusty-rose"] .ek-curved-nav .nav-item,
+.ek-curved-nav .nav-item.nav-more-mid,
+:root[data-theme="dark"] .ek-curved-nav .nav-item.nav-more-mid,
+.ek-curved-nav .nav-item.nav-more-mid.active,
+:root[data-theme="dark"] .ek-curved-nav .nav-item.nav-more-mid.active,
+.ek-curved-nav .nav-item.active,
+:root[data-theme] .ek-curved-nav .nav-item.active,
+:root[data-theme="dark"] .ek-curved-nav .nav-item.active,
+:root[data-theme="dusty-rose"] .ek-curved-nav .nav-item.active {
+  appearance: none;
+  flex: 1 1 0%;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 5px !important;
+  padding: 0 2px 10px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ek-cn-muted) !important;
+  font-family: inherit !important;
+  cursor: pointer;
+  overflow: visible !important;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: color 0.22s ease, transform 0.14s ease !important;
+}
+
+.ek-curved-nav .nav-item:active {
+  transform: scale(0.94);
+}
+
+.ek-curved-nav .nav-item:focus-visible {
+  outline: 2px solid var(--ek-cn-accent);
+  outline-offset: -6px;
+}
+
+.ek-curved-nav .nav-item > span,
+:root[data-theme] .ek-curved-nav .nav-item.active > span,
+:root[data-theme="dusty-rose"] .ek-curved-nav .nav-item.active > span {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 22px !important;
+  height: 22px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  transition: transform 0.26s var(--ek-cn-spring), opacity 0.18s ease !important;
+}
+
+.ek-curved-nav .nav-item svg,
+:root[data-theme="dusty-rose"] .ek-curved-nav .nav-item svg {
+  width: 20px !important;
+  height: 20px !important;
+  display: block;
+  fill: none;
+  stroke: currentColor !important;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ek-curved-nav .nav-item > small {
+  display: block !important;
+  max-width: 100%;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ek-cn-muted) !important;
+  transition: color 0.22s ease, transform 0.26s var(--ek-cn-spring) !important;
+}
+
+/* Active tab (or parent tab via aria-current on subviews) lifts icon into orb & highlights label beneath valley */
+.ek-curved-nav .nav-item.active > span,
+.ek-curved-nav .nav-item[aria-current="page"] > span {
+  opacity: 0 !important;
+  transform: translateY(-20px) scale(0.6) !important;
+}
+
+.ek-curved-nav .nav-item.active > small,
+.ek-curved-nav .nav-item[aria-current="page"] > small,
+:root[data-theme="dusty-rose"] .ek-curved-nav .nav-item.active > small,
+:root[data-theme="dusty-rose"] .ek-curved-nav .nav-item[aria-current="page"] > small {
+  color: var(--ek-cn-accent) !important;
+  font-weight: 700 !important;
+  transform: translateY(1px);
+}
+
+/* Fallback if JS has not initialized yet */
+.ek-curved-nav:not(.is-ready) .nav-item.active > span,
+.ek-curved-nav:not(.is-ready) .nav-item[aria-current="page"] > span {
+  opacity: 1 !important;
+  transform: none !important;
+  color: var(--ek-cn-accent) !important;
+}
+
+/* ============================================================================
+   60FPS DIRECTIONAL SCREEN SWAP STAGE (.ek-stage & .ek-page*)
+   Uses temporary animation classes cleared after 340ms so position: fixed
+   children (FABs, modals, portals) never lose viewport anchoring.
+   ============================================================================ */
+.ek-stage {
+  position: relative;
+  overflow-x: clip;
+}
+
+.ek-page-enter-right,
+.ek-page-enter-left,
+.ek-page-exit-left,
+.ek-page-exit-right {
+  will-change: transform, opacity;
+}
+
+.ek-page-enter-right {
+  position: relative;
+  z-index: 2;
+  animation: ekPageEnterRight 320ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+.ek-page-enter-left {
+  position: relative;
+  z-index: 2;
+  animation: ekPageEnterLeft 320ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+.ek-page-exit-left,
+.ek-page-exit-right {
+  display: block !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+
+.ek-page-exit-left {
+  animation: ekPageExitLeft 320ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+.ek-page-exit-right {
+  animation: ekPageExitRight 320ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+@keyframes ekPageEnterRight {
+  from {
+    opacity: 0;
+    transform: translate3d(28%, 0, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ekPageEnterLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(-28%, 0, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ekPageExitLeft {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(-24%, 0, 0) scale(0.97);
+  }
+}
+
+@keyframes ekPageExitRight {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(24%, 0, 0) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ek-curved-nav .ek-orb-icon-wrap.is-popping,
+  .ek-page-enter-right,
+  .ek-page-enter-left,
+  .ek-page-exit-left,
+  .ek-page-exit-right {
+    animation: none !important;
+  }
+  .ek-curved-nav .nav-item > span,
+  .ek-curved-nav .nav-item > small {
+    transition: none !important;
+  }
+}
