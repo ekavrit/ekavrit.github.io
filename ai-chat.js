@@ -779,10 +779,12 @@
     const api = window.taskoraCloud;
     if (!api || !api.getUser() || !currentMessages.length) return;
     const cleanMessages = normalizeMessages(currentMessages);
-    const title = getChatTitle(cleanMessages);
+    const persistable = cleanMessages.filter(item => !item.isError);
+    if (!persistable.length) return;
+    const title = getChatTitle(persistable);
     const id = currentChatId || (currentChatId = createChatId());
     saveActiveChatId(id);
-    const textOnly = cleanMessages.map(item => ({
+    const textOnly = persistable.map(item => ({
       role: item.role === "user" ? "user" : "assistant",
       text: item.text,
       createdAt: item.timestamp || Date.now()
@@ -976,13 +978,20 @@
       }
     } catch (error) {
       showTyping(false);
+      const rawDetail = String(error?.code || "") + " " + String(error?.name || "") + " " + String(error?.message || error || "");
       const message = error.code === "DAILY_LIMIT"
         ? "You have reached today's 30-message limit. Come back tomorrow and Anu will be ready to help."
         : error.code === "AI_NOT_CONFIGURED"
           ? "Firebase AI Logic setup is incomplete. " + SAMPLE_MATH_TEXT
-          : error.name === "AbortError"
-            ? "Anu is taking longer than usual. Please try again."
-            : (error.message || "Anu is resting, please try again in a bit.");
+          : (error.code === "OFFLINE" || (typeof navigator !== "undefined" && navigator.onLine === false))
+            ? "Internet offline lag raha hai. Connection on karke dobara try karo."
+            : /app.?check/i.test(rawDetail)
+              ? "App security verification fail ho gaya. App/page reload karke dobara try karo."
+              : /429|resource.?exhausted|requests.?throttled|quota|overload|503|unavailable/i.test(rawDetail)
+                ? "Abhi Anu AI par traffic zyada hai. 10–15 second baad dobara try karo."
+                : /failed to fetch|fetch failed|load failed|network|connection|reset|502|504|bad.?gateway|AI\/error|timeout|timed out|AbortError/i.test(rawDetail)
+                  ? "Network glitch ki wajah se Anu AI se connection drop ho gaya. Ek baar dobara send karo."
+                  : (error.message || "Anu is resting, please try again in a bit.");
       if (streamBubble) {
         renderFormattedContent(streamBubble.body, message, { renderMath: true });
         if (streamBubble.copyBtn && streamBubble.copyBtn._setSource) {
