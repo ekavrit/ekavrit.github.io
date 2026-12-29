@@ -757,6 +757,64 @@
   cursor: wait;
 }
 
+/* Continue as Guest Glass Button */
+#authGate.ek-watcher-login #guestLogin {
+  width: 100%;
+  margin: 10px 0 0 !important;
+  padding: 12px 14px;
+  border-radius: 14px !important;
+  background: rgba(52, 211, 153, 0.06) !important;
+  border: 1px solid rgba(110, 231, 183, 0.22) !important;
+  color: rgba(236, 253, 245, 0.92) !important;
+  font: 700 13.5px/1.2 inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease, color 0.18s ease;
+}
+
+#authGate.ek-watcher-login #guestLogin .ek-guest-icon {
+  flex-shrink: 0;
+  color: var(--ek-mint);
+}
+
+#authGate.ek-watcher-login #guestLogin .ek-guest-spinner {
+  display: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid rgba(110, 231, 183, 0.28);
+  border-top-color: var(--ek-mint);
+  flex-shrink: 0;
+  animation: ekSpin 0.72s linear infinite;
+}
+
+#authGate.ek-watcher-login #guestLogin.is-loading .ek-guest-icon {
+  display: none;
+}
+
+#authGate.ek-watcher-login #guestLogin.is-loading .ek-guest-spinner {
+  display: inline-block;
+}
+
+#authGate.ek-watcher-login #guestLogin:hover {
+  background: rgba(52, 211, 153, 0.12) !important;
+  border-color: rgba(110, 231, 183, 0.4) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 0 16px rgba(52, 211, 153, 0.16);
+}
+
+#authGate.ek-watcher-login #guestLogin:active {
+  transform: scale(0.98);
+}
+
+#authGate.ek-watcher-login #guestLogin:disabled {
+  opacity: 0.72;
+  cursor: wait;
+}
+
 /* Footer & Guest Link */
 #authGate.ek-watcher-login .auth-footnote {
   margin: 13px 0 6px !important;
@@ -797,6 +855,7 @@
   #authGate.ek-watcher-login .ek-orbit-outer,
   #authGate.ek-watcher-login .ek-orbit-inner,
   #authGate.ek-watcher-login #authSubmit::after,
+  #authGate.ek-watcher-login #guestLogin .ek-guest-spinner,
   #authGate.ek-watcher-login .auth-card {
     animation: none !important;
   }

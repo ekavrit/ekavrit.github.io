@@ -26,6 +26,7 @@
     const pwdToggle = gate.querySelector("#ekPwdToggle");
     const submitBtn = gate.querySelector("#authSubmit");
     const googleBtn = gate.querySelector("#googleLogin");
+    const guestBtn = gate.querySelector("#guestLogin");
     const errorEl = gate.querySelector("#authError");
 
     if (!stage || !core || !eyeLeft || !eyeRight) return;
@@ -244,7 +245,7 @@
     }
 
     function syncLoading() {
-      const busy = !!(submitBtn?.disabled || googleBtn?.disabled);
+      const busy = !!(submitBtn?.disabled || googleBtn?.disabled || guestBtn?.disabled);
       stage.classList.toggle("is-loading", busy && !isCelebrating);
       if (busy && !isCelebrating && !isPasswordFocused) {
         setStatus("Signing in…");
@@ -260,6 +261,7 @@
     const btnObserver = new MutationObserver(syncLoading);
     if (submitBtn) btnObserver.observe(submitBtn, { attributes: true, attributeFilter: ["disabled"] });
     if (googleBtn) btnObserver.observe(googleBtn, { attributes: true, attributeFilter: ["disabled"] });
+    if (guestBtn) btnObserver.observe(guestBtn, { attributes: true, attributeFilter: ["disabled"] });
 
     // Observe #authError text changes (distinguish info/progress vs success vs error)
     if (errorEl) {
